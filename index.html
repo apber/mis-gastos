@@ -46,7 +46,7 @@ if(L!=="es"){var A=window.LUKA_DIC_ALL;if(A&&A[L])window.LUKA_DIC=A[L];else docu
   --alto:#FFA866; --alto-sf:#3E2A1A; --bueno:#8DB2FF; --bueno-sf:#1E2A50;
   --good:#8DB2FF; --warn:#E8C547; --bad:#FFA866; --deb:#5FD0D8; --deb-soft:#163A3D; --cred:#8DB2FF; --cred-soft:#1E2A50;
   --c1:#8DB2FF; --c2:#FFB55A; --c3:#5FD0D8; --c4:#C4B0FF; --c5:#A9A6BE;
-  --scrim:rgba(4,4,10,.62); color-scheme:dark;
+  --scrim:rgba(4,4,10,.62); color-scheme:dark; --seg-on:#EBE7E1; --seg-on-ink:#100F1D; --seg-on-acc:#934F07;
 }}
 :root[data-theme="dark"]{
   --bg:#100F1D; --surface:#1A1930; --surface-2:#25233F; --ink:#F3EFE8; --ink-2:#B1ADC6; --ink-3:#A29EB8;
@@ -55,7 +55,7 @@ if(L!=="es"){var A=window.LUKA_DIC_ALL;if(A&&A[L])window.LUKA_DIC=A[L];else docu
   --alto:#FFA866; --alto-sf:#3E2A1A; --bueno:#8DB2FF; --bueno-sf:#1E2A50;
   --good:#8DB2FF; --warn:#E8C547; --bad:#FFA866; --deb:#5FD0D8; --deb-soft:#163A3D; --cred:#8DB2FF; --cred-soft:#1E2A50;
   --c1:#8DB2FF; --c2:#FFB55A; --c3:#5FD0D8; --c4:#C4B0FF; --c5:#A9A6BE;
-  --scrim:rgba(4,4,10,.62); color-scheme:dark;
+  --scrim:rgba(4,4,10,.62); color-scheme:dark; --seg-on:#EBE7E1; --seg-on-ink:#100F1D; --seg-on-acc:#934F07;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -947,7 +947,8 @@ header.top.con-tit .brand{display:none}
 .vista .av,.res .row .av{width:40px;height:40px;border-radius:50%;position:relative;font-size:calc(15px * var(--ts,1));font-weight:700}
 .badge{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:var(--ok-ink);display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
 .row.cob .t,.row.cob>.amt{color:var(--ink-2);font-weight:500}
-.cob-t{color:var(--ok);font-weight:600}
+.cob-t{color:var(--ok);font-weight:600;white-space:nowrap}
+.cob-t .cob-ok{width:.95em;height:.95em;vertical-align:-.1em;margin-inline-end:.25em}
 .vista .empty{padding:32px 16px 8px}
 .fcat-btn{min-height:48px}
 /* ---- Estadísticas (ronda 5) ---- */
@@ -1002,19 +1003,17 @@ header.top.con-tit .brand{display:none}
 /* ---- formulario (ronda 4) ---- */
 .gi2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--surface-2);margin:0 0 12px}
 .gi2 button{border:0;background:transparent;border-radius:999px;min-height:48px;font-weight:600;font-size:calc(15px * var(--ts,1));color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.gi2 button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:700}
+.gi2 button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:700}
 .gi2 svg{width:16px;height:16px;flex:none}.gi2 button[aria-pressed="false"] svg{display:none}
 /* 2.57, punto 9 */
 .gi2 button{flex-direction:column;gap:0;padding:0 6px;line-height:1.15}
 .gi2 .gi-l1{display:flex;align-items:center;justify-content:center;gap:8px}
-.gi2 .gi-fijo{font-size:calc(12px * var(--ts,1));font-weight:600;line-height:1.1;color:var(--primary-txt);letter-spacing:.01em}
+.gi2 .gi-fijo{font-size:calc(12px * var(--ts,1));font-weight:600;line-height:1.1;color:var(--seg-on-acc);letter-spacing:.01em}
+/* 2.58, punto 7: el segmento elegido (sin ✓) se distingue por su fondo; en oscuro, un tono claro (≥ 3:1 con el resto del selector, texto ≥ 4,5:1) */
+:root{--seg-on:var(--surface);--seg-on-ink:var(--ink);--seg-on-acc:var(--primary-txt)}
 .tit-f{margin:0 0 4px;font-size:calc(20px * var(--ts,1));font-weight:600;text-wrap:balance}
 .tit-sub{font-size:calc(14px * var(--ts,1));color:var(--ink-2);margin:0 0 12px}
 .fijo-tag{display:inline-flex;align-items:center;gap:6px;font-size:calc(13.5px * var(--ts,1));font-weight:600;color:var(--fij);background:var(--fij-sf);border-radius:999px;padding:2px 10px;margin-inline-start:6px;vertical-align:.15em;white-space:nowrap}
-.frec-f{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}
-.frec-f::-webkit-scrollbar{display:none}
-.frec-f .chip{flex:none;min-height:48px;border-radius:999px;padding:4px 14px;background:var(--surface);color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:8px}
-.frec-f .chip i{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
 .sheet .amount-in{background:transparent;border-radius:0;border-bottom:2px solid var(--campo-bd);padding:4px 4px 8px;flex-wrap:wrap}
 .sheet .amount-in .amt-sym{font-size:calc(22px * var(--ts,1));color:var(--ink-2);font-weight:600;white-space:nowrap}
 .sheet .amount-in input{font-family:var(--font-n);font-stretch:118%;font-variant-numeric:tabular-nums;font-size:calc(40px * var(--ts,1))!important;font-weight:700!important;letter-spacing:0;line-height:1.1;flex:1;min-width:0}
@@ -1040,9 +1039,15 @@ header.top.con-tit .brand{display:none}
 .chipin .sug{margin-top:6px}
 .fecha-w{position:relative;display:block;min-width:0}
 .fecha-w input{width:100%}
-.fecha-w.con input:not(:focus){color:transparent!important}
+/* 2.58, punto 6: al tocarla se ve igual (sin el texto ni la flecha del sistema); con teclado (.kb) se ve el campo del sistema y el borde de foco */
+.fecha-w input{-webkit-appearance:none;appearance:none}
+.fecha-w input::-webkit-inner-spin-button,.fecha-w input::-webkit-clear-button{display:none}
+.fecha-w.con input{color:transparent!important}
+.fecha-w:not(.kb) input::-webkit-datetime-edit{opacity:0}
+.fecha-w:not(.kb) input:focus-visible{outline:none}
+.fecha-w.kb.con input:focus{color:var(--ink)!important}
 .fecha-w .fecha-txt{position:absolute;inset-inline-start:14px;inset-inline-end:44px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:calc(15px * var(--ts,1));font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden}
-.fecha-w input:focus+.fecha-txt,.fecha-w:not(.con) .fecha-txt{visibility:hidden}
+.fecha-w.kb input:focus+.fecha-txt,.fecha-w:not(.con) .fecha-txt{visibility:hidden}
 form.f .lbl-cat .picker span,form.f .lbl-cat .picker .mnom{white-space:normal;overflow-wrap:normal;word-break:normal;text-overflow:clip}
 form.f.cat-full .lbl-cat,form.f.cat-full .lbl-cat+label{grid-column:1/-1}
 /* 2.55, punto 6: en los formularios de gasto, ingreso y fijo las listas van sin flecha (se abren tocando el campo) */
@@ -1052,6 +1057,10 @@ form.f#vForm .picker>svg,form.f#gForm .picker>svg,form.f#iForm .picker>svg{displ
 .fecha-w .fecha-ico{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);display:flex;pointer-events:none;color:var(--ink-3)}
 .fecha-w .fecha-txt{inset-inline-end:42px}
 .fp-info{font-weight:500}
+.fp-prox{margin:0;align-self:end;min-height:48px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;font-size:calc(15px * var(--ts,1));font-weight:500;color:var(--ink-2)}
+.fp-prox:empty,.fp-prox[hidden]{display:none!important}
+:root[data-ts="mg"] .fp-prox{min-height:0;margin-top:-4px}
+@media (max-width:380px){:root[data-ts="g"] .fp-prox{min-height:0;margin-top:-4px}}
 /* 2.57, punto 8: sin texto, la nota bajo la fecha no ocupa lugar */
 .fp-info[hidden]{display:none!important}
 /* 2.57, punto 6 */
@@ -1100,6 +1109,20 @@ form.f#vForm .picker>svg,form.f#gForm .picker>svg,form.f#iForm .picker>svg{displ
 .tj-atras .dig{font-family:var(--font-n);letter-spacing:.06em;font-size:calc(13px * var(--ts,1))}
 .tj-atras .nm{flex-wrap:wrap;gap:2px 10px}
 .tj-frente.tjc{padding:14px 16px 10px;box-shadow:0 -6px 16px rgba(0,0,0,.22)}
+/* 2.58 (revisión del boceto): mismo alto para todas (el pie queda abajo) y la del medio completa debajo de la del frente mientras se desliza */
+.pila-tj .tj-frente{min-height:var(--tj-alto,0px);display:flex;flex-direction:column}
+.pila-tj .tj-frente>.tj-pie{margin-top:auto}
+.pila-tj>.tj-atras{min-height:var(--tj-alto-f,56px)}
+/* 2.58 (revisión del boceto): la franja siempre en una línea; si no cabe, el nombre se acorta con «…» */
+.tj-atras{flex-wrap:nowrap}
+.tj-atras .nm{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+.tj-atras .nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:2.5em;overflow-wrap:normal}
+.tj-atras .nm .dig,.tj-atras .pp{flex:none;white-space:nowrap}
+.pila-tj>.tj-bajo,.pila-tj>.tj-bajo-t{position:absolute;left:0;right:0;pointer-events:none}
+.pila-tj>.tj-bajo{isolation:isolate}
+.pila-tj>.tj-atras.tjb-tapa{position:absolute;margin:0}
+.tj-bajo :is(.tj-nom b,.tj-nom .dig,.tj-pp .lbl,.tj-pp .grande,.tj-pp .nada),.tj-atras.tjb-oculto :is(.nm b,.dig,.pp){visibility:hidden}
+
 .tjc .btn{display:flex;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0;border-radius:10px}
 .tjc .btn:focus-visible{outline:3px solid var(--tj-ink);outline-offset:2px}
 .tjc .tj-nom{align-items:center;gap:4px 12px;flex-wrap:wrap;min-height:48px;margin:0}
@@ -1311,7 +1334,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.57";
+const APP_VERSION="2.58";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -1386,7 +1409,7 @@ const PALETAS={
       placa:"linear-gradient(160deg,#33407A,#1F2753 55%,#151A38)","placa-bd":"#2E3760","placa-acc":"#FFC94A"},
     d:{bg:"#151A2E",surface:"#1E2540","surface-2":"#283055",ink:"#F4F1E6","ink-2":"#B8BDD3","ink-3":"#A9AEC6",line:"#2E3760","campo-bd":"#6F7699",primary:"#FFC94A","primary-txt":"#FFC94A","acc-ink":"#1C1606","primary-soft":"#3A3222",
       fij:"#7FD4E0","fij-sf":"#173A40","g-fij":"#7FD4E0",var:"#B9A6FF","var-sf":"#2C2752","g-var":"#5E4DB0","var-c":"#5E4DB0",alto:"#FFA066","alto-sf":"#3E2A1A",bueno:"#8DB8FF","bueno-sf":"#1E2A50",ok:"#8DB8FF",
-      c1:"#7FD4E0",c2:"#FFA066",c3:"#B9A6FF",c4:"#FFC94A",placa:"linear-gradient(160deg,#33407A,#1F2753 55%,#151A38)","placa-bd":"#2E3760","placa-acc":"#FFC94A"}},
+      c1:"#7FD4E0",c2:"#FFA066",c3:"#B9A6FF",c4:"#FFC94A","seg-on":"#ECE9E0","seg-on-ink":"#151A2E","seg-on-acc":"#8A5D00",placa:"linear-gradient(160deg,#33407A,#1F2753 55%,#151A38)","placa-bd":"#2E3760","placa-acc":"#FFC94A"}},
   billetera:{n:tx("Billetera"),m:["#8C6A2A","#2F5DBF","#0F7C86"],tc:["#EEF0F3","#0D0F14"],
     l:{bg:"#EEF0F3",surface:"#FFFFFF","surface-2":"#E2E5EB",ink:"#12161E","ink-2":"#4C5363","ink-3":"#535A6A",line:"#D4D8E0","campo-bd":"#7D8494",primary:"#8C6A2A","primary-txt":"#735517","acc-ink":"#FFFFFF","primary-soft":"#EFE4CC",
       fij:"#2F5DBF","fij-sf":"#E0E7F8","g-fij":"#2F5DBF",var:"#0F7C86","var-sf":"#D8F0F1","g-var":"#8FD0D4","var-c":"#8FD0D4",alto:"#A8520A","alto-sf":"#FBE8D6",bueno:"#2F5DBF","bueno-sf":"#E0E7F8",ok:"#2F5DBF",
@@ -1395,7 +1418,7 @@ const PALETAS={
       placa:"linear-gradient(160deg,#2A2F3A,#171B24 60%,#0E1117)","placa-bd":"#272D39","placa-acc":"#D9BC82"},
     d:{bg:"#0D0F14",surface:"#161A22","surface-2":"#20252F",ink:"#EEF0F4","ink-2":"#9CA3B2","ink-3":"#959CAB",line:"#272D39","campo-bd":"#646B7B",primary:"#D9BC82","primary-txt":"#D9BC82","acc-ink":"#191308","primary-soft":"#2E2718",
       fij:"#8FB4FF","fij-sf":"#1C2742","g-fij":"#8FB4FF",var:"#6FD3D9","var-sf":"#143538","g-var":"#2F7F85","var-c":"#2F7F85",alto:"#FFA552","alto-sf":"#3A2817",bueno:"#8FB4FF","bueno-sf":"#1C2742",ok:"#8FB4FF",
-      c1:"#8FB4FF",c2:"#D9BC82",c3:"#6FD3D9",c4:"#C3A8FF",placa:"linear-gradient(160deg,#2A2F3A,#171B24 60%,#0E1117)","placa-bd":"#272D39","placa-acc":"#D9BC82"}}};
+      c1:"#8FB4FF",c2:"#D9BC82",c3:"#6FD3D9",c4:"#C3A8FF","seg-on":"#E6E8EC","seg-on-ink":"#0D0F14","seg-on-acc":"#735517",placa:"linear-gradient(160deg,#2A2F3A,#171B24 60%,#0E1117)","placa-bd":"#272D39","placa-acc":"#D9BC82"}}};
 const colorApp=()=>PALETAS[(state.config||{}).color]?(state.config||{}).color:"amanecer";
 /* 2.3: tamaño del texto (por teléfono) y colores accesibles */
 const TS_NIVELES=[["n",tx("Normal")],["g",tx("Grande")],["mg",tx("Muy grande")]];
@@ -1854,12 +1877,6 @@ function categoriaSugerida(desc){
   const top=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0];if(top)return top[0];
   for(const [re,c] of PALABRAS)if(re.test(d))return c;
   return null;
-}
-function frecuentes(n=5){
-  const desde=iso(addM(today,-3));const g={};
-  historialVars().filter(v=>v.fecha>=desde&&(v.descripcion||"").trim()).forEach(v=>{const k=v.descripcion.trim().toLowerCase()+"|"+v.categoria;
-    const x=g[k]||(g[k]={n:0,ult:v});x.n++;if(v.fecha>=x.ult.fecha)x.ult=v});
-  return Object.values(g).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n||b.ult.fecha.localeCompare(a.ult.fecha)).slice(0,n).map(x=>x.ult);
 }
 function descripcionesConocidas(){const s=new Set();historialVars().forEach(v=>{if(v.descripcion)s.add(v.descripcion.trim())});return [...s].slice(0,200)}
 /* ---------- charts ---------- */
@@ -2939,6 +2956,8 @@ function animarCat(f,a,abrir,it){const b=geomCat(f),bar=abrir?a.bar:b.bar,ring=a
   const cv=f.closest(".cs-var"),fr0=f.getBoundingClientRect(),cr0=(cv||f).getBoundingClientRect();
   const XL=Math.min(bar.x,ring.x+ring.w*(.5-(15.9155+2.6)/42),cr0.left-fr0.left+1),XR=Math.max(bar.x+W0,ring.x+ring.w*(.5+(15.9155+2.6)/42),cr0.right-fr0.left-1);
   if(cv)cv._anim=1;
+  /* 2.58, punto 2: holgura del anillo dentro del ancho de la barra y cuánto de esa holgura queda a su izquierda */
+  const RW=2*R+SW1,HOLG=W0-RW,OFF=Math.max(0,Math.min(HOLG,RC[0]-RW/2-bar.x));
   let acc=0;const fr=it.map((x,i)=>{const sa=acc/tot;acc+=x.v;const sb=acc/tot,fb=sg.length===n?[(sg[i].x-bar.x)/W0,(sg[i].x+sg[i].w-bar.x)/W0]:[sa,sb];return {fb,fa:[sa,Math.max(sa+1e-4,sb-(n>1?.008:0))]}});
   const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);sv.appendChild(e);return e};
   const fondo=mk("path",{fill:"none",stroke:"var(--surface-2)"});
@@ -2947,16 +2966,23 @@ function animarCat(f,a,abrir,it){const b=geomCat(f),bar=abrir?a.bar:b.bar,ring=a
     const pt=s=>{const u=(s-.5)*L;return k<1e-6?[u,0]:[Math.sin(k*u)/k,-(1-Math.cos(k*u))/k]};
     const curva=(a0,a1)=>{const q=[],nn=Math.max(2,Math.ceil((a1-a0)*120));for(let j=0;j<=nn;j++)q.push(pt(a0+(a1-a0)*j/nn));return q};
     const y0=Math.min(pt(0)[1],k*L/2>Math.PI?-2/k:pt(0)[1]);let ox=BC[0]*(1-m)+RC[0]*m;const oy=(BC[1]*(1-m)+(RC[1]-R)*m)-y0;
-    /* 2.57, punto 4: al enrollarse la curva se ensanchaba hacia la izquierda y el carrusel la cortaba: se corre para quedar dentro */
     const cf=curva(s0,s1);let mx0=1e9,mx1=-1e9,my1=-1e9;cf.forEach(c=>{mx0=Math.min(mx0,c[0]);mx1=Math.max(mx1,c[0]);my1=Math.max(my1,c[1])});
+    /* 2.58, punto 2: con el centro interpolado, el dibujo crecía más rápido de lo que se corría y su borde izquierdo se pasaba de la barra (y chocaba con el
+       límite del carrusel): ahora el borde izquierdo va del del anillo al de la barra en proporción al ancho que falta, así ningún borde se pasa */
+    if(HOLG>.5){const ancho=mx1-mx0+sw,izq=bar.x+OFF*Math.max(0,Math.min(1,(W0-ancho)/HOLG));ox=izq-mx0+sw/2}
     if(ox+mx0-sw/2<XL)ox=XL-mx0+sw/2;if(ox+mx1+sw/2>XR)ox=XR-mx1-sw/2;
-    const d=q=>"M"+q.map(c=>(c[0]+ox).toFixed(2)+","+(c[1]+oy).toFixed(2)).join("L");
+    /* 2.58, punto 2: en píxeles enteros del teléfono (menos bordes difusos entre segmentos) */
+    const PX=window.devicePixelRatio||1,px=v=>Math.round(v*PX)/PX;
+    const d=q=>"M"+q.map(c=>px(c[0]+ox).toFixed(2)+","+px(c[1]+oy).toFixed(2)).join("L");
     fondo.setAttribute("d",d(cf));fondo.setAttribute("stroke-width",sw.toFixed(2));
-    fr.forEach((x,i)=>{const p=paths[i],a0=Math.max(s0,x.fb[0]*(1-t)+x.fa[0]*t),a1=Math.min(s1,x.fb[1]*(1-t)+x.fa[1]*t);if(a1<=a0){p.setAttribute("d","");return}
+    const mo=.5/L;/* 2.58, punto 2: medio píxel de montaje en los extremos que tocan un tope (el extremo redondo) */
+    fr.forEach((x,i)=>{const p=paths[i];let a0=Math.max(s0,x.fb[0]*(1-t)+x.fa[0]*t),a1=Math.min(s1,x.fb[1]*(1-t)+x.fa[1]*t);if(i===0)a0=Math.max(0,a0-mo);if(i===n-1)a1=Math.min(1,a1+mo);if(a1<=a0){p.setAttribute("d","");return}
       p.setAttribute("d",d(curva(a0,a1)));p.setAttribute("stroke-width",sw.toFixed(2))});
     /* extremos: media elipse que pasa de redonda (la barra) a plana (el anillo) */
-    [[capA,s0,-1],[capB,s1,1]].forEach(([c,ss,sg])=>{if(rc<.05){c.setAttribute("d","");return}const q=pt(ss),u=(ss-.5)*L,tx=Math.cos(k*u)*sg,ty=-Math.sin(k*u)*sg,h=sw/2,P=[];
+    [[capA,s0,-1],[capB,s1,1]].forEach(([c,ss,sg])=>{if(rc<.05){c.setAttribute("d","");return}const q=pt(ss),u=(ss-.5)*L,tx=Math.cos(k*u)*sg,ty=-Math.sin(k*u)*sg,h=sw/2,P=[],MO=1;
       for(let j=0;j<=12;j++){const th=-Math.PI/2+Math.PI*j/12;P.push([q[0]+ox+(-ty)*h*Math.sin(th)+tx*rc*Math.cos(th),q[1]+oy+tx*h*Math.sin(th)+ty*rc*Math.cos(th)])}
+      /* 2.58, punto 2: se monta 1 px hacia dentro sobre el segmento (sin la línea fina entre el extremo y la barra) */
+      P.push([q[0]+ox+(-ty)*h-tx*MO,q[1]+oy+tx*h-ty*MO],[q[0]+ox+ty*h-tx*MO,q[1]+oy-tx*h-ty*MO]);
       c.setAttribute("d","M"+P.map(c=>c[0].toFixed(2)+","+c[1].toFixed(2)).join("L")+"Z")});
     f.style.height=Math.max(a.H+(b.H-a.H)*(abrir?e:1-e),Math.min(HH,my1+oy+sw/2+2))+"px";if(cv)altoSecVar(cv);
     const op=Math.max(0,Math.min(1,(e-.6)/.4));if(abrir){if(ul)ul.style.opacity=op;if(vm)vm.style.opacity=op}if(fan)fan.style.opacity=op;if(lab)lab.style.opacity=Math.max(0,Math.min(1,(e-.8)/.2))};
@@ -3266,88 +3292,246 @@ function tjFrente(c){const r=cargosTarjeta(c),pp=tjPorPagar(c),fm=d=>d.getDate()
     <span class="tj-chip" aria-hidden="true"></span>
     <button type="button" class="tj-pp btn" data-tcper="${c.id}|ant"><span class="lbl">${tx("Por pagar")}</span><span class="fl">${pp.m!=null?`<b class="n grande">${clp(pp.m)}</b>`:`<b class="nada">${esc(pp.t)}</b>`}${pp.s?`<span class="tj-est${pp.k?" "+pp.k:""}">${esc(pp.s)}</span>`:""}</span></button>
     <button type="button" class="tj-pie btn" data-tcper="${c.id}|act"><span>${tx("Período actual")} <b class="n">${clp(r.total)}</b></span><span>${tx("cierra el {a}",{a:fm(r.p.cierre)})}</span></button></div>`}
+/* una franja de la pila (una tarjeta de atrás) */
+function tjAtras(c){return `<button type="button" class="tj-atras tjc" style="${tjEstilo(c)}" data-tj="${c.id}" data-tjfrente="${c.id}"><span class="nm"><b>${esc(c.nombre)}</b>${c.dig?`<span class="dig">•••• ${esc(c.dig)}</span>`:""}</span><span class="pp">${porPagarCorto(c)}</span></button>`}
 function cardTarjetas(){const l=cuentas().filter(c=>c.tipo==="credito"&&c.diaFact);if(!l.length)return "";
   /* 2.54, punto 10: la pila sigue un orden circular (ui.tjOrden); la del frente es la primera y la franja más cercana a ella, la siguiente */
   const ord=ordenTj(l),fr=ord[0],atras=ord.slice(1).reverse();
   return `<section class="card">${t2(tx("Tarjetas de crédito"),"tarjetas")}<p class="sub">${tx("Lo que debes pagar y lo que llevas en el período")}</p>
-    <div class="pila-tj">${atras.map(c=>`<button type="button" class="tj-atras tjc" style="${tjEstilo(c)}" data-tj="${c.id}" data-tjfrente="${c.id}"><span class="nm"><b>${esc(c.nombre)}</b>${c.dig?`<span class="dig">•••• ${esc(c.dig)}</span>`:""}</span><span class="pp">${porPagarCorto(c)}</span></button>`).join("")}
+    <div class="pila-tj">${atras.map(tjAtras).join("")}
     ${tjFrente(fr)}</div></section>`}
+/* 2.58 (revisión del boceto): todas las tarjetas del mismo alto, como tarjeta grande y como franja: se miden todas fuera de la vista y la pila usa la mayor
+   (--tj-alto, --tj-alto-f); así lo que está debajo no se mueve al cambiar de tarjeta */
+function igualarTj(){const p=$("#view .pila-tj");if(!p)return;const l=cuentas().filter(c=>c.tipo==="credito"&&c.diaFact);if(l.length<2)return;
+  const m=document.createElement("div");m.className="pila-tj";m.setAttribute("aria-hidden","true");m.inert=true;m.style.cssText=`position:absolute;visibility:hidden;left:0;top:0;width:${p.clientWidth}px;pointer-events:none`;
+  /* si nada cambió (las mismas tarjetas con lo mismo, el mismo ancho y la misma letra), se usan las medidas anteriores sin volver a medir */
+  const html=l.map(c=>tjFrente(c)+tjAtras(c)).join(""),k=[p.clientWidth,getComputedStyle(p).getPropertyValue("--ts"),getComputedStyle(p).fontFamily,document.fonts?document.fonts.status:"",html].join("|"),ya=igualarTj.c;
+  if(!ya||ya.k!==k){m.innerHTML=html;p.parentNode.appendChild(m);
+    const alto=q=>Math.max(...[...m.querySelectorAll(q)].map(e=>e.getBoundingClientRect().height));igualarTj.c={k,hf:alto(".tj-frente"),ha:alto(".tj-atras")};m.remove()}
+  const r=igualarTj.c;p.style.setProperty("--tj-alto",Math.ceil(r.hf*100)/100+"px");p.style.setProperty("--tj-alto-f",Math.ceil(r.ha*100)/100+"px")}
 function ordenTj(l){const ids=l.map(c=>c.id);let o=(ui.tjOrden||[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});
   if(ui.tjFrente&&o.includes(ui.tjFrente)&&o[0]!==ui.tjFrente){const k=o.indexOf(ui.tjFrente);o=[...o.slice(k),...o.slice(0,k)]}ui.tjOrden=o;ui.tjFrente=o[0];return o.map(i=>l.find(c=>c.id===i))}
 /* tocar una franja la trae al frente sin cambiar el orden circular */
 function girarTj(id){const o=ui.tjOrden||[],k=o.indexOf(id);if(k>0)ui.tjOrden=[...o.slice(k),...o.slice(0,k)];ui.tjFrente=id}
 /* deslizar la tarjeta del frente: a la derecha se va al final; a la izquierda vuelve la del final */
 /* 2.55, punto 4: la tarjeta sigue al dedo sin girar (a la izquierda, con freno); al soltar pasado 60 px (o con impulso), intercambio en profundidad */
+/* 2.58 (revisiones del boceto): mientras se desliza la del frente, la del medio (la franja de abajo) se ve completa debajo de la del frente: su cuerpo
+   aparece con un fundido corto y sus textos no se funden: los dibujan copias encima (.tj-bajo-t). Hacia la derecha (pasará al frente) los textos se mueven
+   de su lugar en la franja a su lugar en la tarjeta grande; hacia la izquierda (sube a la franja de arriba) los textos que también están en la franja quedan
+   ahí, quietos. En los dos casos se ve todo lo demás de la tarjeta grande (aparece con el cuerpo). Si el dedo cambia de lado, cambia con él. Si el gesto se cancela, los textos vuelven a la franja mientras la del frente
+   vuelve y después el cuerpo se va con un fundido; si sigue, la animación de la pila parte desde ella (pilaAntes) */
+const PB_TXT=220,PB_CUERPO=120;
+function pilaPon(c,node,P){node.setAttribute("aria-hidden","true");Object.assign(node.style,{position:"absolute",left:P.x+"px",top:P.y+"px",margin:"0",boxSizing:"border-box"});
+  if(P.corto){node.style.width=P.w+"px";node.style.whiteSpace="nowrap"}else if(P.t.h<=P.fs*1.7){node.style.width="max-content";node.style.whiteSpace="nowrap"}else node.style.width=Math.ceil(P.w+1)+"px";c.appendChild(node);
+  const gr=c.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(node);const q=rg.getBoundingClientRect(),L=P.x+P.t.x-(q.left-gr.left),T=P.y+P.t.y-(q.top-gr.top);
+  node.style.left=L+"px";node.style.top=T+"px";node._o=[P.t.x-L,P.t.y-T];return node}
+/* el camino de un texto (sin transform: posición, tamaño de letra, interlineado y espaciado; se cruza con la transparencia del color) */
+function pilaTxtK(nd,fs0,fs1,P0,P1,al){const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,fsN=parseFloat(nd.style.fontSize)||fs1,lhN=parseFloat(nd.style.lineHeight),lsN=parseFloat(nd.style.letterSpacing)||0,[ox,oy]=nd._o,col=nd.style.color;
+  const rgba=a=>{const n=(col.match(/[\d.]+/g)||[0,0,0,1]).map(Number);return `rgba(${n[0]},${n[1]},${n[2]},${(n.length>3?n[3]:1)*a})`};const out=[];
+  for(let j=0;j<=12;j++){const u=j/12,e=ez(u),fs=fs0+(fs1-fs0)*e,k=fs/fsN,o={left:P0.x+(P1.x-P0.x)*e-ox*k+"px",top:P0.y+(P1.y-P0.y)*e-oy*k+"px",fontSize:fs+"px",offset:u};
+    if(!isNaN(lhN))o.lineHeight=lhN*k+"px";if(lsN)o.letterSpacing=lsN*k+"px";if(al)o.color=rgba(al(u));out.push(o)}return out}
+function pilaBajoLado(u,lado){u._lado=lado;u.classList.toggle("tjb-franja",lado<0);
+  u._an.forEach(a=>{const t=a.currentTime||0,d=a.effect.getTiming().duration;if(lado>0){if(t<d){a.playbackRate=1;a.play()}}else if(t>0){a.playbackRate=-1;a.play()}})}
+/* deja los textos donde terminan (antes de medir para la animación de la pila) */
+function pilaBajoFin(u){if(!u||!u._an)return;u._an.forEach(a=>{if(u._lado>0){a.playbackRate=1;a.finish()}else{a.pause();a.currentTime=0}})}
+function pilaBajo(p,on,lado,ya0){if(!p)return;const sm=sinMov()||!!ya0,Lk=window.lukaLento||1;let u=p.querySelector(":scope>.tj-bajo");lado=lado<0?-1:1;
+  if(on){if(u){clearTimeout(u._fuera);u._fuera=0;u._tapa.style.opacity="0";if(u._lado!==lado)pilaBajoLado(u,lado);if(sm)pilaBajoFin(u);return}
+    const st=[...p.querySelectorAll(":scope>.tj-atras:not(.tjb-tapa)")],s=st[st.length-1],fr=p.querySelector(":scope>.tj-frente");if(!s||!fr)return;
+    const c=cuentas().find(x=>x.id===s.dataset.tj);if(!c)return;const t=document.createElement("div");t.innerHTML=tjFrente(c);u=t.firstElementChild;
+    u.classList.add("tj-bajo");if(lado<0)u.classList.add("tjb-franja");u.setAttribute("aria-hidden","true");u.inert=true;p.style.position="relative";
+    const pr=p.getBoundingClientRect(),top=s.getBoundingClientRect().top-pr.top;u.style.top=top+"px";p.insertBefore(u,fr);
+    const tx=document.createElement("div");tx.className="tj-bajo-t";tx.setAttribute("aria-hidden","true");tx.inert=true;tx.style.top=top+"px";tx.style.height=u.offsetHeight+"px";p.insertBefore(tx,fr);
+    u._t=tx;u._an=[];u._pz={};u._exT=[];u._lado=lado;u._s=s;s.classList.add("tjb-oculto");/* sus textos los dibujan las copias (sin verse dos veces durante el fundido) */
+    /* el cuerpo es opaco desde el primer cuadro (si apareciera con un fundido, se vería el fondo a través: en modo oscuro parpadea, y al soltar se veía a
+       través la tarjeta de atrás); solo el color de la franja pasa al de la tarjeta completa, con una copia de la franja encima que se desvanece */
+    const tp=s.cloneNode(true);tp.removeAttribute("data-tj");tp.classList.add("tjb-tapa");tp.setAttribute("aria-hidden","true");tp.inert=true;
+    /* con el borde de abajo suave: mientras se desvanece no se nota dónde termina la franja (la parte suave queda bajo la del frente) */
+    Object.assign(tp.style,{position:"absolute",left:"0",right:"0",top:top+"px",margin:"0",pointerEvents:"none",transition:`opacity ${PB_CUERPO*Lk}ms`,opacity:sm?"0":"1",
+      webkitMaskImage:"linear-gradient(#000 calc(100% - 22px),transparent)",maskImage:"linear-gradient(#000 calc(100% - 22px),transparent)"});p.insertBefore(tp,tx);u._tapa=tp;const A=pilaMedir(s,pr),B=pilaMedir(u,pr),op={duration:PB_TXT*Lk,fill:"both",easing:"linear"};
+    const cruce=x=>x<.35?0:x>.65?1:(x-.35)/.3,fd=(nd,a0,a1,u0,u1)=>{const col=nd.style.color,n=(col.match(/[\d.]+/g)||[0,0,0,1]).map(Number),r=a=>`rgba(${n[0]},${n[1]},${n[2]},${(n.length>3?n[3]:1)*a})`;
+      return [{color:r(a0),offset:0},{color:r(a0),offset:u0},{color:r(a1),offset:u1},{color:r(a1),offset:1}]};
+    ["nm","dig","lbl","amt"].forEach(q=>{const PA=A.p[q],PB=B.p[q];
+      if(PA&&PB){if(PA.txt===PB.txt&&Math.abs(PA.fs/PB.fs-1)<.01&&PA.fw===PB.fw){const nb=pilaPon(tx,pilaCopia(PB.el),PB);u._an.push(nb.animate(pilaTxtK(nb,PB.fs,PB.fs,PA.t,PB.t,null),op));u._pz[q]=[nb]}
+        else{const nb=pilaPon(tx,pilaCopia(PB.el),PB),na=pilaPon(tx,pilaCopia(PA.el),PA);u._an.push(nb.animate(pilaTxtK(nb,PA.fs,PB.fs,PA.t,PB.t,cruce),op),na.animate(pilaTxtK(na,PA.fs,PB.fs,PA.t,PB.t,x=>1-cruce(x)),op));u._pz[q]=[nb,na]}}
+      else if(PB){const nb=pilaPon(tx,pilaCopia(PB.el),PB);u._exT.push(nb);u._pz[q]=[nb]}
+      else if(PA){const na=pilaPon(tx,pilaCopia(PA.el),PA);u._an.push(na.animate(fd(na,1,0,0,.4),op));u._pz[q]=[na]}});
+    u._an.forEach(a=>a.pause());if(lado>0)u._an.forEach(a=>a.play());if(sm)pilaBajoFin(u);
+    if(!sm)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(u.isConnected&&!u._fuera)tp.style.opacity="0"}));return}
+  if(!u)return;if(u._fuera)return;pilaBajoLado(u,-1);
+  /* cuando la del frente ya volvió y los textos están de vuelta en la franja, la franja recupera su color y se quita la copia completa */
+  const resta=sm?0:Math.max(180*Lk,...u._an.map(a=>a.currentTime||0));
+  const quita=()=>{if(u.isConnected&&!p._anim){u._t&&u._t.remove();u._tapa&&u._tapa.remove();u._s&&u._s.classList.remove("tjb-oculto");u.remove();if(!p.querySelector(":scope>.tj-bajo"))p.style.position=""}};
+  u._fuera=setTimeout(()=>{u._tapa.style.opacity="1";u._fuera=setTimeout(quita,sm?0:PB_CUERPO*Lk+20)},resta)}
 function bindPilaTj(){const p=$("#view .pila-tj");if(!p||p._gest)return;const fr=p.querySelector(".tj-frente");if(!fr||!p.querySelector(".tj-atras"))return;p._gest=1;
-  fr.style.touchAction="pan-y";let x0=0,y0=0,t0=0,dx=0,id=null,modo=0,sinClick=0;
+  fr.style.touchAction="pan-y";let x0=0,y0=0,t0=0,dx=0,id=null,modo=0,sinClick=0,ld=0;
   const pinta=x=>{fr.style.transform=x?`translateX(${x>0?x:x*.35}px)`:""};
   fr.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button)return;if(p._anim)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;t0=e.timeStamp;dx=0;modo=0;fr.style.transition="none"});
   fr.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const ax=e.clientX-x0,ay=e.clientY-y0;
-    if(!modo){if(Math.abs(ay)>10&&Math.abs(ay)>Math.abs(ax)){id=null;return}if(Math.abs(ax)>8&&Math.abs(ax)>Math.abs(ay)){modo=1;try{fr.setPointerCapture(id)}catch(_){}}}
-    if(modo){dx=ax;pinta(dx)}});
+    if(!modo){if(Math.abs(ay)>10&&Math.abs(ay)>Math.abs(ax)){id=null;return}if(Math.abs(ax)>8&&Math.abs(ax)>Math.abs(ay)){modo=1;ld=Math.sign(ax);pilaBajo(p,true,ld);try{fr.setPointerCapture(id)}catch(_){}}}
+    if(modo){dx=ax;pinta(dx);if(dx&&Math.sign(dx)!==ld){ld=Math.sign(dx);pilaBajo(p,true,ld)}}});
   const suelta=e=>{if(e.pointerId!==id)return;id=null;if(!modo){fr.style.transition="";return}sinClick=Date.now();
     const v=dx/Math.max(1,e.timeStamp-t0),va=Math.abs(dx)>60||Math.abs(v)>.5;
-    if(!va){fr.style.transition=sinMov()?"none":"transform .18s ease-out";pinta(0);return}
+    if(!va){fr.style.transition=sinMov()?"none":"transform .18s ease-out";pinta(0);pilaBajo(p,false);return}
     const o=ui.tjOrden.slice(),der=dx>0,sig=der?[...o.slice(1),o[0]]:[o[o.length-1],...o.slice(0,-1)];
     const a=pilaAntes(der?dx:dx*.35);ui.tjOrden=sig;ui.tjFrente=sig[0];render();animarPila(a,der?1:-1,der?o[0]:o[o.length-1])};
-  fr.addEventListener("pointerup",suelta);fr.addEventListener("pointercancel",e=>{if(e.pointerId!==id)return;id=null;fr.style.transition="";pinta(0)});
+  fr.addEventListener("pointerup",suelta);fr.addEventListener("pointercancel",e=>{if(e.pointerId!==id)return;id=null;fr.style.transition="";pinta(0);pilaBajo(p,false)});
   fr.addEventListener("click",e=>{if(Date.now()-sinClick<400){e.stopPropagation();e.preventDefault()}},true)}
 /* 2.56, punto 3: lo que se mide de cada tarjeta antes y después de cambiar el orden (caja, textos que viajan y lo que solo tiene la tarjeta grande) */
 const PILA_PZ={atras:{nm:".nm b",dig:".dig",lbl:".pp .ppl",amt:".pp b.n",amt2:".pp"},frente:{nm:".tj-nom b",dig:".tj-nom .dig",lbl:".tj-pp .lbl",amt:".tj-pp .grande",amt2:".tj-pp .nada"},extras:[".tj-chip",".tj-ch",".tj-est",".tj-pie"]};
+/* 2.58, punto 1: además de la caja, el rectángulo del texto mismo (Range), para que la copia que viaja termine exactamente sobre el texto real */
+function pilaTxtR(e,r){const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();return {x:q.left-r.left,y:q.top-r.top,w:q.width,h:q.height}}
 function pilaMedir(el,pr){const r=el.getBoundingClientRect(),f=el.classList.contains("tj-frente"),q=f?PILA_PZ.frente:PILA_PZ.atras;
-  const pz=e=>{if(!e)return null;const z=e.getBoundingClientRect();if(!z.width)return null;return {x:z.left-r.left,y:z.top-r.top,w:z.width,h:z.height,fs:parseFloat(getComputedStyle(e).fontSize)||14,txt:e.textContent.trim(),el:e}};
+  const pz=e=>{if(!e)return null;const z=e.getBoundingClientRect();if(!z.width)return null;const cs=getComputedStyle(e);return {x:z.left-r.left,y:z.top-r.top,w:z.width,h:z.height,t:pilaTxtR(e,r),fs:parseFloat(cs.fontSize)||14,fw:cs.fontWeight,txt:e.textContent.trim(),corto:e.scrollWidth>e.clientWidth+1,el:e}};
   return {id:el.dataset.tj,top:r.top-pr.top,left:r.left-pr.left,w:r.width,h:r.height,front:f,sty:el.getAttribute("style")||"",
     p:{nm:pz(el.querySelector(q.nm)),dig:pz(el.querySelector(q.dig)),lbl:pz(el.querySelector(q.lbl)),amt:pz(el.querySelector(q.amt)||el.querySelector(q.amt2))},
     ex:f?PILA_PZ.extras.map(k=>pz(el.querySelector(k))).filter(Boolean):[]}}
 /* dónde estaba cada tarjeta antes de cambiar el orden (con copias de sus textos, porque el render los reemplaza) */
+/* 2.58 (revisión del boceto): si mientras se desliza la del frente se ve la del medio completa (.tj-bajo), esa es su «antes»: hacia la derecha, con la
+   letra y lo que tiene la tarjeta grande (bajo="frente"); hacia la izquierda, con sus textos de franja y el alto de la tarjeta entera (bajo="franja") */
 function pilaAntes(dx){const p=$("#view .pila-tj"),m=new Map();if(!p)return m;const pr=p.getBoundingClientRect();m.alto=p.offsetHeight;
-  p.querySelectorAll("[data-tj]").forEach((el,i)=>{const g=pilaMedir(el,pr);g.ord=i;g.dx=g.front?(dx||0):0;Object.values(g.p).concat(g.ex).forEach(z=>{if(z){z.node=pilaCopia(z.el);delete z.el}});m.set(g.id,g)});return m}
+  const bajo=p.querySelector(":scope>.tj-bajo"),bid=bajo&&bajo.dataset.tj;
+  /* lo que se ve de un texto copia en este instante (si se suelta mientras aún se mueve, la animación de la pila parte desde ahí, sin saltos) */
+  const alfa=e=>{const cs=getComputedStyle(e),n=(cs.color.match(/[\d.]+/g)||[]).map(Number);return +cs.opacity*(n.length>3?n[3]:1)};
+  const deCopia=(c,r)=>{const z=c.getBoundingClientRect(),cs=getComputedStyle(c);return {x:z.left-r.left,y:z.top-r.top,w:z.width,h:z.height,t:pilaTxtR(c,r),fs:parseFloat(cs.fontSize)||14,fw:cs.fontWeight,txt:c.textContent.trim(),corto:c.scrollWidth>c.clientWidth+1,el:c}};
+  [...p.querySelectorAll(":scope>[data-tj]:not(.tj-bajo)")].forEach((el0,i)=>{const esB=el0.dataset.tj===bid,gr=esB&&bajo._lado>0,el=gr?bajo:el0,g=pilaMedir(el,pr);g.ord=i;
+    /* hacia la derecha cuenta como tarjeta grande; hacia la izquierda, como su franja (sus textos) con el cuerpo entero */
+    if(esB){const r=bajo.getBoundingClientRect();if(gr){g.front=false;g.bajo="frente"}else{g.h=r.height;g.bajo="franja";g.ex=pilaMedir(bajo,pr).ex}
+      /* la copia de la franja que aún se desvanecía encima: la animación la sigue desvaneciendo desde ahí */
+      const tp=bajo._tapa;g.tapa=tp?{op:+getComputedStyle(tp).opacity,h:tp.getBoundingClientRect().height}:null;
+      Object.entries(bajo._pz||{}).forEach(([q,l])=>{const c=l.map(n=>[n,alfa(n)]).sort((x,y)=>y[1]-x[1])[0];g.p[q]=c&&c[1]>=.5?deCopia(c[0],r):null})}g.dx=g.front?(dx||0):0;Object.values(g.p).forEach(z=>{if(z){z.node=pilaCopia(z.el);if(z.el.closest(".tj-bajo-t"))z.node.style.color=z.el.style.color;delete z.el}});g.ex.forEach(z=>{z.node=pilaCopiaEx(z.el);delete z.el});m.set(g.id,g)});return m}
 /* copia de un texto con su letra (las reglas que la daban dependen de dónde estaba) */
-function pilaCopia(e){const c=e.cloneNode(true),cs=getComputedStyle(e);["fontFamily","fontSize","fontWeight","letterSpacing","lineHeight","color","whiteSpace","fontFeatureSettings","fontVariantNumeric","textTransform"].forEach(k=>c.style[k]=cs[k]);
+function pilaCopia(e){const c=e.cloneNode(true),cs=getComputedStyle(e);["fontFamily","fontSize","fontWeight","letterSpacing","lineHeight","color","whiteSpace","fontFeatureSettings","fontVariantNumeric","textTransform","overflow","textOverflow"].forEach(k=>c.style[k]=cs[k]);
   c.removeAttribute("data-tarjeta");c.removeAttribute("data-tcper");c.removeAttribute("id");return c}
-const PILA_MS=380,PILA_EASE="cubic-bezier(.3,0,.3,1)",PILA_SOMBRA="0 -6px 16px rgba(0,0,0,.22)";
+/* lo que no es texto (pie, chip, ›, estado) se copia tal cual: dentro de la capa con la clase de la tarjeta toma las mismas reglas */
+function pilaCopiaEx(e){const c=e.cloneNode(true);c.removeAttribute("data-tarjeta");c.removeAttribute("data-tcper");c.removeAttribute("id");return c}
+const PILA_MS=380,PILA_SOMBRA="0 -6px 16px rgba(0,0,0,.22)",PILA_S0="0 0 0 rgba(0,0,0,0)";
 const pilaMs=()=>PILA_MS*(window.lukaLento||1);
+/* 2.58, punto 1 (con las revisiones del boceto del 27 nov): el cambio de la pila. Cada tarjeta tiene un camino por tramos (una sola animación); el único
+   lugar que queda vacío un momento es aquel al que llega la tarjeta que viaja, y nadie cambia de capa mientras se tapa con otra:
+   · derecha (la del frente pasa a la franja de arriba; opción A del 28 nov): la del frente sale entera por el lado y, un poco después (cuando ya no la
+     tapa), la de abajo avanza entera al frente y las de atrás bajan un lugar con ella; ya fuera de la pila, la que salió pasa a su capa real (detrás de las
+     otras), sube por fuera y entra a la franja de arriba por detrás.
+   · izquierda o tocar la franja de arriba (la de arriba pasa al frente): el camino inverso. Sale entera por el lado desde su capa real (detrás de las
+     otras); ya fuera de la pila pasa adelante, baja por fuera y entra al frente delante de todas, mientras las franjas suben un lugar junto con la del
+     frente, que retrocede entera a su franja.
+   · otros órdenes (una franja del medio con 4 o más tarjetas): como la izquierda.
+   Nadie cambia de capa mientras se tapa con otra: los cambios de capa de la que viaja ocurren cuando está fuera de la pila.
+   Los textos que cambian viajan con escala pareja (la razón entre los tamaños de letra) desde el rectángulo del texto viejo al del nuevo; si la letra o el
+   texto cambian, la copia vieja y la nueva hacen el mismo camino y se cruzan a mitad. Antes de empezar, cada copia se corrige con Range para que el primer y
+   el último cuadro calcen con el texto real. */
 function animarPila(antes,dir,viajero){const p=$("#view .pila-tj");if(!p||!antes||!antes.size||sinMov())return;
-  const pr=p.getBoundingClientRect(),W=p.offsetWidth,D=pilaMs(),H0=antes.alto||p.offsetHeight,H1=p.offsetHeight,fin=[],op={duration:D,easing:PILA_EASE,fill:"both"};
+  const pr=p.getBoundingClientRect(),W=p.offsetWidth,D=pilaMs(),H0=antes.alto||p.offsetHeight,H1=p.offsetHeight,fin=[],op={duration:D,easing:"linear",fill:"both"};
+  const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const reales=[...p.children];p._anim=1;p.style.position="relative";
   const ov=document.createElement("div");ov.className="pila-ov";ov.setAttribute("aria-hidden","true");ov.inert=true;ov.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:3";
-  const els=[...p.querySelectorAll("[data-tj]")],nuevos=els.map(el=>pilaMedir(el,pr));
+  const nuevos=[...p.querySelectorAll(":scope>[data-tj]:not(.tj-bajo)")].map((el,i)=>{const b=pilaMedir(el,pr);b.ord=i;return b}),n=nuevos.length;
   reales.forEach(x=>x.style.visibility="hidden");p.appendChild(ov);
-  if(Math.abs(H1-H0)>.5)fin.push(p.animate([{height:H0+"px"},{height:H1+"px"}],{duration:D,easing:PILA_EASE}));
-  const pon=(g,node,z,x,y,w)=>{node.setAttribute("aria-hidden","true");node.style.position="absolute";node.style.left=x+"px";node.style.top=y+"px";node.style.margin="0";node.style.transformOrigin="0 0";
-    if(w)node.style.width=Math.ceil(w+1)+"px";node.style.boxSizing="border-box";g.appendChild(node);return node};
-  nuevos.forEach((b,i)=>{const a=antes.get(b.id);if(!a)return;const z=i+1,vj=b.id===viajero&&a.front!==b.front;
+  /* quién es quién: der = la del frente se va a la franja de arriba; izq = la franja de arriba pasa al frente */
+  const A=[...antes.values()],fa=A.find(x=>x.front),fb=nuevos.find(x=>x.front),fbA=fb&&antes.get(fb.id),faB=fa&&nuevos.find(x=>x.id===fa.id);
+  let modo="izq";if(fa&&fb&&fa.id!==fb.id&&faB&&fbA){if(faB.ord===0&&fbA.ord===n-2&&(n>2||dir>0))modo="der";else if(!(fbA.ord===0&&faB.ord===n-2))modo="otro"}
+  const T=modo==="der"?(fa&&fa.id):(fb&&fb.id),lado=modo==="der"?1:dir<0?-1:1;
+  /* el alto de la pila cambia (si las tarjetas grandes miden distinto) solo en el último tramo, cuando ya nada depende del alto viejo */
+  /* con la misma curva que las tarjetas, así el borde de abajo de la pila y el de la tarjeta de abajo van juntos */
+  const HV=modo==="der"?[.84,.92]:[.5,.85];
+  if(Math.abs(H1-H0)>.5){const k=[{height:H0+"px",offset:0},{height:H0+"px",offset:HV[0]}];for(let j=1;j<6;j++)k.push({height:H0+(H1-H0)*ez(j/6)+"px",offset:HV[0]+(HV[1]-HV[0])*j/6});
+    k.push({height:H1+"px",offset:HV[1]},{height:H1+"px",offset:1});fin.push(p.animate(k,{duration:D,easing:"linear",fill:"both"}))}
+  /* tramos (fracciones del tiempo total). der: la del frente sale entera por el lado y, poco después, la de abajo avanza y las de atrás bajan con ella;
+     después la que salió sube por fuera y entra arriba por detrás. izq: el camino inverso */
+  /* der: la del frente sale entera por el lado y la de abajo avanza un poco después, cuando ya no la tapa (así nada de ella desaparece y reaparece) */
+  const Z=modo==="der"?{sale:[0,.24],crece:[.15,.37],sube:[.34,.52],entra:[.52,.84],fija:[.84,.92]}:{corre:[0,.3],sale:[.3,.5],entra:[.5,.85],franjas:[.5,.85],fija:[.85,.92]};
+  /* keyframes por tramos: [offset, estado]; los números se interpolan con una curva suave dentro de cada tramo; sombra y esquinas, entre los extremos */
+  /* 2.58 (revisión del boceto): la caja se anima con top/height (sin transform), así se dibuja igual que la tarjeta real; el corrimiento de lado va en otra
+     animación que termina cuando deja de moverse de lado */
+  const geo=s=>({top:s.top+"px",height:s.h+"px"}),NP=24;
+  /* 2.58 (revisión del boceto, opción A): de lado sale entera, con su borde 2 px más allá del de la pila (contando la escala): así cambia de capa sin
+     taparse con ninguna y nunca pasa sobre las otras; en pantalla queda a la vista el borde que cabe en el margen */
+  const FUERA=W*(1+.95)/2+2,X_=s=>{const tx=s.tx||0,la=s.lado||0;return tx+(FUERA*lado-tx)*la};
+  const trf=s=>`translate(${X_(s)}px,0px) scale(${1-.05*(s.lado||0)})`;
+  const tramos=L=>{const out=[];L.forEach(([o,s],i)=>{if(i>0){const [o0,s0]=L[i-1];if(o-o0>.001)for(let j=1;j<NP;j++){const u=j/NP,e=ez(u),m={};
+        ["top","h"].forEach(q=>{const a=s0[q],b=s[q];m[q]=a==null||b==null?(a??b):a+(b-a)*e});out.push({...geo(m),offset:o0+(o-o0)*u})}}
+      out.push({...geo(s),borderRadius:s.f?"18px":"18px 18px 0 0",boxShadow:s.sh||PILA_S0,offset:o})});return out};
+  const lat=s=>(s.tx||0)!==0||(s.lado||0)!==0;
+  const tramosT=L=>{const li=L.map((x,i)=>lat(x[1])?i:-1).filter(i=>i>=0);if(!li.length)return null;const k=Math.min(L.length-1,li[li.length-1]+1),fin=L[k][0]||1,LL=L.slice(0,k+1),out=[];
+    LL.forEach(([o,s],i)=>{if(i>0){const [o0,s0]=LL[i-1];if(o-o0>.001)for(let j=1;j<NP;j++){const u=j/NP,e=ez(u);out.push({transform:trf({tx:(s0.tx||0)+((s.tx||0)-(s0.tx||0))*e,lado:(s0.lado||0)+((s.lado||0)-(s0.lado||0))*e}),offset:(o0+(o-o0)*u)/fin})}}
+      out.push({transform:trf(s),offset:o/fin})});return {k:out,dur:fin}};
+  const st=(top,h,f,o)=>Object.assign({top,h,f,sh:f?PILA_SOMBRA:PILA_S0,tx:0,lado:0},o||{});
+  /* capa interna con las clases de la tarjeta grande o de la franja, para que las copias tengan sus reglas (pie, chip…) */
+  const capa=(g,front)=>{const c=document.createElement("div");c.className=front?"tj tj-frente tjc":"tj-atras tjc";
+    c.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;padding:0;border:0;margin:0;background:none;box-shadow:none;border-radius:0;overflow:visible;display:block;min-height:0;transform:none;z-index:auto";g.appendChild(c);return c};
+  /* pone una copia y la corrige: su texto (o su caja, en lo que no es texto) queda donde estaba el real; el origen de la escala es la esquina del texto */
+  const pon=(g,c,node,P,caja)=>{node.setAttribute("aria-hidden","true");Object.assign(node.style,{position:"absolute",left:P.x+"px",top:P.y+"px",margin:"0",boxSizing:"border-box"});
+    if(caja){node.style.width=P.w+"px";node.style.height=P.h+"px"}else if(P.corto){node.style.width=P.w+"px";node.style.whiteSpace="nowrap"}/* acortado con «…»: con el mismo ancho */else if(P.t.h<=P.fs*1.7){node.style.width="max-content";node.style.whiteSpace="nowrap"}else node.style.width=Math.ceil(P.w+1)+"px";c.appendChild(node);/* en una línea, si lo era (al cambiar de tamaño no se corta) */
+    pend.push([g,node,P,caja]);return node};
+  /* la corrección se hace al final, para todas juntas: primero se lee todo y después se escribe (medir una por una obligaba a recalcular la página cada vez,
+     y en el teléfono el primer cuadro tardaba) */
+  const pend=[],tareas=[],corrige=()=>{const m=pend.map(([g,node,P,caja])=>{const gr=g.getBoundingClientRect();let q;if(caja)q=node.getBoundingClientRect();else{const rg=document.createRange();rg.selectNodeContents(node);q=rg.getBoundingClientRect()}return [gr,q]});
+    pend.forEach(([g,node,P,caja],i)=>{const [gr,q]=m[i],R=caja?P:P.t,L=P.x+R.x-(q.left-gr.left),Tp=P.y+R.y-(q.top-gr.top);node.style.left=L+"px";node.style.top=Tp+"px";node._o=[R.x-L,R.y-Tp]});
+    tareas.forEach(f=>f())};
+  const exK=(o1,o2,v0,v1)=>[{opacity:v0,offset:0},{opacity:v0,offset:o1},{opacity:v1,offset:o2},{opacity:v1,offset:1}];let exF=null;
+  nuevos.forEach(b=>{const a=antes.get(b.id);if(!a)return;const esT=b.id===T,dxA=a.left-b.left;let L,V=null;/* V = tramo en que los textos cambian */
     const g=document.createElement("div");g.className="tjc pila-g";g.setAttribute("style",b.sty);
-    Object.assign(g.style,{position:"absolute",left:b.left+"px",width:b.w+"px",top:b.top+"px",height:b.h+"px",margin:"0",overflow:"hidden",zIndex:a.front&&!b.front?60:z,transform:"none",transition:"none"});ov.appendChild(g);
-    const rad=x=>x.front?"18px":"18px 18px 0 0",sh=x=>x.front?PILA_SOMBRA:"0 0 0 rgba(0,0,0,0)";
-    const k0={top:a.top+"px",height:a.h+"px",borderRadius:rad(a),boxShadow:sh(a),transform:`translate(${a.left-b.left}px,0px)`},k1={top:b.top+"px",height:b.h+"px",borderRadius:rad(b),boxShadow:sh(b),transform:"none"};
-    /* 2.57, punto 3: la que viaja hace el camino siempre a la vista (la pila ocupa casi todo el ancho, así que «al lado» queda medio fuera de la pantalla):
-       la que se va: sale por el lado desde donde la dejó el dedo → al lado, sube y se achica hasta el alto de su franja (un poco más arriba, para no tapar la franja vecina)
-       → entra de lado → baja a su franja, ya detrás. La que viene hace el camino al revés: sube un poco, ya encima → sale por el lado → baja y crece → entra al frente */
-    const vaSe=vj&&a.front,viene=vj&&b.front,S=`translate(${W*.55*dir}px,0px) scale(.95)`,AL=16,tr=vaSe?[.3,.6]:viene?[.4,.65]:null,s0="0 0 0 rgba(0,0,0,0)";
-    const kf=vaSe?[k0,{top:a.top+"px",height:a.h+"px",borderRadius:rad(a),boxShadow:PILA_SOMBRA,transform:S,offset:.3},{top:b.top-AL+"px",height:b.h+"px",borderRadius:rad(b),boxShadow:PILA_SOMBRA,transform:S,offset:.6},{top:b.top-AL+"px",height:b.h+"px",borderRadius:rad(b),boxShadow:s0,transform:"none",offset:.85},k1]
-      :viene?[k0,{top:a.top-AL+"px",height:a.h+"px",borderRadius:rad(a),boxShadow:s0,transform:"none",offset:.15},{top:a.top-AL+"px",height:a.h+"px",borderRadius:rad(a),boxShadow:PILA_SOMBRA,transform:S,offset:.4},{top:b.top+"px",height:b.h+"px",borderRadius:rad(b),boxShadow:PILA_SOMBRA,transform:S,offset:.65},k1]
-      /* la del frente que pasa a franja cuando otra viene: termina de achicarse antes de que la otra entre por encima */
-      :a.front&&!b.front&&viajero&&antes.get(viajero)&&!antes.get(viajero).front?[k0,{...k1,offset:.6},k1]:[k0,k1];
-    fin.push(g.animate(kf,op));
-    /* capas: cambian cuando no se tapa con ninguna otra tarjeta (por eso el pequeño alzamiento), así no hay saltos */
-    if(viene){g.style.zIndex=a.ord+1;setTimeout(()=>{g.style.zIndex=60},D*.15)}
-    else if(vaSe)setTimeout(()=>{g.style.zIndex=z},D*.85);
-    else if(a.front&&!b.front)setTimeout(()=>{g.style.zIndex=z},D*.45);
-    /* en la que viaja, los textos cambian de lugar solo mientras cambia de tamaño (al lado de la pila) */
-    const ventana=(kk,cruce)=>{if(!tr)return kk;const [o1,o2]=tr,f=kk[0],l=kk[kk.length-1];
-      return cruce?[{...f,offset:0},{...f,offset:o1},{opacity:cruce==="entra"?0:0,offset:o1+(o2-o1)*.3},{...l,offset:o2},{...l,offset:1}]:[{...f,offset:0},{...f,offset:o1},{...l,offset:o2},{...l,offset:1}]};
-    /* textos que viajan: nombre, dígitos, «Por pagar» y el monto */
-    ["nm","dig","lbl","amt"].forEach(k=>{const A=a.p[k],B=b.p[k];
-      if(B){const n=pon(g,pilaCopia(B.el),z,B.x,B.y,B.w);
-        if(A){const s=A.fs/B.fs,t0=`translate(${A.x-B.x}px,${A.y-B.y}px) scale(${s})`,mismo=A.txt===B.txt;
-          fin.push(n.animate(mismo?ventana([{transform:t0},{transform:"none"}]):tr?ventana([{transform:t0,opacity:0},{transform:"none",opacity:1}],"entra"):[{transform:t0,opacity:0},{opacity:0,offset:.3},{transform:"none",opacity:1}],op));
-          if(!mismo){const o=pon(g,A.node,z,A.x,A.y,A.w),t1=`translate(${B.x-A.x}px,${B.y-A.y}px) scale(${B.fs/A.fs})`;fin.push(o.animate(tr?[{transform:"none",opacity:1,offset:0},{transform:"none",opacity:1,offset:tr[0]},{opacity:0,offset:tr[0]+(tr[1]-tr[0])*.5},{transform:t1,opacity:0,offset:tr[1]},{transform:t1,opacity:0}]:[{transform:"none",opacity:1},{opacity:0,offset:.55},{transform:t1,opacity:0}],op))}}
-        else fin.push(n.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],op))}
-      else if(A){const o=pon(g,A.node,z,A.x,A.y,A.w);fin.push(o.animate([{opacity:1},{opacity:0,offset:.35},{opacity:0}],op))}});
-    /* lo que solo tiene la tarjeta grande: se va al principio o aparece al final */
-    if(a.front&&!b.front)a.ex.forEach(x=>{const o=pon(g,x.node,z,x.x,x.y,x.w);fin.push(o.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0}],op))});
-    if(b.front&&!a.front)b.ex.forEach(x=>{const o=pon(g,pilaCopia(x.el),z,x.x,x.y,x.w);fin.push(o.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],op))})});
+    Object.assign(g.style,{position:"absolute",left:b.left+"px",width:b.w+"px",top:b.top+"px",height:b.h+"px",margin:"0",overflow:"hidden",zIndex:a.ord+1,transform:"none",transition:"none"});ov.appendChild(g);
+    if(modo==="der"){
+      if(esT){const sig=nuevos.filter(x=>x.top>b.top+.5).sort((x,y)=>x.top-y.top)[0],rec=sig?Math.max(0,b.h-(sig.top-b.top)):0;g.style.zIndex=60;V=Z.sube;
+        /* sale entera por el lado (delante de las otras, que no tapa porque se aparta); ya fuera de la pila pasa detrás de las otras, sube por fuera y entra
+           a la franja de arriba por detrás, así se ve justo su franja y sus esquinas llegan con ella */
+        const hT=rec>0?a.h:b.h,zS=(Z.sale[1]+Z.sube[0])/2;
+        L=[[0,st(a.top,a.h,true,{tx:dxA})],[Z.sale[1],st(a.top,a.h,true,{tx:dxA,lado:1})],[Z.sube[1],st(b.top,hT,true,{lado:1})],[Z.entra[1],st(b.top,hT,true,{sh:PILA_S0})],
+           [Z.entra[1]+.002,st(b.top,b.h,false)],[1,st(b.top,b.h,false)]];
+        /* pasa a su capa real (detrás de las otras) mientras está quieta fuera de la pila: sin máscara, así en el teléfono no hay nada que se desfase */
+        fin.push(g.animate([{zIndex:60,offset:0},{zIndex:60,offset:zS},{zIndex:b.ord+1,offset:zS+.001},{zIndex:b.ord+1,offset:1}],op));
+        /* lo que solo tiene la tarjeta grande se va con ella y desaparece cuando ya está casi toda detrás */
+        if(rec>0){const en=Z.entra[1]-Z.entra[0];exF=exK(Z.entra[0]+en*.75,Z.entra[1],1,0)}}
+      else if(b.front&&!a.front){/* avanza entera a su lugar del frente mientras la del frente sale; si la pila vieja era más alta, cubre hasta su borde y se achica con la pila */
+        const hB=Math.max(b.h,fa.top+fa.h-b.top);V=Z.crece;
+        L=[[0,st(a.top,a.h,!!a.bajo)],[Z.crece[0],st(a.top,a.h,!!a.bajo)],[Z.crece[1],st(b.top,hB,true)],[Z.fija[0],st(b.top,hB,true)],[Z.fija[1],st(b.top,b.h,true)],[1,st(b.top,b.h,true)]]}
+      /* las de atrás la acompañan: bajan un lugar al mismo tiempo */
+      else L=[[0,st(a.top,a.h,a.front,{tx:dxA})],[Z.crece[0],st(a.top,a.h,a.front)],[Z.crece[1],st(b.top,b.h,b.front)],[1,st(b.top,b.h,b.front)]]}
+    else{
+      if(esT){V=Z.sale;
+        /* el camino inverso (opción A): sale entera por el lado desde su capa real, detrás de las otras (ya con su alto de tarjeta grande: lo que en lo real
+           está detrás sigue detrás); ya fuera de la pila pasa adelante, baja por fuera ordenando sus textos y aparece lo de la tarjeta grande, y entra al
+           frente delante de todas mientras las demás suben y la del frente retrocede */
+        fin.push(g.animate([{zIndex:a.ord+1,offset:0},{zIndex:a.ord+1,offset:Z.corre[1]},{zIndex:60,offset:Z.corre[1]+.001},{zIndex:60,offset:1}],op));
+        L=[[0,st(a.top,b.h,true,{tx:dxA,sh:PILA_S0})],[Z.corre[1],st(a.top,b.h,true,{lado:1})],[Z.sale[1],st(b.top,b.h,true,{lado:1})],
+           [Z.entra[1],st(b.top,b.h,true)],[1,st(b.top,b.h,true)]];exF=exK(Z.sale[0],Z.sale[1],0,1)}
+      else if(a.front&&!b.front){/* retrocede entera a su franja junto con las franjas (sin cambiar de alto: lo de abajo queda tapado por la que entra) y al final
+          toma su alto de franja, ya tapada */
+        V=Z.franjas;
+        L=[[0,st(a.top,a.h,true,{tx:dxA})],[.15,st(a.top,a.h,true)],[Z.franjas[0],st(a.top,a.h,true)],[Z.franjas[1],st(b.top,a.h,true,{sh:PILA_S0})],
+           [Z.fija[1],st(b.top,a.h,true,{sh:PILA_S0})],[Z.fija[1]+.002,st(b.top,b.h,false)],[1,st(b.top,b.h,false)]]}
+      /* las demás suben un lugar al mismo tiempo que la del frente retrocede */
+      else L=[[0,st(a.top,a.h,a.front||!!a.bajo,{tx:dxA})],[Z.franjas[0],st(a.top,a.h,a.front||!!a.bajo)],[Z.franjas[1],st(b.top,b.h,b.front)],[1,st(b.top,b.h,b.front)]]}
+    fin.push(g.animate(tramos(L),op));{const t=tramosT(L);if(t)fin.push(g.animate(t.k,{duration:D*t.dur,easing:"linear",fill:"backwards"}))}
+    /* textos y lo que solo tiene la tarjeta grande. 2.58 (revisión del boceto): los textos se mueven con left/top y cambian de tamaño con la letra (y su
+       interlineado y espaciado), sin transform, y se cruzan con el color (no con opacidad): así nunca van en una capa aparte y el último cuadro se dibuja
+       igual que el texto real, sin un reajuste al terminar */
+    const aF=a.front||a.bajo==="frente",cF=capa(g,b.front),cA=aF===b.front?cF:capa(g,aF);V=V||[0,1];const w=V[1]-V[0];
+    const rgba=(c,al)=>{const n=(c.match(/[\d.]+/g)||[0,0,0,1]).map(Number);return `rgba(${n[0]},${n[1]},${n[2]},${(n.length>3?n[3]:1)*al})`};
+    const txtK=(nd,fs0,fs1,x0,y0,x1,y1,al)=>{const fsN=parseFloat(nd.style.fontSize)||fs1,lhN=parseFloat(nd.style.lineHeight),lsN=parseFloat(nd.style.letterSpacing)||0,[ox,oy]=nd._o,col=nd.style.color;
+      const est=(fs,x,y,u)=>{const k=fs/fsN,o={left:x-ox*k+"px",top:y-oy*k+"px",fontSize:fs+"px"};if(!isNaN(lhN))o.lineHeight=lhN*k+"px";if(lsN)o.letterSpacing=lsN*k+"px";if(al)o.color=rgba(col,al(u));return o};
+      const out=[{...est(fs0,x0,y0,0),offset:0}];for(let j=0;j<=6;j++){const u=j/6,e=ez(u);out.push({...est(fs0+(fs1-fs0)*e,x0+(x1-x0)*e,y0+(y1-y0)*e,u),offset:V[0]+w*u})}
+      out.push({...est(fs1,x1,y1,1),offset:1});return out};
+    const fadeC=(nd,a0,a1,u0,u1)=>{const c=nd.style.color;return [{color:rgba(c,a0),offset:0},{color:rgba(c,a0),offset:V[0]+w*u0},{color:rgba(c,a1),offset:V[0]+w*u1},{color:rgba(c,a1),offset:1}]};
+    const fade=(o0,o1,u0,u1)=>[{opacity:o0,offset:0},{opacity:o0,offset:V[0]+w*u0},{opacity:o1,offset:V[0]+w*u1},{opacity:o1,offset:1}];
+    const cruce=u=>u<.35?0:u>.65?1:(u-.35)/.3;
+    ["nm","dig","lbl","amt"].forEach(q=>{const PA=a.p[q],PB=b.p[q];
+      if(PB){const nb=pon(g,cF,pilaCopia(PB.el),PB);
+        if(PA){const igual=PA.txt===PB.txt&&Math.abs(PA.fs/PB.fs-1)<.01&&PA.fw===PB.fw;
+          if(igual){if(Math.abs(PA.t.x-PB.t.x)>.05||Math.abs(PA.t.y-PB.t.y)>.05)tareas.push(()=>fin.push(nb.animate(txtK(nb,PB.fs,PB.fs,PA.t.x,PA.t.y,PB.t.x,PB.t.y,null),op)))}
+          else{const na=pon(g,cA,PA.node,PA);tareas.push(()=>{fin.push(nb.animate(txtK(nb,PA.fs,PB.fs,PA.t.x,PA.t.y,PB.t.x,PB.t.y,cruce),op));fin.push(na.animate(txtK(na,PA.fs,PB.fs,PA.t.x,PA.t.y,PB.t.x,PB.t.y,u=>1-cruce(u)),op))})}}
+        else fin.push(nb.animate(fadeC(nb,0,1,.55,1),op))}
+      else if(PA){const na=pon(g,cA,PA.node,PA);fin.push(na.animate(fadeC(na,1,0,0,.4),op))}});
+    /* lo que solo tiene la tarjeta grande (también el de la del medio completa a la izquierda) se va con un fundido */
+    if((aF||a.bajo==="franja")&&!b.front){const cX=aF?cA:capa(g,true);a.ex.forEach(x=>fin.push(pon(g,cX,x.node,x,true).animate(exF||fade(1,0,0,.35),op)))}
+    if(b.front&&!aF)b.ex.forEach(x=>fin.push(pon(g,cF,pilaCopiaEx(x.el),x,true).animate(exF||fade(0,1,.5,1),op)));exF=null;
+    /* la del medio, que ya se veía completa, sigue completa al pasar al frente; si la franja aún pasaba a su color de tarjeta completa, termina de pasar */
+    if(a.tapa&&a.tapa.op>.01){const t=document.createElement("div");t.className="tj-atras tjc";t.setAttribute("style",b.sty);
+      Object.assign(t.style,{position:"absolute",left:"0",right:"0",top:"0",height:a.tapa.h+"px",minHeight:"0",padding:"0",margin:"0",border:"0",borderRadius:"18px 18px 0 0",boxShadow:"none",pointerEvents:"none",
+        webkitMaskImage:"linear-gradient(#000 calc(100% - 22px),transparent)",maskImage:"linear-gradient(#000 calc(100% - 22px),transparent)"});
+      g.prepend(t);fin.push(t.animate([{opacity:a.tapa.op,offset:0},{opacity:0,offset:Math.min(1,a.tapa.op*PB_CUERPO*(window.lukaLento||1)/D)},{opacity:0,offset:1}],op))}
+    if(b.front&&a.bajo==="frente")b.ex.forEach(x=>pon(g,cF,pilaCopiaEx(x.el),x,true))});
+  corrige();
   Promise.all(fin.map(x=>x.finished.catch(()=>{}))).then(()=>{ov.remove();reales.forEach(x=>x.style.visibility="");p._anim=0;p.style.position=""})}
 /* lo que se ve de una tarjeta de atrás en la pila */
 function porPagarCorto(c){const e=c.diaVenc?estadoTarjeta(c):null;if(!e||e.total<1||e.dias<-20)return esc(tx("Nada por pagar"));if(e.preguntarResto)return esc(tx("¿Quedó saldo?"));if(e.preguntar)return esc(tx("¿Quedó pagada?"));if(e.pagado>=e.total-1)return "✓ "+esc(tx("Pagada"));
@@ -3564,7 +3748,8 @@ function elegirMesRueda(b){const d=b.dataset;if(b.getAttribute("aria-pressed")==
   const antes=[...document.querySelectorAll("#view .suelto [data-cnt]")].map(e=>Number(e.dataset.cnt));
   render();window.scrollTo(0,y);contarMontos($("#view .suelto"),antes);
   if(foco){const n=$('#view .meses [aria-pressed="true"]');if(n)n.focus({preventScroll:true})}
-  if(!sinMov()){const v=$("#view .vista");if(v)v.classList.add("fundir")}}
+  /* 2.58: sin fundido en Variables y Fijos (los montos siguen contando); queda en la rueda de años de Estadísticas */
+  if(!sinMov()&&d.estaniok){const v=$("#view .vista");if(v)v.classList.add("fundir")}}
 function viewGastos(){
   if(!state.gastos.length)return `<section class="card"><div class="empty"><b>${tx("Aún no hay gastos fijos")}</b>${tx("Agrega lo que se cobra solo cada cierto tiempo: arriendo, cuentas, suscripciones o seguros.")}<div style="margin-top:14px"><button class="btn-p" data-new>${tx("Agregar gasto fijo")}</button></div></div></section>`;
   const hoyK=mkey(today),todos=!!ui.ftodos,fk=ui.fmes||hoyK,fd=keyToDate(fk),esHoy=fk===hoyK,futuro=fk>hoyK;
@@ -3601,11 +3786,12 @@ function viewGastos(){
     l.push({g,v,dia:Number(g.dia)||1,existe:state.gastos.some(x=>x.id===g0.id),reactiva:g.estado==="Pausada"})}
   l.sort(porDia);
   const mes=mesNombre(fd),tot=esHoy?gastoMes(today):gastoMes(fd),cob=esHoy?l.filter(x=>x.dia<=hoy).reduce((a,x)=>a+x.v,0):0;
-  const okB=`<span class="badge" aria-hidden="true">${ICO_OK}</span>`;
+  /* 2.58, punto 5: el ✓ de cobrado va en el texto; la esquina del ícono queda solo para pausa o × (lista «Todos») */
+  const okT=ICO_OK.replace("<svg ",'<svg class="cob-ok" ');
   const fila=x=>{const g=x.g,yaC=!futuro&&(!esHoy||x.dia<=hoy);
-    const cuando=yaC?`<span class="cob-t">${esHoy&&x.dia===hoy?tx("Cobrado hoy"):tx("Cobrado el {a}",{a:x.dia})}</span>`:esc(tx("Se cobra el {a}",{a:x.dia}));
+    const cuando=yaC?`<span class="cob-t">${okT}${esHoy&&x.dia===hoy?tx("Cobrado hoy"):tx("Cobrado el {a}",{a:x.dia})}</span>`:esc(tx("Se cobra el {a}",{a:x.dia}));
     const sub=[cuando,esc(ct(g.categoria)),per(g)!==1?esc(nomPer(per(g))):"",x.reactiva?esc(tx("Se reactiva")):"",x.existe?"":esc(tx("Ya no existe"))].filter(Boolean).join(" · ");
-    return `<li><button class="row btn${yaC?" cob":""}" type="button" ${x.existe?`data-open="${g.id}"`:'style="cursor:default"'}>${yaC?avG(g).replace(/<\/div>$/,okB+"</div>"):avG(g)}<div class="mid"><div class="t">${esc(g.nombre)}</div><div class="s">${sub}</div></div><div class="amt">${clp(x.v)}${g.moneda&&g.moneda!==base()?`<div class="s">${montoOrig(g.valor,g.moneda)}</div>`:""}</div></button></li>`};
+    return `<li><button class="row btn${yaC?" cob":""}" type="button" ${x.existe?`data-open="${g.id}"`:'style="cursor:default"'}>${avG(g)}<div class="mid"><div class="t">${esc(g.nombre)}</div><div class="s">${sub}</div></div><div class="amt">${clp(x.v)}${g.moneda&&g.moneda!==base()?`<div class="s">${montoOrig(g.valor,g.moneda)}</div>`:""}</div></button></li>`};
   const det=esHoy||futuro?txn(l.length,"{n} cobro en {c}","{n} cobros en {c}",{c:mesM(fd.getMonth())})+(futuro?" · "+tx("estimado"):""):tx("Cobrado todo el mes");
   const avance=esHoy&&tot>0?`<div class="avance"><div class="riel" role="img" aria-label="${tx("Cobrado {a}",{a:Math.round(cob/tot*100)+" %"})}"><i style="width:${Math.min(100,cob/tot*100)}%"></i></div><div class="l2"><span><b>${tx("Cobrado {a}",{a:clp(cob)})}</b></span><span>${cob>=tot-0.5?tx("Ya se cobró todo este mes"):tx("Faltan {a}",{a:clp(tot-cob)})}</span></div></div>`:"";
   return `<div class="vista">${rd}
@@ -3797,7 +3983,7 @@ function openCuentaDet_(id){const c=cuentas().find(x=>x.id===id);if(!c)return;
 function openCuentaForm(id){const c=id?cuentas().find(x=>x.id===id):{nombre:"",tipo:"credito",diaFact:null};
   const uso=id?[...state.gastos,...Object.values(state.vars).flat()].filter(x=>idDe(x)===c.id).length:0;
   openSheet(`<h3 style="margin:0 0 12px;font-size:calc(20px * var(--ts,1))">${id?tx("Editar cuenta"):tx("Nueva tarjeta o cuenta")}</h3><form class="f" id="ctaForm">
-    <label class="full">${tx("Nombre")}<input name="nombre" required value="${esc(c.nombre)}" placeholder="${tx("Ej.: Visa Banco de Chile")}"></label>
+    <label class="full">${tx("Nombre")}<input name="nombre" required value="${esc(c.nombre)}" placeholder="${tx("Ej.: Tarjeta de crédito")}"></label>
     <label class="full">${tx("Tipo")}<select name="tipo" id="ctaTipo">${Object.entries(TIPOS_CTA).map(([k,l])=>`<option value="${k}" ${k===c.tipo?"selected":""}>${dt(l)}</option>`).join("")}</select></label>
     <label class="full" id="ctaDigW">${tx("Últimos 4 dígitos (opcional)")}<input name="dig" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" value="${esc(c.dig||"")}" placeholder="Ej.: 1234"><span class="hint">${tx("Así Luka reconoce esta tarjeta en los avisos de tu banco.")}</span></label>
     <div class="full cta-dias" id="ctaDiaW">${campoDiaOpc(tx("Día de facturación"),"diaFact",c.diaFact,tx("Cierra tu estado de cuenta"))}${campoDiaOpc(tx("Día de vencimiento"),"diaVenc",c.diaVenc,tx("Último día para pagar"))}</div>
@@ -3920,7 +4106,7 @@ let swapDir=null;
 const MORF_MS=320,MORF_EASE="cubic-bezier(.2,.7,.2,1)";
 function morfPiezas(sh){const m=new Map(),f=sh.querySelector("form.f");
   const add=(k,el)=>{if(!k||!el||m.has(k)||el.hidden||!el.getClientRects().length)return;m.set(k,el)};
-  sh.querySelectorAll(".gi2,.tit-f,.tit-sub,.frec-f").forEach(el=>add(el.matches(".gi2")?"gi":el.matches(".tit-f")?"tit":el.matches(".tit-sub")?"sub":"frec",el));
+  sh.querySelectorAll(".gi2,.tit-f,.tit-sub").forEach(el=>add(el.matches(".gi2")?"gi":el.matches(".tit-f")?"tit":"sub",el));
   if(f)[...f.children].flatMap(el=>el.matches(".avz,.avz-n")?[...el.children]:el.matches(".mas-b")?[el.querySelector(".mas-tit"),...el.querySelectorAll("[data-mf]")]:[el]).forEach(el=>{if(!el||el.matches(".amt-info,.sug,[data-mfk]"))return;let k=null;
     if(el.matches(".actions"))k="act";else if(el.matches(".mas-tit"))k="mastit";else if(el.dataset.mf)k="mf-"+el.dataset.mf;
     else{const n=el.getAttribute("name")?el:el.querySelector("[name]");if(n){const nm=n.getAttribute("name");k="f-"+(({valor:"monto",nombre:"descripcion",fechaPago:"fecha",per:"rep",desde:f.id==="iForm"?"fecha":"desde"})[nm]||nm)}}add(k,el)});
@@ -4026,13 +4212,13 @@ function openForm(id,pre){
   openSheet(`${cabForm({gi:nuevoGI?"gasto":"",titulo:id?tx("Editar gasto fijo"):tx("Nuevo gasto"),tituloFijo:tx("Nuevo gasto fijo"),fijo:!id,sub:id?"":subFijo(p)})}
   <form class="f" id="gForm" data-nuevo="${id?"":"1"}" ${pre&&pre._gmail?`data-gmail="${esc(pre._gmail)}" data-fecha="${esc(pre._fecha||"")}" data-dig="${esc(pre._dig||"")}"`:""}>
     ${campoMonto("valor",g.valor,g.moneda||base())}
-    <label class="full">${tx("Descripción")}<input name="nombre" required value="${esc(g.nombre)}" placeholder="${tx("Ej.: Arriendo, Netflix")}"></label>
+    <label class="full">${tx("Descripción")}<input name="nombre" required value="${esc(g.nombre)}" placeholder="${tx("Ej.: Arriendo, internet, streaming")}"></label>
     ${campoMedio(g.cuenta,g.medio,g.cuentaId,pre&&pre._sinMedio)}
     ${nuevaCuentaBox()}
     <label class="lbl-cat">${tx("Categoría")}<select name="categoria">${CATS.map(c=>`<option value="${esc(c)}" data-c="${CAT_COLOR[c]||CAT_COLOR.Otro||"#999"}" ${c===g.categoria?"selected":""}>${esc(ct(c))}</option>`).join("")}</select></label>
     <label for="fFechaPago"><span>${id?tx("Fecha de pago{a}",{a:ib("fechapago")}):tx("Primer cobro{a}",{a:ib("fechapago")})}</span><input id="fFechaPago" name="fechaPago" type="date" value="${esc(g.estado==="Pausada"?(g.proximoPago||""):fpAct)}"><span class="hint fp-info" id="fpInfo"></span></label>
     ${masOpc(`${campoMoneda(g.moneda||base())}
-    <label for="fPer"><span>${tx("Se repite{a}",{a:ib("frecuencia")})}</span><select name="per" id="fPer">${opcRep(pSel,true)}</select></label>
+    <label for="fPer"><span>${tx("Se repite{a}",{a:ib("frecuencia")})}</span><select name="per" id="fPer">${opcRep(pSel,true)}</select></label><p class="fp-prox" id="fpProx" aria-live="polite"></p>
     <label id="fPerN"><span>${tx("Cada cuántos meses")}</span>${stepper("perN",pSel==="x"?p:5,2,24)}</label>
     <label for="fEstado"><span>${tx("Estado{a}",{a:ib("estadofijo")})}</span><select name="estado" id="fEstado">${opt(ESTADOS,g.estado)}</select></label>
     ${campoKP(`<span>${tx("Descuento (%){a}",{a:ib("descuento")})}</span>`,"descuento",Math.round((g.descuento||0)*1000)/10,"pct",'id="fDesc"').replace("<label>",'<label for="fDesc">')}
@@ -4052,6 +4238,11 @@ function openForm(id,pre){
     if(e==="Pausada")inf.textContent=v?`${tx("Pausado: vuelve a cobrarse el {a}.",{a:(LANG==="es"?fechaLarga(v).toLowerCase():fechaLarga(v))})}`:tx("Pausado. Escribe en fecha de pago cuándo vuelve.");
     else if(e==="Cancelada")inf.textContent=tx("Cancelado: ya no se cobra.");
     else{const f=v&&proxCobroDesde(v,perAct());inf.textContent=f?(iso(f)!==v?`${tx("Próximo cobro: {a}.{b}",{a:(LANG==="es"?fechaLarga(iso(f)).toLowerCase():fechaLarga(iso(f))),b:nota})}`:nota.trim()):tx("Elige una fecha en que se paga este gasto.")}
+    /* 2.58, punto 6: «Próximo: mié 2 dic» en una línea, en la mitad libre al lado de «Se repite» (si «Se repite» no está a la vista, o al lado está
+       «Cada cuántos meses», o no cabe en una línea, queda como antes, bajo la fecha) */
+    const px=$("#fpProx");if(px){px.textContent="";const f=e==="Activa"&&v&&proxCobroDesde(v,perAct());
+      if(f&&iso(f)!==v&&!px.hidden&&$("#fPerN").style.display==="none"){px.textContent=tx("Próximo: {a}",{a:fechaProx(f)});
+        if(px.scrollWidth>px.clientWidth+1)px.textContent="";else inf.textContent=nota.trim()}}
     inf.hidden=!inf.textContent};
   const syncPer=()=>{const v=fm.per.value;if(v==="0"&&!id){cambiarTipo("var");return}$("#fPerN").style.display=v==="x"?"":"none";const ts=$(".sheet .tit-sub");if(ts&&!id)ts.textContent=subFijo(perAct());syncFP()};syncPer();fm.per.addEventListener("change",syncPer);
   fm.perN.addEventListener("input",syncFP);fm.perN.addEventListener("change",syncFP);fm.fechaPago.addEventListener("input",syncFP);fm.fechaPago.addEventListener("change",syncFP);
@@ -4059,6 +4250,8 @@ function openForm(id,pre){
   fm.estado.addEventListener("change",()=>{fpVal[estAnt]=fm.fechaPago.value;estAnt=fm.estado.value;fm.fechaPago.value=fpVal[estAnt]||"";syncFP()});
   vigilarMoneda(fm);vigilarMedio(fm);prepararControles(fm);prepararChips(fm);vigilarPagador(fm);
   {const mo=prepararMas(fm,{alRep:id?null:()=>cambiarTipo("var"),vis:pre&&pre._vis});fm._mas=mo;fm._volverV=pre&&pre._volverV;if(id&&mo.usado)mo.abrir(true)}
+  /* 2.58, punto 6: «Próximo» depende de que «Se repite» esté a la vista: se recalcula al abrir o cerrar las fichas */
+  {const fb=fm.querySelector(".mas-fichas");if(fb)fb.addEventListener("click",()=>setTimeout(()=>{if(fm.isConnected&&$("#fpInfo"))syncFP()},0));syncFP()}
   if(pre&&(pre.nombre||pre.valor))marcarSucio(fm);
   if(!id&&!(pre&&(pre._gmail||pre._mas)))setTimeout(()=>abrirKP(fm.valor),120);
   fm.addEventListener("submit",e=>{e.preventDefault();cerrarKP();const f=new FormData(e.target);if(!monedaDeEtiqueta(f.get("moneda"))){toast(tx("Elige una moneda de la lista"));return}
@@ -4120,7 +4313,7 @@ let lastVar={categoria:"Supermercado",medio:"Débito",cuenta:"",moneda:null};
 const ICO_REP=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>`;
 const ICO_ABAJO=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
 /* 2.57, punto 9: en el segmento elegido, «fijo» chico debajo del nombre (un indicador, no un control); el selector no cambia de alto */
-const selGI2=(act,fijo)=>{const b=(k,t)=>{const on=act===k,fj=on&&fijo;return `<button type="button" data-gi="${k}" aria-pressed="${on}"${fj?' class="con-fijo"':""}><span class="gi-l1">${ICO_OK}${t}</span>${fj?`<span class="gi-fijo">${tx("fijo")}</span>`:""}</button>`};
+const selGI2=(act,fijo)=>{const b=(k,t)=>{const on=act===k,fj=on&&fijo;return `<button type="button" data-gi="${k}" aria-pressed="${on}"${fj?' class="con-fijo"':""}><span class="gi-l1">${t}</span>${fj?`<span class="gi-fijo">${tx("fijo")}</span>`:""}</button>`};
   return `<div class="gi2" role="group" aria-label="${tx("Gasto o ingreso")}">${b("gasto",tx("Gasto"))}${b("ingreso",tx("Ingreso"))}</div>`};
 /* sin el selector a la vista (al editar o con Ingresos desactivado), el título dice que es fijo */
 function cabForm(o){const gi=o.gi&&fOn("fIngresos");return `${gi?selGI2(o.gi,o.fijo):""}<h3 class="tit-f">${esc(o.fijo&&!gi&&o.tituloFijo?o.tituloFijo:o.titulo)}</h3>${o.sub?`<p class="tit-sub">${esc(o.sub)}</p>`:""}`}
@@ -4138,7 +4331,7 @@ function masOpc(html,abierta,def){let notas="";html=html.replace(/<label class="
 function prepararMas(fm,o){o=o||{};const fb=fm.querySelector(".mas-fichas"),av=fm.querySelector(".avz"),avn=fm.querySelector(".avz-n");if(!fb||!av)return {usado:false,abrir:()=>{},abiertas:()=>[]};
   const v=n=>{const e=fm.querySelector(`[name=${n}]`);return e?e.value:""};
   /* a qué opción pertenece cada campo */
-  const clave=el=>el.matches(".fpag,.lbl-pers")||el.querySelector(".chipin,[name=personas]")?"comp":el.id==="fPerN"||el.matches("[data-mfk=rep]")||el.querySelector("[name=rep],[name=per]")?"rep":el.querySelector("[name=moneda]")?"moneda":el.querySelector("[name=estado]")?"estado":el.querySelector("[name=descuento]")?"desc":el.matches(".fila-cuo")||el.querySelector("[name=cuotas]")?"cuotas":el.matches(".grp-f")?"grupos":el.querySelector("[name=notas]")?"notas":"otro";
+  const clave=el=>el.matches(".fpag,.lbl-pers")||el.querySelector(".chipin,[name=personas]")?"comp":el.id==="fPerN"||el.matches("[data-mfk=rep],.fp-prox")||el.querySelector("[name=rep],[name=per]")?"rep":el.querySelector("[name=moneda]")?"moneda":el.querySelector("[name=estado]")?"estado":el.querySelector("[name=descuento]")?"desc":el.matches(".fila-cuo")||el.querySelector("[name=cuotas]")?"cuotas":el.matches(".grp-f")?"grupos":el.querySelector("[name=notas]")?"notas":"otro";
   const G={};[...av.children,...(avn?avn.children:[])].forEach(el=>{if(el.matches(".sug"))return;const k=clave(el);(G[k]=G[k]||[]).push(el)});
   const ORD=["moneda","rep","estado","desc","cuotas","comp","grupos","notas","otro"].filter(k=>G[k]);
   /* lo puesto en cada opción (vacío = lo de siempre) */
@@ -4190,10 +4383,13 @@ function sugerir(inp,fuente,elegir){if(!inp||inp.dataset.sug)return;inp.dataset.
     box.innerHTML=l.map((x,i)=>`<button type="button" role="option" data-si="${i}"><span>${esc(x.v)}</span>${x.s?`<small>${esc(x.s)}</small>`:""}</button>`).join("");box.hidden=!l.length;box._l=l};
   box.addEventListener("click",e=>{const b=e.target.closest("[data-si]");if(!b)return;const x=box._l[+b.dataset.si];box.hidden=true;elegir(x);inp.focus({preventScroll:true})});
   inp.addEventListener("input",pintar);inp.addEventListener("blur",()=>setTimeout(()=>{box.hidden=true},150));inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&!box.hidden){box.hidden=true;e.stopPropagation()}})}
-function descConCategoria(){const m=new Map();historialVars().forEach(v=>{const d=(v.descripcion||"").trim();if(!d)return;const k=sinAcento(d),x=m.get(k)||{v:d,n:0,cat:v.categoria,f:""};x.n++;if((v.fecha||"")>=x.f){x.f=v.fecha||"";x.cat=v.categoria;x.v=d}m.set(k,x)});
-  return [...m.values()].sort((a,b)=>b.n-a.n||b.f.localeCompare(a.f)).slice(0,300).map(x=>({v:x.v,s:ct(x.cat),cat:x.cat}))}
+function descConCategoria(){const m=new Map();historialVars().forEach(v=>{const d=(v.descripcion||"").trim();if(!d)return;const k=sinAcento(d),x=m.get(k)||{v:d,n:0,cat:v.categoria,f:""};x.n++;if((v.fecha||"")>=x.f){x.f=v.fecha||"";x.cat=v.categoria;x.v=d;x.u=v}m.set(k,x)});
+  return [...m.values()].sort((a,b)=>b.n-a.n||b.f.localeCompare(a.f)).slice(0,300).map(x=>({v:x.v,s:ct(x.cat),cat:x.cat,u:x.u}))}
 /* 2.5, punto 9: el día de la semana dentro del campo de fecha («dom 11/10/2026») */
 const ICO_CAL=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
+/* 2.58, punto 6: «mié 2 dic» (con el año si no es este) */
+function fechaProx(d){if(LANG==="es"){let w="";try{w=new Intl.DateTimeFormat(LOCD,{weekday:"short"}).format(d).replace(/\.$/,"")}catch(e){}return (w?w+" ":"")+d.getDate()+" "+mes3(d.getMonth())+(d.getFullYear()!==today.getFullYear()?" "+d.getFullYear():"")}
+  try{return new Intl.DateTimeFormat(LOCD,{weekday:"short",day:"numeric",month:"short",...(d.getFullYear()!==today.getFullYear()?{year:"numeric"}:{})}).format(d)}catch(e){return iso(d)}}
 function fechaCorta(d,corta){let w="",f="";if(corta!==2)try{w=new Intl.DateTimeFormat(LOCD,{weekday:"short"}).format(d).replace(/\.$/,"")}catch(e){}
   if(LANG==="es")f=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+(corta?String(d.getFullYear()).slice(-2):d.getFullYear());else{try{f=new Intl.DateTimeFormat(LOCD,{day:"2-digit",month:"2-digit",year:corta?"2-digit":"numeric"}).format(d)}catch(e){f=iso(d)}}
   return (w?w+" ":"")+f}
@@ -4202,7 +4398,12 @@ function mejorarFechas(root){(root||document).querySelectorAll("input[type=date]
   w.insertAdjacentHTML("beforeend",`<span class="fecha-ico" aria-hidden="true">${ICO_CAL}</span>`);
   /* si «vie 27/11/2026» no cabe, queda «vie 27/11/26» y después «27/11/26» */
   const p=()=>{const d=i.value&&parseD(i.value);t.textContent=d?fechaCorta(d):"";w.classList.toggle("con",!!d);for(let n=1;n<3&&d&&t.clientWidth&&t.scrollWidth>t.clientWidth+1;n++)t.textContent=fechaCorta(d,n)};
-  i.addEventListener("input",p);i.addEventListener("change",p);p();if(window.ResizeObserver)new ResizeObserver(()=>p()).observe(w)})}
+  i.addEventListener("input",p);i.addEventListener("change",p);p();if(window.ResizeObserver)new ResizeObserver(()=>p()).observe(w);
+  /* 2.58, punto 6: el modo del sistema (texto editable y borde de foco) solo si se llegó o se escribe con teclado */
+  i.addEventListener("focus",()=>w.classList.toggle("kb",!!window._lukaTecla));i.addEventListener("blur",()=>w.classList.remove("kb"));
+  i.addEventListener("keydown",e=>{if(!["Tab","Shift","Enter"].includes(e.key))w.classList.add("kb")})})}
+document.addEventListener("keydown",e=>{if(e.key==="Tab")window._lukaTecla=true},true);
+document.addEventListener("pointerdown",()=>{window._lukaTecla=false},true);
 function cambiarGI(a){const fv=$("#vForm"),fg=$("#gForm"),fi=$("#iForm");
   if(a==="ingreso"&&(fv||fg)){const f=fv||fg,fd=new FormData(f);swapDir="sw-l";openIngForm(null,null,fg?"fijo":"ocasional",numIn(fd.get(fv?"monto":"valor"))||"",{nombre:(fd.get(fv?"descripcion":"nombre")||"").trim(),moneda:fd.get("moneda")||"",notas:(fd.get("notas")||"").trim(),_gi:1,_mas:fg?1:0})}
   else if(a==="gasto"&&fi){const fd=new FormData(fi),nom=(fd.get("nombre")||"").trim(),m=numIn(fd.get("monto"))||"",notas=(fd.get("notas")||"").trim();swapDir="sw-r";
@@ -4225,13 +4426,11 @@ function cambiarTipo(a){const fv=$("#vForm"),fg=$("#gForm");swapDir="sw-m";
   const r=$("#modal [data-mf=rep]");if(r)r.focus({preventScroll:true})}
 function openVarForm(id,mes,plantilla){
   const v=id?findVar(id,mes):{cuotas:plantilla?._gmail||plantilla?._cambio?(plantilla.cuotas||1):1,grupos:plantilla?._cambio?(plantilla.grupos||[]):[],pagador:plantilla?._cambio?plantilla.pagador:undefined,descripcion:plantilla?.descripcion||"",categoria:plantilla?.categoria||lastVar.categoria,monto:plantilla?.monto??"",moneda:plantilla?.moneda||lastVar.moneda||baseMon(),fecha:(plantilla?._gmail||plantilla?._tc||plantilla?._cambio)&&plantilla.fecha?plantilla.fecha:iso(today),medio:plantilla?.medio||lastVar.medio,cuenta:plantilla?.cuenta??lastVar.cuenta,cuentaId:plantilla?plantilla.cuentaId:lastVar.cuentaId,notas:plantilla?._gmail||plantilla?._cambio?(plantilla.notas||""):"",comparten:plantilla?._cambio?(plantilla.comparten||[]):[],personas:plantilla?._cambio?(plantilla.personas||1):1};
-  const frec=id||(plantilla&&(!plantilla._cambio||plantilla._gmail))?[]:frecuentes();
   const nuevoGI=!id&&!(plantilla&&plantilla._gmail);
   openSheet(`${cabForm({gi:nuevoGI?"gasto":"",titulo:id?tx("Editar gasto variable"):tx("Nuevo gasto"),sub:id?"":tx("Una sola vez. Va a la pestaña Variables.")})}
-  ${frec.length?`<div class="frec-f" aria-label="${tx("Gastos frecuentes")}">${frec.map((x,i)=>`<button type="button" class="chip frec" data-frec="${i}"><i style="background:${VCAT_COLOR[x.categoria]||VCAT_COLOR.Otro}"></i>${esc(x.descripcion)}</button>`).join("")}</div>`:""}
   <form class="f" id="vForm" data-nuevo="${id?"":"1"}" ${plantilla?._gmail?`data-gmail="${esc(plantilla._gmail)}" data-dig="${esc(plantilla._dig||"")}"`:""}>
     ${campoMonto("monto",v.monto,v.moneda||baseMon())}
-    <label class="full">${tx("Descripción")}<input name="descripcion" autocomplete="off" value="${esc(v.descripcion)}" placeholder="${tx("Ej.: Jumbo, almuerzo, Uber")}"></label>
+    <label class="full">${tx("Descripción")}<input name="descripcion" autocomplete="off" value="${esc(v.descripcion)}" placeholder="${tx("Ej.: Supermercado, almuerzo, taxi")}"></label>
     ${campoMedio(v.cuenta,v.medio,v.cuentaId,plantilla&&plantilla._sinMedio,plantilla&&plantilla._soloCtas)}
     ${nuevaCuentaBox()}
     <label class="lbl-cat"><span>${tx("Categoría")} <span class="cuo-cont" id="sugCat"></span></span><select name="categoria">${VCATS.map(c=>`<option value="${esc(c)}" data-c="${VCAT_COLOR[c]||VCAT_COLOR.Otro||"#999"}" ${c===v.categoria?"selected":""}>${esc(ct(c))}</option>`).join("")}</select></label>
@@ -4254,11 +4453,9 @@ function openVarForm(id,mes,plantilla){
   fm.querySelectorAll("[name=categoria]").forEach(r=>r.addEventListener("change",()=>{catManual=true;$("#sugCat").textContent=""}));
   const aplicarSug=()=>{const c=categoriaSugerida(fm.descripcion.value);if(!c||catManual)return;if(VCATS.includes(c)&&fm.categoria.value!==c){fijarSelect(fm.categoria,c);$("#sugCat").textContent="(sugerida)"}};
   fm.descripcion.addEventListener("input",aplicarSug);fm.descripcion.addEventListener("change",aplicarSug);
-  sugerir(fm.descripcion,descConCategoria,x=>{fm.descripcion.value=x.v;marcarSucio(fm);if(VCATS.includes(x.cat)){fijarSelect(fm.categoria,x.cat);catManual=true;$("#sugCat").textContent=""}});
-  document.querySelectorAll("[data-frec]").forEach(b=>b.addEventListener("click",()=>{const x=frec[Number(b.dataset.frec)];
-    fm.descripcion.value=x.descripcion;if(VCATS.includes(x.categoria))fijarSelect(fm.categoria,x.categoria);catManual=true;
-    fijarSelect(fm.mp,valorMedio(ctaDe(x)?x.cuenta:"",x.medio,x.cuentaId));fijarMoneda(fm,x.moneda||baseMon());fm.monto.dataset.raw=aRaw(x.monto);fm.monto.value=fmtRaw(fm.monto.dataset.raw);fm.monto.dispatchEvent(new Event("input"));marcarSucio(fm);$("#sugCat").textContent="";
-    abrirKP(fm.monto);document.querySelectorAll("[data-frec]").forEach(o=>o.setAttribute("aria-pressed",String(o===b)))}));
+  sugerir(fm.descripcion,descConCategoria,x=>{fm.descripcion.value=x.v;marcarSucio(fm);if(VCATS.includes(x.cat)){fijarSelect(fm.categoria,x.cat);catManual=true;$("#sugCat").textContent=""}
+    /* 2.58: también el medio de pago de la última vez (nunca el monto) */
+    if(x.u&&fm.mp&&!fm.dataset.gmail){const val=valorMedio(ctaDe(x.u)?x.u.cuenta:"",x.u.medio,x.u.cuentaId);if([...fm.mp.options].some(o=>o.value===val))fijarSelect(fm.mp,val)}});
   $("#vForm").addEventListener("submit",e=>{e.preventDefault();cerrarKP();const f=new FormData(e.target);const monto=numIn(f.get("monto"));
     if(!(monto>0)){toast(tx("Ingresa un monto mayor que cero"));return}
     if(!monedaDeEtiqueta(f.get("moneda"))){toast(tx("Elige una moneda de la lista"));return}
@@ -4472,7 +4669,7 @@ function opcionesCuenta(sel){const l=cuentas();const extra=sel&&!cuentaExiste(se
   return `<option value="">${tx("Sin especificar")}</option>${l.map(c=>`<option value="${esc(c.nombre)}" ${c.nombre===sel?"selected":""}>${esc(c.nombre)}</option>`).join("")}${extra}<option value="__nueva">${tx("+ Agregar nueva…")}</option>`}
 function campoCuenta(sel){return `<label>${tx("Tarjeta o cuenta")}<select name="cuenta" data-buscar="${tx("Buscar cuenta…")}">${opcionesCuenta(sel)}</select></label>`}
 function nuevaCuentaBox(){return `<div class="full nuevacta" hidden><div class="nc-t">${tx("Nueva tarjeta o cuenta")}</div>
-  <input class="nc-nombre" placeholder="${tx("Nombre, ej.: Visa Banco de Chile")}" aria-label="${tx("Nombre de la cuenta")}">
+  <input class="nc-nombre" placeholder="${tx("Nombre, ej.: Tarjeta de crédito")}" aria-label="${tx("Nombre de la cuenta")}">
   <div class="nc-row"><select class="nc-tipo" aria-label="${tx("Tipo")}">${Object.entries(TIPOS_CTA).map(([k,l])=>`<option value="${k}">${dt(l)}</option>`).join("")}</select><input class="nc-dia" type="number" min="1" max="31" placeholder="${tx("Día de facturación")}" aria-label="${tx("Día de facturación")}"></div>
   <div class="nc-row"><button type="button" class="btn-p nc-ok">${tx("Agregar")}</button><button type="button" class="btn-s nc-no">${tx("Cancelar")}</button></div></div>`}
 function vigilarCuenta(form){const sel=form.querySelector("[name=cuenta]"),box=form.querySelector(".nuevacta"),medio=form.querySelector("[name=medio]");let prev=sel.value;
@@ -4555,7 +4752,7 @@ function ajustarMedidas(){
   document.querySelectorAll(".ht-aj,.aj").forEach(e=>{if(!e.querySelector(".c,.tc"))return;e.classList.remove("corto");const m=e.classList.contains("ht-aj")?e.querySelector(".tl"):e;if(m.scrollWidth>m.clientWidth+1)e.classList.add("corto")});
   document.querySelectorAll(".split-var").forEach(e=>{e.classList.remove("corto");if(e.scrollWidth>e.clientWidth+1)e.classList.add("corto")})}
 let ajTimer=0;new MutationObserver(()=>{if(ajTimer)return;ajTimer=requestAnimationFrame(()=>{ajTimer=0;ajustarMedidas()})}).observe(document.body,{childList:true,subtree:true});
-addEventListener("resize",()=>requestAnimationFrame(ajustarMedidas));
+addEventListener("resize",()=>requestAnimationFrame(()=>{ajustarMedidas();igualarTj()}));
 function toastDeshacer(msg,fnDeshacer){const n=segDeshacer();if(!n){toast(msg);return}
   document.querySelectorAll(".toast").forEach(x=>x.remove());
   const t=document.createElement("div");t.className="toast undo";t.setAttribute("role","status");
@@ -5019,7 +5216,7 @@ function render(){
   {const a=$("#ajBtn");a.setAttribute("aria-label",tx("Ajustes"));a.setAttribute("aria-pressed",String(ui.tab==="ajustes"))}avisoAjustes();$("#fab").setAttribute("aria-label",ui.tab==="gastos"?tx("Agregar gasto fijo"):tx("Agregar gasto variable"));
   const v={inicio:viewInicio,mov:viewMov,gastos:viewGastos,pagos:viewHistTab,ajustes:viewAjustes}[ui.tab];
   const focusId=document.activeElement&&["q","vq"].includes(document.activeElement.id)?document.activeElement.id:null;const focusQ=!!focusId;const pos=focusQ?document.activeElement.selectionStart:0;
-  $("#view").innerHTML=v();centrarRuedas();setTimeout(centrarRuedas);prepararFab();fabCerrar();
+  const partesDos=!!$("#view .hero .partes.dos");$("#view").innerHTML=v();if(partesDos){const q=$("#view .hero .partes");q&&q.classList.add("dos")}igualarTj();ajustarPartes();centrarRuedas();setTimeout(centrarRuedas);prepararFab();fabCerrar();
   {const h=$("header.top"),tt=$("#tabTit");if(tt){tt.textContent=ui.tab==="inicio"?"":(TABS.find(x=>x.id===ui.tab)||{}).label||"";h.classList.toggle("con-tit",ui.tab!=="inicio")}}
   if(ui.tab==="pagos")setTimeout(bindHist);
   if(focusQ){const q=$("#"+focusId);if(q){q.focus();q.setSelectionRange(pos,pos)}}
@@ -5075,7 +5272,6 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-editpres")){openPresForm();return}
   if(b.hasAttribute("data-indic")){openIndicadores();return}
   if(b.hasAttribute("data-ics")){exportarCalendario();return}
-  if(d.quick!==undefined){const x=frecuentes()[Number(d.quick)];if(x)openVarForm(null,null,{...x,fecha:iso(today)});setTimeout(()=>{const m=$("#vForm [name=monto]");if(m){m.focus();m.select()}},50);return}
   if(d.estanio){const y=Number(d.estanio);ui.estSel=y===today.getFullYear()?mkey(today):y+"-12";render();return}if(d.estsel){const fr=$("#view .franja");estElegir(d.estsel);if(fr&&fr.isConnected){const dx=distCentro(fr,b);if(Math.abs(dx)>1)fr.scrollTo({left:fr.scrollLeft+dx,behavior:sinMov()?"auto":"smooth"})}return}
   /* 2.54, punto 12: título del Resumen que lleva a su pestaña en el mes en curso */
   if(d.irres){if(d.irres==="mov")ui.vmes=mkey(today);else{ui.fmes=mkey(today);ui.ftodos=false}irPestana(d.irres);return}
@@ -5195,7 +5391,7 @@ document.addEventListener("change",e=>{if(e.target.id==="histCat"){ui.histCat=e.
   if(e.target.id==="diasAviso"){state.config={...(state.config||{}),diasAviso:Number(e.target.value)};store.saveRegistro();render()}});
 /* 2.51, puntos 3 y 4: lo que se desliza de lado (ruedas, carruseles, pila de tarjetas, gráficos) no cambia de pestaña
    ni recarga si el dedo empezó ahí; recargar pide un gesto claramente vertical */
-const DESLIZABLES=".chart,.hist,.pbars,.hbarras,.meses,.carril,.franja,.pila-tj,.frec-f";
+const DESLIZABLES=".chart,.hist,.pbars,.hbarras,.meses,.carril,.franja,.pila-tj";
 /* 2.54, punto 11: lo más cercano al dedo que se desplaza por dentro (una lista con su propia barra); si todavía puede subir, no se recarga */
 const desplazable=el=>{for(let e=el;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e.scrollHeight>e.clientHeight+1){const o=getComputedStyle(e).overflowY;if(o==="auto"||o==="scroll")return e}}return null};
 (()=>{let y0=null,x0=0,dy=0,act=false,sc=null;const ind=document.createElement("div");ind.id="ptr";ind.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg>';document.body.appendChild(ind);
