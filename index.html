@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.59";
+const APP_VERSION="2.591";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -1494,9 +1494,10 @@ const vBase=v=>toBaseEn(v.monto,v.moneda,v.fecha);
 const nPers=v=>Math.max(1,parseInt(v.personas)||1);
 const vParte=v=>vBase(v)/nPers(v);
 /* la próxima fecha de cobro (desde hoy) para un día y un mes ancla, cada p meses */
-function proxCobroDesde(fecha,p){const A=parseD(fecha);if(!A)return null;const dia=A.getDate();const hoy0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
-  for(let i=0;i<=p*2+1;i++){const d=addM(new Date(today.getFullYear(),today.getMonth(),1),i);const dif=(d.getFullYear()-A.getFullYear())*12+d.getMonth()-A.getMonth();
-    if(((dif%p)+p)%p!==0)continue;const f=new Date(d.getFullYear(),d.getMonth(),Math.min(dia,eom(d).getDate()));if(f>=hoy0)return f}return null}
+/* 2.591: si el primer cobro es en el futuro, se cuenta desde él (antes desde hoy: un fijo que parte el 29 ene decía «Próximo cobro: 29 nov») */
+function proxCobroDesde(fecha,p){const A=parseD(fecha);if(!A)return null;const dia=A.getDate();const hoy0=new Date(today.getFullYear(),today.getMonth(),today.getDate()),desde=A>hoy0?A:hoy0;
+  for(let i=0;i<=p*2+1;i++){const d=addM(new Date(desde.getFullYear(),desde.getMonth(),1),i);const dif=(d.getFullYear()-A.getFullYear())*12+d.getMonth()-A.getMonth();
+    if(((dif%p)+p)%p!==0)continue;const f=new Date(d.getFullYear(),d.getMonth(),Math.min(dia,eom(d).getDate()));if(f>=desde)return f}return null}
 /* fecha que se muestra en «Fecha de pago» para un gasto ya guardado: su último pago si calza con el día; si no, su último cobro */
 function fechaPagoDe(g){const dia=Number(g.dia)||1;if(g.ultimoPago){const u=parseD(g.ultimoPago);if(u&&(u.getDate()===dia||(dia>u.getDate()&&u.getDate()===eom(u).getDate())))return g.ultimoPago}
   for(let i=0;i<=per(g)+1;i++){const d=addM(today,-i);if(cobraEnMes(g,d)){const f=fechaCobro(g,d);if(f<=iso(today))return f}}
