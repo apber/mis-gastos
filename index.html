@@ -46,7 +46,7 @@ if(L!=="es"){var A=window.LUKA_DIC_ALL;if(A&&A[L])window.LUKA_DIC=A[L];else docu
   --alto:#FFA866; --alto-sf:#3E2A1A; --bueno:#8DB2FF; --bueno-sf:#1E2A50;
   --good:#8DB2FF; --warn:#E8C547; --bad:#FFA866; --deb:#5FD0D8; --deb-soft:#163A3D; --cred:#8DB2FF; --cred-soft:#1E2A50;
   --c1:#8DB2FF; --c2:#FFB55A; --c3:#5FD0D8; --c4:#C4B0FF; --c5:#A9A6BE;
-  --scrim:rgba(4,4,10,.62); color-scheme:dark; --seg-on:#EBE7E1; --seg-on-ink:#100F1D; --seg-on-acc:#934F07;
+  --scrim:rgba(4,4,10,.62); color-scheme:dark; --seg-on:#4A4768; --seg-on-ink:#F3EFE8; --seg-on-acc:#FFB55A; --seg-on-bd:#B1ADC6;
 }}
 :root[data-theme="dark"]{
   --bg:#100F1D; --surface:#1A1930; --surface-2:#25233F; --ink:#F3EFE8; --ink-2:#B1ADC6; --ink-3:#A29EB8;
@@ -55,7 +55,7 @@ if(L!=="es"){var A=window.LUKA_DIC_ALL;if(A&&A[L])window.LUKA_DIC=A[L];else docu
   --alto:#FFA866; --alto-sf:#3E2A1A; --bueno:#8DB2FF; --bueno-sf:#1E2A50;
   --good:#8DB2FF; --warn:#E8C547; --bad:#FFA866; --deb:#5FD0D8; --deb-soft:#163A3D; --cred:#8DB2FF; --cred-soft:#1E2A50;
   --c1:#8DB2FF; --c2:#FFB55A; --c3:#5FD0D8; --c4:#C4B0FF; --c5:#A9A6BE;
-  --scrim:rgba(4,4,10,.62); color-scheme:dark; --seg-on:#EBE7E1; --seg-on-ink:#100F1D; --seg-on-acc:#934F07;
+  --scrim:rgba(4,4,10,.62); color-scheme:dark; --seg-on:#4A4768; --seg-on-ink:#F3EFE8; --seg-on-acc:#FFB55A; --seg-on-bd:#B1ADC6;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -1003,14 +1003,15 @@ header.top.con-tit .brand{display:none}
 /* ---- formulario (ronda 4) ---- */
 .gi2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--surface-2);margin:0 0 12px}
 .gi2 button{border:0;background:transparent;border-radius:999px;min-height:48px;font-weight:600;font-size:calc(15px * var(--ts,1));color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.gi2 button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:700}
+.gi2 button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:inset 0 0 0 2px var(--seg-on-bd,transparent),0 1px 3px rgba(0,0,0,.18);font-weight:700}
 .gi2 svg{width:16px;height:16px;flex:none}.gi2 button[aria-pressed="false"] svg{display:none}
 /* 2.57, punto 9 */
 .gi2 button{flex-direction:column;gap:0;padding:0 6px;line-height:1.15}
 .gi2 .gi-l1{display:flex;align-items:center;justify-content:center;gap:8px}
 .gi2 .gi-fijo{font-size:calc(12px * var(--ts,1));font-weight:600;line-height:1.1;color:var(--seg-on-acc);letter-spacing:.01em}
-/* 2.58, punto 7: el segmento elegido (sin ✓) se distingue por su fondo; en oscuro, un tono claro (≥ 3:1 con el resto del selector, texto ≥ 4,5:1) */
-:root{--seg-on:var(--surface);--seg-on-ink:var(--ink);--seg-on-acc:var(--primary-txt)}
+/* 2.58, punto 7: el segmento elegido (sin ✓) se distingue por su fondo. 2.59, punto 3: en oscuro, un gris medio con texto claro y un borde claro de 2 px
+   (el borde da el contraste ≥ 3:1 con el resto del selector; texto y «fijo» ≥ 4,5:1); en claro, sin borde */
+:root{--seg-on:var(--surface);--seg-on-ink:var(--ink);--seg-on-acc:var(--primary-txt);--seg-on-bd:transparent}
 .tit-f{margin:0 0 4px;font-size:calc(20px * var(--ts,1));font-weight:600;text-wrap:balance}
 .tit-sub{font-size:calc(14px * var(--ts,1));color:var(--ink-2);margin:0 0 12px}
 .fijo-tag{display:inline-flex;align-items:center;gap:6px;font-size:calc(13.5px * var(--ts,1));font-weight:600;color:var(--fij);background:var(--fij-sf);border-radius:999px;padding:2px 10px;margin-inline-start:6px;vertical-align:.15em;white-space:nowrap}
@@ -1057,7 +1058,8 @@ form.f#vForm .picker>svg,form.f#gForm .picker>svg,form.f#iForm .picker>svg{displ
 .fecha-w .fecha-ico{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);display:flex;pointer-events:none;color:var(--ink-3)}
 .fecha-w .fecha-txt{inset-inline-end:42px}
 .fp-info{font-weight:500}
-.fp-prox{margin:0;align-self:end;min-height:48px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;font-size:calc(15px * var(--ts,1));font-weight:500;color:var(--ink-2)}
+.fp-prox{margin:0;align-self:end;min-height:48px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;column-gap:.3em;overflow:hidden;font-size:calc(14px * var(--ts,1));line-height:1.3;font-weight:500;color:var(--ink-2)}
+.fp-prox .nw{white-space:nowrap}.fp-prox .nota{text-wrap:pretty}
 .fp-prox:empty,.fp-prox[hidden]{display:none!important}
 :root[data-ts="mg"] .fp-prox{min-height:0;margin-top:-4px}
 @media (max-width:380px){:root[data-ts="g"] .fp-prox{min-height:0;margin-top:-4px}}
@@ -1334,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.58";
+const APP_VERSION="2.59";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -1409,7 +1411,7 @@ const PALETAS={
       placa:"linear-gradient(160deg,#33407A,#1F2753 55%,#151A38)","placa-bd":"#2E3760","placa-acc":"#FFC94A"},
     d:{bg:"#151A2E",surface:"#1E2540","surface-2":"#283055",ink:"#F4F1E6","ink-2":"#B8BDD3","ink-3":"#A9AEC6",line:"#2E3760","campo-bd":"#6F7699",primary:"#FFC94A","primary-txt":"#FFC94A","acc-ink":"#1C1606","primary-soft":"#3A3222",
       fij:"#7FD4E0","fij-sf":"#173A40","g-fij":"#7FD4E0",var:"#B9A6FF","var-sf":"#2C2752","g-var":"#5E4DB0","var-c":"#5E4DB0",alto:"#FFA066","alto-sf":"#3E2A1A",bueno:"#8DB8FF","bueno-sf":"#1E2A50",ok:"#8DB8FF",
-      c1:"#7FD4E0",c2:"#FFA066",c3:"#B9A6FF",c4:"#FFC94A","seg-on":"#ECE9E0","seg-on-ink":"#151A2E","seg-on-acc":"#8A5D00",placa:"linear-gradient(160deg,#33407A,#1F2753 55%,#151A38)","placa-bd":"#2E3760","placa-acc":"#FFC94A"}},
+      c1:"#7FD4E0",c2:"#FFA066",c3:"#B9A6FF",c4:"#FFC94A","seg-on":"#4A5480","seg-on-ink":"#F4F1E6","seg-on-acc":"#FFC94A","seg-on-bd":"#B8BDD3",placa:"linear-gradient(160deg,#33407A,#1F2753 55%,#151A38)","placa-bd":"#2E3760","placa-acc":"#FFC94A"}},
   billetera:{n:tx("Billetera"),m:["#8C6A2A","#2F5DBF","#0F7C86"],tc:["#EEF0F3","#0D0F14"],
     l:{bg:"#EEF0F3",surface:"#FFFFFF","surface-2":"#E2E5EB",ink:"#12161E","ink-2":"#4C5363","ink-3":"#535A6A",line:"#D4D8E0","campo-bd":"#7D8494",primary:"#8C6A2A","primary-txt":"#735517","acc-ink":"#FFFFFF","primary-soft":"#EFE4CC",
       fij:"#2F5DBF","fij-sf":"#E0E7F8","g-fij":"#2F5DBF",var:"#0F7C86","var-sf":"#D8F0F1","g-var":"#8FD0D4","var-c":"#8FD0D4",alto:"#A8520A","alto-sf":"#FBE8D6",bueno:"#2F5DBF","bueno-sf":"#E0E7F8",ok:"#2F5DBF",
@@ -1418,7 +1420,7 @@ const PALETAS={
       placa:"linear-gradient(160deg,#2A2F3A,#171B24 60%,#0E1117)","placa-bd":"#272D39","placa-acc":"#D9BC82"},
     d:{bg:"#0D0F14",surface:"#161A22","surface-2":"#20252F",ink:"#EEF0F4","ink-2":"#9CA3B2","ink-3":"#959CAB",line:"#272D39","campo-bd":"#646B7B",primary:"#D9BC82","primary-txt":"#D9BC82","acc-ink":"#191308","primary-soft":"#2E2718",
       fij:"#8FB4FF","fij-sf":"#1C2742","g-fij":"#8FB4FF",var:"#6FD3D9","var-sf":"#143538","g-var":"#2F7F85","var-c":"#2F7F85",alto:"#FFA552","alto-sf":"#3A2817",bueno:"#8FB4FF","bueno-sf":"#1C2742",ok:"#8FB4FF",
-      c1:"#8FB4FF",c2:"#D9BC82",c3:"#6FD3D9",c4:"#C3A8FF","seg-on":"#E6E8EC","seg-on-ink":"#0D0F14","seg-on-acc":"#735517",placa:"linear-gradient(160deg,#2A2F3A,#171B24 60%,#0E1117)","placa-bd":"#272D39","placa-acc":"#D9BC82"}}};
+      c1:"#8FB4FF",c2:"#D9BC82",c3:"#6FD3D9",c4:"#C3A8FF","seg-on":"#424A5A","seg-on-ink":"#EEF0F4","seg-on-acc":"#D9BC82","seg-on-bd":"#9CA3B2",placa:"linear-gradient(160deg,#2A2F3A,#171B24 60%,#0E1117)","placa-bd":"#272D39","placa-acc":"#D9BC82"}}};
 const colorApp=()=>PALETAS[(state.config||{}).color]?(state.config||{}).color:"amanecer";
 /* 2.3: tamaño del texto (por teléfono) y colores accesibles */
 const TS_NIVELES=[["n",tx("Normal")],["g",tx("Grande")],["mg",tx("Muy grande")]];
@@ -4234,15 +4236,21 @@ function openForm(id,pre){
   const perAct=()=>{const v=fm.per.value;return v==="x"?Math.max(2,parseInt(fm.perN.value)||2):parseInt(v)||1};
   const fpVal={Activa:fpAct,Cancelada:fpAct,Pausada:g.estado==="Pausada"?(g.proximoPago||""):""};let estAnt=fm.estado.value;
   const syncFP=()=>{const v=fm.fechaPago.value,e=fm.estado.value,inf=$("#fpInfo");const d=parseD(v);
-    const nota=d&&d.getDate()>=29?tx(" En meses más cortos, se considera el último día."):"";
+    /* 2.59, punto 1: la nota dice el caso concreto */
+    const nota=d&&d.getDate()>=29?tx("En meses sin día {a}, se cobra el último día.",{a:d.getDate()}):"";
     if(e==="Pausada")inf.textContent=v?`${tx("Pausado: vuelve a cobrarse el {a}.",{a:(LANG==="es"?fechaLarga(v).toLowerCase():fechaLarga(v))})}`:tx("Pausado. Escribe en fecha de pago cuándo vuelve.");
     else if(e==="Cancelada")inf.textContent=tx("Cancelado: ya no se cobra.");
-    else{const f=v&&proxCobroDesde(v,perAct());inf.textContent=f?(iso(f)!==v?`${tx("Próximo cobro: {a}.{b}",{a:(LANG==="es"?fechaLarga(iso(f)).toLowerCase():fechaLarga(iso(f))),b:nota})}`:nota.trim()):tx("Elige una fecha en que se paga este gasto.")}
+    else{const f=v&&proxCobroDesde(v,perAct());inf.textContent=f?(iso(f)!==v?`${tx("Próximo cobro: {a}.{b}",{a:(LANG==="es"?fechaLarga(iso(f)).toLowerCase():fechaLarga(iso(f))),b:nota?" "+nota:""})}`:nota):tx("Elige una fecha en que se paga este gasto.")}
     /* 2.58, punto 6: «Próximo: mié 2 dic» en una línea, en la mitad libre al lado de «Se repite» (si «Se repite» no está a la vista, o al lado está
        «Cada cuántos meses», o no cabe en una línea, queda como antes, bajo la fecha) */
+    /* 2.59, puntos 1 y 2: al lado va «Próximo cobro: mar 8 de diciembre.» (hasta dos líneas) o, si el primer cobro ya es el próximo, la nota del día 29–31;
+       si no cabe en dos líneas, queda bajo la fecha como antes */
     const px=$("#fpProx");if(px){px.textContent="";const f=e==="Activa"&&v&&proxCobroDesde(v,perAct());
-      if(f&&iso(f)!==v&&!px.hidden&&$("#fPerN").style.display==="none"){px.textContent=tx("Próximo: {a}",{a:fechaProx(f)});
-        if(px.scrollWidth>px.clientWidth+1)px.textContent="";else inf.textContent=nota.trim()}}
+      if(e==="Activa"&&v&&!px.hidden&&$("#fPerN").style.display==="none"){const conP=f&&iso(f)!==v;
+        if(conP)px.innerHTML=`<span class="nw">${esc(tx("Próximo cobro:"))}</span> <span class="nw">${esc(fechaProx(f,true))}.</span>`;
+        else if(nota)px.innerHTML=`<span class="nota">${esc(nota)}</span>`;
+        if(px.textContent){const lh=parseFloat(getComputedStyle(px).lineHeight)||20,rg=document.createRange();rg.selectNodeContents(px);
+          if(px.scrollWidth>px.clientWidth+1||rg.getBoundingClientRect().height>lh*2+2)px.textContent="";else inf.textContent=conP?nota:""}}}
     inf.hidden=!inf.textContent};
   const syncPer=()=>{const v=fm.per.value;if(v==="0"&&!id){cambiarTipo("var");return}$("#fPerN").style.display=v==="x"?"":"none";const ts=$(".sheet .tit-sub");if(ts&&!id)ts.textContent=subFijo(perAct());syncFP()};syncPer();fm.per.addEventListener("change",syncPer);
   fm.perN.addEventListener("input",syncFP);fm.perN.addEventListener("change",syncFP);fm.fechaPago.addEventListener("input",syncFP);fm.fechaPago.addEventListener("change",syncFP);
@@ -4388,8 +4396,8 @@ function descConCategoria(){const m=new Map();historialVars().forEach(v=>{const 
 /* 2.5, punto 9: el día de la semana dentro del campo de fecha («dom 11/10/2026») */
 const ICO_CAL=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
 /* 2.58, punto 6: «mié 2 dic» (con el año si no es este) */
-function fechaProx(d){if(LANG==="es"){let w="";try{w=new Intl.DateTimeFormat(LOCD,{weekday:"short"}).format(d).replace(/\.$/,"")}catch(e){}return (w?w+" ":"")+d.getDate()+" "+mes3(d.getMonth())+(d.getFullYear()!==today.getFullYear()?" "+d.getFullYear():"")}
-  try{return new Intl.DateTimeFormat(LOCD,{weekday:"short",day:"numeric",month:"short",...(d.getFullYear()!==today.getFullYear()?{year:"numeric"}:{})}).format(d)}catch(e){return iso(d)}}
+function fechaProx(d,larga){if(LANG==="es"){let w="";try{w=new Intl.DateTimeFormat(LOCD,{weekday:"short"}).format(d).replace(/\.$/,"")}catch(e){}return (w?w+" ":"")+d.getDate()+" "+(larga?"de "+mesM(d.getMonth()):mes3(d.getMonth()))+(d.getFullYear()!==today.getFullYear()?(larga?" de ":" ")+d.getFullYear():"")}
+  try{return new Intl.DateTimeFormat(LOCD,{weekday:"short",day:"numeric",month:larga?"long":"short",...(d.getFullYear()!==today.getFullYear()?{year:"numeric"}:{})}).format(d)}catch(e){return iso(d)}}
 function fechaCorta(d,corta){let w="",f="";if(corta!==2)try{w=new Intl.DateTimeFormat(LOCD,{weekday:"short"}).format(d).replace(/\.$/,"")}catch(e){}
   if(LANG==="es")f=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+(corta?String(d.getFullYear()).slice(-2):d.getFullYear());else{try{f=new Intl.DateTimeFormat(LOCD,{day:"2-digit",month:"2-digit",year:corta?"2-digit":"numeric"}).format(d)}catch(e){f=iso(d)}}
   return (w?w+" ":"")+f}
