@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.591";
+const APP_VERSION="2.592";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -2325,7 +2325,9 @@ let gmPend=[],gmEstado="",gmUlt=0,pendRender=false;
 const LS_GMP="luka-gmpend";
 function gmGuardarPend(){try{const lim=iso(new Date(today.getFullYear(),today.getMonth(),today.getDate()-35));
   localStorage.setItem(LS_GMP,JSON.stringify(gmPend.filter(x=>!gmIds(x).some(i=>gmVistos()[i])||x.fecha>=lim)))}catch(e){}}
-function gmCargarPend(){try{const l=JSON.parse(localStorage.getItem(LS_GMP)||"[]");if(Array.isArray(l))gmPend=l.filter(x=>x&&x.id&&x.fecha&&x.monto>0)}catch(e){}}
+function gmCargarPend(){try{const l=JSON.parse(localStorage.getItem(LS_GMP)||"[]");if(Array.isArray(l)){gmPend=l.filter(x=>x&&x.id&&x.fecha&&x.monto>0);gmLimpiarAjenos()}}catch(e){}}
+/* 2.592: saca de Por confirmar los que vienen de una dirección personal o de un correo reenviado (ids); los ya decididos quedan en el historial */
+function gmLimpiarAjenos(ajenos){const n=gmPend.length;gmPend=gmPend.filter(x=>gmIds(x).some(i=>gmVistos()[i])||!(GM_PERSONAL.test(x.de||"")||(ajenos&&gmIds(x).some(i=>ajenos.has(i)))));if(gmPend.length!==n)gmGuardarPend();return gmPend.length!==n}
 /* si llega algo nuevo con una ventana abierta, la pantalla se actualiza al cerrarla */
 function renderPendiente(){if(pendRender&&!sheetAbierta()){pendRender=false;render()}}
 const ICO_MAIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>';
@@ -2387,7 +2389,11 @@ function limpiarMov(r){if(r.comercio&&["compra","reembolso"].includes(r.tipo))r.
 /* 2.52, punto 3: entidades HTML en el texto del correo («Cr&eacute;dito», «&nbsp;», «60&zwj;0»): sin decodificarlas, la compra no se reconocía y se perdían los dígitos de la tarjeta */
 const ENT={nbsp:" ",amp:"&",lt:"<",gt:">",quot:'"',apos:"'",aacute:"á",eacute:"é",iacute:"í",oacute:"ó",uacute:"ú",Aacute:"Á",Eacute:"É",Iacute:"Í",Oacute:"Ó",Uacute:"Ú",ntilde:"ñ",Ntilde:"Ñ",uuml:"ü",Uuml:"Ü",iexcl:"¡",iquest:"¿",ordm:"º",ordf:"ª",deg:"°",zwj:"",zwnj:"",lrm:"",rlm:"",shy:"",copy:"©",reg:"®",middot:"·",ndash:"–",mdash:"—",hellip:"…",laquo:"«",raquo:"»"};
 const decEnt=s=>String(s??"").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,e)=>{if(e[0]==="#"){const n=e[1]==="x"||e[1]==="X"?parseInt(e.slice(2),16):parseInt(e.slice(1),10);return n>0&&n<=0x10FFFF?String.fromCodePoint(n):m}return e in ENT?ENT[e]:m});
-function parseCorreo(c){c={...c,texto:decEnt(c.texto),asunto:decEnt(c.asunto)};const r=parseCorreo0(c);if(r&&!r.hora)r.hora=gmHora(String(c.texto||"").replace(/[\u200b-\u200d]/g,""));return r&&limpiarMov(r)}
+/* 2.592 (F-A): los correos de direcciones personales y los reenvíos o respuestas no son avisos del banco al usuario */
+const GM_PERSONAL=/@(gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|mac)\.[a-z.]+$/i,GM_REENVIO=/^\s*(fwd?|fw|rv|re)\s*:/i;
+const gmDirDe=d=>((String(d||"").match(/<([^>]+)>/)||[,d])[1]||"").toLowerCase().trim();
+const gmEsAjeno=c=>GM_PERSONAL.test(gmDirDe(c.de))||GM_REENVIO.test(decEnt(c.asunto||""));
+function parseCorreo(c){if(gmEsAjeno(c))return null;c={...c,texto:decEnt(c.texto),asunto:decEnt(c.asunto)};const r=parseCorreo0(c);if(r&&!r.hora)r.hora=gmHora(String(c.texto||"").replace(/[\u200b-\u200d]/g,""));return r&&limpiarMov(r)}
 function parseCorreo0(c){
   const de=((String(c.de||"").match(/<([^>]+)>/)||[,c.de])[1]||"").toLowerCase().trim(),as=String(c.asunto||""),t=String(c.texto||"").replace(/[​-‍﻿]/g,"").replace(/\r/g,"").replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g," ").replace(/[ \t]+/g," ");
   const fEmail=String(c.fecha||"").slice(0,10)||iso(today);
@@ -2579,7 +2585,8 @@ async function gmailRevisar(forzar){const g=gmCfg();if(!fOn("fGmail")||!g.url||!
       else if(sg&&sg.k==="fijo"&&sg.auto){gmIds(x).forEach(i=>gmVistos()[i]={e:"d",t:Date.now(),l:"Ya estaba en tus fijos"});cambio=true}});
     {const yo=l.map(x=>x.propio).filter(Boolean),cfg=state.config||{};if(yo.length){const cnt={};yo.forEach(n=>cnt[n]=(cnt[n]||0)+1);const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(top&&cfg.gmNombre!==top){state.config={...cfg,gmNombre:top};cambio=true}}}
     const antes=gmPendientes().map(x=>gmIds(x).join("+")).join(","),nuevosIds=new Set(l.flatMap(gmIds));
-    const siguen=gmPend.filter(x=>!gmIds(x).some(i=>nuevosIds.has(i))&&!gmIds(x).some(i=>gmVistos()[i]));
+    const ajenos=new Set((j.correos||[]).filter(c=>{try{return gmEsAjeno(c)}catch(e){return false}}).map(c=>c.id));
+    const siguen=gmPend.filter(x=>!gmIds(x).some(i=>nuevosIds.has(i))&&!gmIds(x).some(i=>gmVistos()[i])&&!gmIds(x).some(i=>ajenos.has(i))&&!GM_PERSONAL.test(x.de||""));
     gmPend=[...l,...siguen].sort((a,b)=>b.fecha.localeCompare(a.fecha));gmEstado="";gmGuardarPend();
     if(gmPendientes().map(x=>gmIds(x).join("+")).join(",")!==antes)pendRender=true;
     {const nuevos=l.filter(x=>!gmIds(x).some(i=>gmVistos()[i]));meta.gmailDiag={n:(j.correos||[]).length,rec:l.length,vistos:l.length-nuevos.length,ocultos:nuevos.filter(x=>x.tipo==="entrada"&&!fOn("fIngresos")).length,t:Date.now()}}meta.gmailOk=Date.now();meta.gmailError="";meta.gmailErrTipo="";saveMeta();if(cambio)store.saveRegistro();
