@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.62";
+const APP_VERSION="2.63";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -4295,8 +4295,8 @@ function openForm(id,pre){
     ${campoMedio(g.cuenta,g.medio,g.cuentaId,pre&&pre._sinMedio)}
     ${nuevaCuentaBox()}
     <label class="lbl-cat">${tx("Categoría")}<select name="categoria">${CATS.map(c=>`<option value="${esc(c)}" data-c="${CAT_COLOR[c]||CAT_COLOR.Otro||"#999"}" ${c===g.categoria?"selected":""}>${esc(ct(c))}</option>`).join("")}</select></label>
-    <label for="fFechaPago"><span>${id?tx("Fecha de pago{a}",{a:ib("fechapago")}):tx("Primer cobro{a}",{a:ib("fechapago")})}</span><input id="fFechaPago" name="fechaPago" type="date" value="${esc(g.estado==="Pausada"?(g.proximoPago||""):fpAct)}"><span class="hint fp-info" id="fpInfo"></span></label>
-    ${masOpc(`<label for="fPer"><span>${tx("Se repite{a}",{a:ib("frecuencia")})}</span><select name="per" id="fPer">${opcRep(pSel,true)}</select></label><div class="fp-prox" id="fpProx" aria-live="polite"></div>
+    <label for="fFechaPago"><span>${id?tx("Fecha de pago{a}",{a:ib("fpfijo")}):tx("Primer cobro{a}",{a:ib("fpfijo")})}</span><input id="fFechaPago" name="fechaPago" type="date" value="${esc(g.estado==="Pausada"?(g.proximoPago||""):fpAct)}"><span class="hint fp-info" id="fpInfo"></span></label>
+    ${masOpc(`<label for="fPer"><span>${tx("Se repite{a}",{a:ib("frecuencia")})}</span><select name="per" id="fPer">${opcRep(pSel,true)}</select></label>
     <label id="fPerN"><span>${tx("Cada cuántos meses")}</span>${stepper("perN",pSel==="x"?p:5,2,24)}</label>
     <label for="fEstado"><span>${tx("Estado{a}",{a:ib("estadofijo")})}</span><select name="estado" id="fEstado">${opt(ESTADOS,g.estado)}</select></label>
     ${campoMoneda(g.moneda||base())}
@@ -4316,19 +4316,12 @@ function openForm(id,pre){
     const nota=d&&d.getDate()>=29?tx("En meses sin día {a}, se cobra el último día.",{a:d.getDate()}):"";
     if(e==="Pausada")inf.textContent=v?`${tx("Pausado: vuelve a cobrarse el {a}.",{a:(LANG==="es"?fechaLarga(v).toLowerCase():fechaLarga(v))})}`:tx("Pausado. Escribe en fecha de pago cuándo vuelve.");
     else if(e==="Cancelada")inf.textContent=tx("Cancelado: ya no se cobra.");
-    else{const f=v&&proxCobroDesde(v,perAct());inf.textContent=f?(iso(f)!==v?`${tx("Próximo cobro: {a}.{b}",{a:(LANG==="es"?fechaLarga(iso(f)).toLowerCase():fechaLarga(iso(f))),b:nota?" "+nota:""})}`:nota):tx("Elige una fecha en que se paga este gasto.")}
-    /* 2.62, puntos 5 y 6: «Próximo cobro» es una tarjeta al lado de «Se repite» (título fuerte y la fecha en el tono de los valores).
-       La nota del día 29–31 va dentro, en negrita y con fondo dorado suave, solo si se eligió un día del 29 al 31.
-       Si no hay nada que decir, la tarjeta no está y «Estado» sube a ese espacio. Si «Se repite» no está a la vista, o al lado está
-       «Cada cuántos meses», todo queda bajo la fecha, como antes. Si no cabe a media fila, la tarjeta pasa a la fila completa. */
-    const px=$("#fpProx");if(px){px.innerHTML="";px.classList.remove("fp-29","fp-ancha");const f=e==="Activa"&&v&&proxCobroDesde(v,perAct());
-      if(e==="Activa"&&v&&!px.hidden&&$("#fPerN").style.display==="none"){const conP=f&&iso(f)!==v;
-        px.innerHTML=(conP?`<b class="fp-t">${esc(tx("Próximo cobro"))}</b><span class="fp-f">${esc(cap(fechaProx(f,true)))}</span>`:"")+(nota?`<span class="nota">${esc(nota)}</span>`:"");
-        px.classList.toggle("fp-29",!!nota);
-        if(px.innerHTML){inf.textContent="";const sr=fm.querySelector('label[for="fPer"]'),sl=sr&&(sr.querySelector(".picker")||sr.querySelector("select"));
-          px.style.alignSelf="start";const alto=sr&&sl?sl.getBoundingClientRect().bottom-sr.getBoundingClientRect().top:0,h=px.getBoundingClientRect().height;px.style.alignSelf="";
-          if(px.scrollWidth>px.clientWidth+1||(alto>0&&h>alto+2))px.classList.add("fp-ancha")}}
-      fm.querySelector(".avz").classList.toggle("fp-densa",px.classList.contains("fp-ancha"))}
+    else{const f=v&&proxCobroDesde(v,perAct());inf.textContent=f?"":tx("Elige una fecha en que se paga este gasto.")}
+    /* 2.63, punto 7: «Próximo cobro» y la nota del día 29–31 van dentro del ⓘ de la fecha (no en el formulario). Con un día del 29
+       al 31, el ⓘ se destaca (relleno dorado, no solo color) para que se lea la nota. */
+    {const f=e==="Activa"&&v?proxCobroDesde(v,perAct()):null;fm._fp63=f||nota?{f,nota:e==="Activa"?nota:""}:null;
+      const ibx=fm.querySelector('label[for="fFechaPago"] .ibtn'),on=!!(fm._fp63&&fm._fp63.nota);
+      if(ibx){ibx.classList.toggle("r63-on",on);ibx.setAttribute("aria-label",on?tx("Más información: aviso sobre el día de cobro"):tx("Más información"))}}
     inf.hidden=!inf.textContent};
   const syncPer=()=>{const v=fm.per.value;if(v==="0"&&!id){cambiarTipo("var");return}$("#fPerN").style.display=v==="x"?"":"none";const ts=$(".sheet .tit-sub");if(ts&&!id)ts.textContent=subFijo(perAct());syncFP()};syncPer();fm.per.addEventListener("change",syncPer);
   fm.perN.addEventListener("input",syncFP);fm.perN.addEventListener("change",syncFP);fm.fechaPago.addEventListener("input",syncFP);fm.fechaPago.addEventListener("change",syncFP);
@@ -6285,7 +6278,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="css26-ds">
 const kNumI=k=>{const [y,m]=k.split("-").map(Number);return y*12+m-1};
 const kDeI=n=>`${Math.floor(n/12)}-${String(n%12+1).padStart(2,"0")}`;
 const sumK=(k,n)=>kDeI(kNumI(k)+n);
-const mesTxtI=k=>mesAnio(keyToDate(k)).toLowerCase();
+const mesTxtI=k=>LANG==="es"?mesAnio(keyToDate(k)).toLowerCase():mesAnio(keyToDate(k));
 const perIng=f=>Math.max(1,parseInt(f.per)||1);
 /* ¿le toca llegar en el mes k? */
 const enFaseIng=(f,k)=>{const p=perIng(f);if(p===1||!f.desde)return true;const d=kNumI(k)-kNumI(f.desde);return d>=0&&d%p===0};
@@ -6321,7 +6314,7 @@ openIngForm=function(id,mes,tipoIni,montoPrev,pre){
     :{nombre:pre?.nombre||"",monto:montoPrev??"",moneda:pre?.moneda||base(),desde:(pre?.fecha||iso(today)).slice(0,7),per:1,finSel:"",fecha:pre?.fecha||iso(today),notas:pre?.notas||""};
   const p=v.per||1,pSel=PERIODOS.some(x=>x[0]===p)?p:"x";
   let campos="";
-  if(tipo==="fijo")campos=`${campoMesI("desde",tx("Primer pago"),v.desde,{sin:tx("Siempre"),cls:"i5pp"})}<label for="iPer" class="i5per"><span>${tx("Se repite")}</span><select name="per" id="iPer">${opcRep(pSel,true)}</select></label><label id="iPerN" class="i5pern"><span>${tx("Cada cuántos meses")}</span>${stepper("perN",pSel==="x"?p:5,2,24)}</label><p class="hint i5prox full" id="i5Prox" aria-live="polite"></p>`;
+  if(tipo==="fijo")campos=`${campoMesI("desde",tx("Primer pago")+ib("ippago"),v.desde,{sin:tx("Siempre"),cls:"i5pp"})}<label for="iPer" class="i5per"><span>${tx("Se repite")}</span><select name="per" id="iPer">${opcRep(pSel,true)}</select></label><label id="iPerN" class="i5pern"><span>${tx("Cada cuántos meses")}</span>${stepper("perN",pSel==="x"?p:5,2,24)}</label><p class="hint i5prox full" id="i5Prox" aria-live="polite"></p>`;
   else campos=`<label class="full">${tx("Fecha")}<input name="fecha" type="date" required value="${esc(v.fecha)}" max="${iso(today)}"></label>`;
   const finCampo=tipo==="fijo"?`${campoMesI("i5fin",tx("Último pago"),v.finSel,{sin:tx("Sin fecha"),cls:"i5fin"})}<p class="fp-prox i5fin i5cnt" id="i5Cnt" aria-live="polite"></p>`:"";
   openSheet(`${cabForm({gi:!id&&!(pre&&pre._gmail)?"ingreso":"",titulo:id?(tipo==="fijo"?tx("Editar ingreso fijo"):tx("Editar ingreso")):tx("Nuevo ingreso"),tituloFijo:tx("Nuevo ingreso fijo"),fijo:tipo==="fijo"&&!id,sub:id?"":tipo==="fijo"?subRepIng(p):tx("Se recibe una vez.")})}
@@ -6352,7 +6345,8 @@ openIngForm=function(id,mes,tipoIni,montoPrev,pre){
     if(!o.desde)t=o.per>1?tx("Elige el mes del primer pago para saber cuándo llega."):"";
     else if(o.per>1||o.desde>mkey(today)){const nk=proxKIng(o,mkey(today));
       if(!nk)t=tx("Ya no quedan pagos.");else if(nk!==o.desde)t=nk===mkey(today)?tx("Próximo pago: este mes."):tx("Próximo pago: {a}.",{a:mesTxtI(nk)})}
-    pr.textContent=t;
+    /* 2.63, punto 7: el próximo pago va dentro del ⓘ de «Primer pago»; a la vista queda solo «Elige el mes…» */
+    pr.textContent=o.desde?"":t;fm._ip63=o.desde?t:"";
     let c="";if(o.fin&&o.desde){if(o.fin<=o.desde)c=tx("Debe ser después del primer pago.");else c=txn(nPagosIng(o),"Es 1 pago en total.","Son {n} pagos en total.")}
     if(cn)cn.textContent=c};
   if(tipo==="fijo"){
@@ -7471,6 +7465,94 @@ form.f input::placeholder,form.f textarea::placeholder,.search::placeholder,.dia
 .backup-actions.r62-filas>.btn-s .ic{flex:none}
 </style>`);
 /* ===================== fin 2.62 ===================== */
+/* ===================== Luka 2.63 ===================== */
+/* Revisión de la 2.62 (decidida el 2 dic): alerta de Te queda como ⚠ que despliega una línea, «Gastos (hasta hoy)», fijos con correo
+   que aprenden de lo anterior, bancos sin «Cambiar» (al editar, «Mover a otro banco…»), listas con el tono de los valores, un solo
+   resaltado para todos los campos, sin la gota de Android en los campos del teclado de Luka, y «Próximo cobro» dentro del ⓘ. */
+
+/* ---------- 1: Ingresos y ahorro: «Gastos (hasta hoy)» y la alerta como ⚠ que despliega una línea ---------- */
+const ICO_ERR63=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 22 20.5H2z" fill="currentColor"/><path d="M12 9.5v5.2M12 17.4v.2" stroke="var(--surface)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const _cardIngresos63=cardIngresos;
+cardIngresos=function(){const h=_cardIngresos63();if(!h||!/<dl class="ia/.test(h))return h;const w=document.createElement("div");w.innerHTML=h;
+  const dl=w.querySelector("dl.ia"),dt=[...dl.querySelectorAll(":scope>dt")],sub=dl.querySelector(".r62-sub");
+  if(sub){sub.remove();if(dt[1])dt[1].textContent=tx("Gastos (hasta hoy)")}
+  const nota=w.querySelector(".ia-nota"),tq=dl.querySelector("dt.ia-tot");
+  if(nota&&tq){const t=nota.textContent,ab=!!ui.r63war;nota.remove();
+    tq.insertAdjacentHTML("beforeend",`<button type="button" class="r63-war" data-r63war aria-expanded="${ab}" aria-controls="r63Nota" aria-label="${esc(tx("Aviso: {a}",{a:t}))}">${ICO_ERR63}</button>`);
+    dl.insertAdjacentHTML("afterend",`<p class="r63-nota" id="r63Nota"${ab?"":" hidden"}>${esc(t)}</p>`)}
+  return w.innerHTML};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-r63war]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  ui.r63war=!ui.r63war;b.setAttribute("aria-expanded",String(ui.r63war));const n=document.getElementById("r63Nota");if(n)n.hidden=!ui.r63war},true);
+
+/* ---------- 2: fijos con correo: también aprende de lo que se decidió antes de la 2.62 ----------
+   Los fijos con un comercio asociado por correo (alias) y los correos de los últimos 30 días que quedaron como «Ya estaba en tus
+   fijos» (con su fijo o buscándolo igual que al decidir) marcan el fijo como «llega con correo» y guardan el cobro de ese mes. */
+function aprender63(){let n=0;const G=id=>state.gastos.find(y=>y.id===id);
+  Object.values(gmAlias()).forEach(id=>{const g=G(id);if(g&&!g.correo){g.correo=1;n++}});
+  gmPend.forEach(x=>{if(x.tipo!=="compra"||!x.fecha)return;const v=gmIds(x).map(i=>gmVistos()[i]).find(Boolean);if(!v||v.l!=="Ya estaba en tus fijos")return;
+    let gid=v.fijo;if(!gid){const fj=gmFijoDeCompra(x);gid=fj&&fj.g&&fj.g.id}const g=gid&&G(gid);if(!g)return;
+    const k=x.fecha.slice(0,7);if(!g.correo||!(g.cobros&&g.cobros[k])){cobroDeCorreo(gid,x);n++}});
+  if(n)store.saveRegistro();return n}
+const _motorSolo63=motorSolo;
+motorSolo=function(){const n=_motorSolo63();let m=0;try{m=aprender63()}catch(e){console.error(e)}if(m&&!n)setTimeout(()=>{try{render()}catch(e){}},0);return n};
+
+/* ---------- 3: bancos: sin «Cambiar»; al editar, «Mover a otro banco…» junto a Eliminar ---------- */
+const _openCuentaForm63=openCuentaForm;
+openCuentaForm=function(id,pre){_openCuentaForm63(id,pre);const bk=$("#r62Bk");if(!bk)return;const c=bk.querySelector("[data-r62bkc]");if(c)c.remove();
+  if(!id)return;const w=$("#bkW"),sel=$("#bkSel"),act=$("#ctaForm .actions");if(!act||!w||!sel)return;
+  act.insertAdjacentHTML("afterend",`<div class="full r63-mover"><button type="button" class="linkbtn" data-r63mover>${esc(tx("Mover a otro banco…"))}</button></div>`);
+  $("#ctaForm [data-r63mover]").addEventListener("click",e=>{const fila=e.currentTarget.parentElement;bk.remove();w.hidden=false;fila.remove();
+    const pk=w.querySelector(".picker");w.scrollIntoView({block:"nearest",behavior:sinMov()?"auto":"smooth"});(pk||sel).focus({preventScroll:true})})};
+
+/* ---------- 6: campos del teclado de Luka: un toque no deja la gota de Android ----------
+   El toque se convierte en foco por código (sin el toque, Android no pone su cursor ni su gota); desplazar la página sigue igual. */
+document.addEventListener("touchstart",e=>{const t=e.target.closest&&e.target.closest("input[data-kp]");if(t&&e.touches.length===1)t._t63={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true,capture:true});
+document.addEventListener("touchend",e=>{const t=e.target.closest&&e.target.closest("input[data-kp]");const s=t&&t._t63;if(!s||e.changedTouches.length!==1)return;t._t63=null;
+  const c=e.changedTouches[0];if(Math.abs(c.clientX-s.x)>10||Math.abs(c.clientY-s.y)>10||t.disabled)return;
+  e.preventDefault();if(document.activeElement!==t)t.focus({preventScroll:true});else abrirKP(t)},{passive:false,capture:true});
+
+/* ---------- 7: el ⓘ de la fecha del gasto fijo y del primer pago del ingreso ---------- */
+INFO.fpfijo=()=>{const fm=$("#gForm"),x=fm&&fm._fp63,b=INFO.fechapago;let ex="";
+  if(x){if(x.f)ex+=`<b class="r63-b">${esc(tx("Próximo cobro: {a}.",{a:cap(fechaProx(x.f,true))}))}</b>`;if(x.nota)ex+=(ex?"<br>":"")+`<b class="r63-b">${esc(x.nota)}</b>`}
+  return [fm&&fm.dataset.nuevo?tx("Primer cobro"):b[0],(ex?ex+"<br><br>":"")+b[1]]};
+INFO.ippago=()=>{const fm=$("#iForm"),t=fm&&fm._ip63;return [tx("Primer pago"),(t?`<b class="r63-b">${esc(t)}</b><br><br>`:"")+tx("El mes en que recibes el primer pago. Desde ahí, Luka calcula los siguientes según «Se repite».")]};
+
+document.head.insertAdjacentHTML("beforeend",`<style id="css263">
+/* 1: ⚠ junto a «Te queda» y su línea */
+.ia dt.ia-tot{display:flex;align-items:center;gap:2px}
+.r63-war{flex:none;position:relative;display:inline-grid;place-items:center;width:48px;height:48px;margin:-14px 0 -14px -8px;padding:0;border:0;background:none;color:var(--aviso);cursor:pointer}
+.r63-war svg{width:calc(20px * var(--ts,1));height:calc(20px * var(--ts,1))}
+.r63-nota{margin:2px 0 8px;font-size:calc(13.5px * var(--ts,1));font-weight:600;line-height:1.35;color:var(--ink)}
+.r63-nota[hidden]{display:none}
+/* 3 */
+.r63-mover{text-align:center;margin-top:-2px}
+.r63-mover .linkbtn{min-height:48px}
+/* 4: las opciones de las listas con el tono de los valores; títulos de grupo como encabezados; «Buscar…» como los ejemplos */
+.mopt,.mopt .mnom,.mopt>b,.mopt>span:not(.ttipo){color:var(--val)}
+.mg-head b,.mg-meses button:not(.on),.mg-siempre:not(.on),.dgrid button:not(.on){color:var(--val)}
+.mbusca{color:var(--val)}.mbusca::placeholder{color:var(--ph);opacity:1}
+/* 5 y 6: un solo resaltado para todos los campos: el borde de la caja se pone del color de acento (2 px, mismo radio). Si la caja
+   envuelve al campo (Comparten, buscadores, Pagan), se resalta la caja y no el campo, con una capa encima de lo que hay dentro
+   (las líneas de − y + no lo cortan). */
+:root form.f input:not([type=checkbox]):not([type=radio]):not([type=range]):not(#_r63):focus,:root form.f select:not(#_r63):focus,:root form.f textarea:not(#_r63):focus,
+:root .search:not(#_r63):focus,:root .dialogo .na-in:not(#_r63):focus,:root .nuevacta input:not(#_r63):focus,:root .grp-box input:not(#_r63):focus,:root .r62-tf input:not(#_r63):focus,
+:root .cuo-campos input:not(#_r63):is(:focus,.kp-activo),:root input[data-kp].kp-activo:not(#_r63)
+{outline:2px solid var(--primary)!important;outline-offset:-2px!important;border-color:var(--primary)!important;box-shadow:none!important}
+:root .chiprow:not(#_r63):focus-within,:root .b61-bus:not(#_r63):focus-within,:root .stepper:not(#_r63):is(.kp-activo,:focus-within){outline:none!important;border-color:var(--primary)!important;box-shadow:none!important}
+:root .chiprow:focus-within::after,:root .b61-bus:focus-within::after,:root .stepper:is(.kp-activo,:focus-within)::after{content:"";position:absolute;inset:-1px;border:2px solid var(--primary);border-radius:inherit;pointer-events:none;z-index:2}
+.chiprow,.b61-bus{position:relative}
+:root :is(.chiprow,.b61-bus,.stepper,.amount-in) input:not(#_r63):not(#_r63b):is(:focus,:focus-visible,.kp-activo){outline:none!important;box-shadow:none!important;border-color:transparent!important}
+:root .stepper input:not(#_r63):not(#_r63b){border:0!important}
+:root .f .fecha-w:not(#_r63):focus-within{outline:none!important;box-shadow:none!important}
+.stepper{position:relative}
+/* 6: sin cursor en los campos que se escriben con el teclado de Luka (el monto grande lo conserva: es lo que muestra que está activo) */
+:root input[data-kp]:not(#_r63):not(.amount-in input){caret-color:transparent!important}
+/* 7: el ⓘ que tiene un aviso: relleno del color de acento (no solo color: cambia de contorno a relleno) */
+.ibtn.r63-on{color:var(--acc-ink)}
+.ibtn.r63-on svg circle:first-child{fill:var(--primary);stroke:var(--primary)}
+.dlg-info .r63-b{color:var(--ink);font-weight:700}
+</style>`);
+/* ===================== fin 2.63 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
