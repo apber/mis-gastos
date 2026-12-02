@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.64";
+const APP_VERSION="2.65";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -7616,6 +7616,31 @@ input[data-kp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:n
 .hero .partes .pt>i{display:none}
 </style>`);
 /* ===================== fin 2.64 ===================== */
+/* ===================== Luka 2.65 ===================== */
+/* Idea C de la revisión de la 2.63 (pedida el 2 dic): con un presupuesto definido, junto a «Variables» del recuadro del Resumen va un
+   anillo con lo que llevas del presupuesto del mes (el total de variables o, si no hay total, la suma de los presupuestos de las
+   categorías: lo mismo que «Total variables» en Presupuestos). En el color de Variables (Fijos va en dorado). Si te pasaste, en vez del
+   anillo va el ⚠ (el triángulo de Indicadores), para no depender del color. Sin presupuesto, «Variables» queda sin nada (como en la
+   2.64). En el mes en curso se toca y lleva a Variables › Presupuestos; en los meses anteriores (barras) es solo dibujo. */
+function marcaPres65(V,boton){const m=presTotal();if(!(m>0))return "";const pct=V/m,sobre=pct>=1,L=2*Math.PI*14;
+  const svg=sobre?ICO_ERR63:`<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r62-an-f" cx="18" cy="18" r="14"/><circle class="r62-an-p" cx="18" cy="18" r="14" stroke-dasharray="${(Math.max(0,pct)*L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`;
+  const cls=`r62-an r65-pres${sobre?" r65-sobre":""}`;
+  if(!boton)return `<span class="${cls}" aria-hidden="true" data-r65v="${V}">${svg}</span>`;
+  const lab=sobre?tx("Te pasaste {a} de tu presupuesto de variables. Ver presupuestos",{a:clp(V-m)}):tx("Llevas {a} de tu presupuesto de variables de {b}. Ver presupuestos",{a:clp(V),b:clp(m)});
+  return `<button type="button" class="${cls}" data-r65pres aria-label="${esc(lab)}">${svg}</button>`}
+{const _p=partesHero;partesHero=function(F,V){const h=_p(F,V),mk=marcaPres65(V,false);if(!mk)return h;
+  const w=document.createElement("div");w.innerHTML=h;const pts=w.querySelectorAll(".partes>.pt");const pv=pts[pts.length-1];
+  if(pts.length<2||!pv)return h;pv.classList.add("r62-pt");pv.insertAdjacentHTML("afterbegin",mk);return w.innerHTML}}
+{const _v=viewInicio;viewInicio=function(){const h=_v();if(!/<section class="hero">/.test(h))return h;const w=document.createElement("div");w.innerHTML=h;
+  const s=w.querySelector(".hero .partes .r65-pres[data-r65v]");if(!s)return h;s.outerHTML=marcaPres65(totalVar(mkey(today)),true);return w.innerHTML}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-r65pres]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  ui.vmes=mkey(today);ui.csVar=1;irPestana("mov")},true);
+document.head.insertAdjacentHTML("beforeend",`<style id="css265">
+.hero .partes .r65-pres{color:var(--hero-var)}
+.hero .partes .r65-pres.r65-sobre{color:var(--aviso)}
+.hero .partes .r65-sobre svg{stroke:none}
+</style>`);
+/* ===================== fin 2.65 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
