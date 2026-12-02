@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.66";
+const APP_VERSION="2.67";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -7819,6 +7819,226 @@ html[data-mod="t"] .r66-anio:focus-visible{outline:none}
 </style>`);
 cssOutput66();
 /* ===================== fin 2.66 ===================== */
+/* ===================== Luka 2.67 ===================== */
+/* Revisión de la 2.66 (decidida el 2 dic, noche): cursor de los campos de monto (sin cortes, se mueve tocando una cifra y se arrastra
+   después de mantener), la lista de Medio de pago arriba en un gasto nuevo, «‹ n de N ›» desde la hoja «Fijos de {mes}» y desde
+   Cobros fijos, el + que se recoge en una pestaña cuando tapa algo, el año de la rueda que se achica hasta el año flotante y la
+   tarjeta de cada punto en «Acumulado del año». */
+
+/* ---------- 1: cursor de los campos de monto ----------
+   Solo en los campos de monto (data-kp «monto» y «base»; no en %, Pagan, Cuotas ni «Cada cuántos meses»). El cursor es un elemento
+   aparte (hermano del recuadro), así el recuadro sigue sin texto que seleccionar y su «0» de ejemplo (:empty) se sigue viendo.
+   Tocar una cifra pone el cursor antes o después de ella según la mitad tocada; mantener 0,35 s sin mover el dedo y después
+   arrastrar lo mueve (antes de eso, mover el dedo es desplazar la hoja). El teclado de Luka escribe y borra donde está el cursor;
+   los puntos de miles se saltan. Con teclado físico, ← → Inicio y Fin lo mueven. */
+const esMonto67=o=>!!(o&&o.matches&&o.matches("output[data-kp=monto],output[data-kp=base]"));
+const norm67=r=>{if(!r)return "";let [e,d]=r.split(",");e=(e||"").replace(/^0+(?=\d)/,"");if(d!==undefined&&!e)e="0";return d!==undefined?e+","+d:e};
+const textoDe67=o=>{const n=[...o.childNodes].find(x=>x.nodeType===3);return n||null};
+/* índice en el valor (sin puntos de miles) → índice en el texto que se ve */
+function aTexto67(txt,i){let c=0;for(let j=0;j<txt.length;j++){if(c===i)return j;if(txt[j]!==GRP)c++}return txt.length}
+function aRaw67(txt,j){let c=0;for(let q=0;q<j&&q<txt.length;q++)if(txt[q]!==GRP)c++;return c}
+function cur67(o){const r=norm67(o.dataset.raw||"");return o._cur==null?r.length:Math.max(0,Math.min(o._cur,r.length))}
+/* un monto largo se achica para caber (antes se cortaba con texto grande a 360 px, desde la 2.4 con el campo y en la 2.66 con el
+   recuadro): la letra baja lo justo, hasta 20 px; si el monto se acorta, vuelve. Respeta lo que hace ajustarMonto con la conversión. */
+function ajusteAncho67(o){if(!o||!o.isConnected||!o.closest(".amount-in"))return;
+  if(o._fs67){o.style.removeProperty("font-size");o._fs67=false;if(typeof ajustarMonto==="function")ajustarMonto(o)}
+  for(let i=0;i<4&&o.scrollWidth>o.clientWidth+0.5;i++){const fs=parseFloat(getComputedStyle(o).fontSize);if(fs<=20)break;
+    o.style.setProperty("font-size",Math.max(20,fs*o.clientWidth/o.scrollWidth-0.5).toFixed(2)+"px","important");o._fs67=true}}
+document.addEventListener("input",e=>{const o=e.target;if(o&&o.matches&&o.matches(".amount-in output[data-kp]"))ajusteAncho67(o)});
+{const _p=prepararControles;prepararControles=function(f,...a){const r=_p.call(this,f,...a);requestAnimationFrame(()=>{try{(f||document).querySelectorAll(".amount-in output[data-kp]").forEach(ajusteAncho67)}catch(e){console.error(e)}});return r}}
+let car67=null;
+function pintarCur67(){const o=kpInp;if(!car67){car67=document.createElement("i");car67.className="r67-car";car67.setAttribute("aria-hidden","true")}
+  if(!o||!o.isConnected||!esMonto67(o)){car67.remove();return}
+  const par=o.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";if(car67.parentElement!==par||car67.previousElementSibling!==o)o.after(car67);
+  const cs=getComputedStyle(o),R=o.getBoundingClientRect(),P=par.getBoundingClientRect(),fs=parseFloat(cs.fontSize)||16,h=Math.round(fs*.9);
+  const n=textoDe67(o);let x;
+  if(n&&n.textContent){const txt=n.textContent,j=aTexto67(txt,cur67(o)),q=document.createRange();
+    if(j<txt.length){q.setStart(n,j);q.setEnd(n,j+1);x=q.getBoundingClientRect().left}else{q.setStart(n,Math.max(0,j-1));q.setEnd(n,j);x=q.getBoundingClientRect().right}}
+  else x=R.left+parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth);
+  x=Math.max(R.left+1,Math.min(R.right-2,x));
+  car67.style.left=(x-P.left-par.clientLeft-1).toFixed(1)+"px";car67.style.top=(R.top+R.height/2-h/2-P.top-par.clientTop).toFixed(1)+"px";car67.style.height=h+"px"}
+function posTocada67(o,cx){const n=textoDe67(o);if(!n||!n.textContent)return 0;const txt=n.textContent;let best=txt.length,bd=1e9;
+  for(let j=0;j<txt.length;j++){const q=document.createRange();q.setStart(n,j);q.setEnd(n,j+1);const b=q.getBoundingClientRect(),m=(b.left+b.right)/2;
+    const d=Math.abs(cx-m);if(d<bd){bd=d;best=cx<m?j:j+1}}
+  return aRaw67(txt,best)}
+function ponerCur67(o,i){const r=norm67(o.dataset.raw||"");if(r!==(o.dataset.raw||"")){o.dataset.raw=r;if(o===kpInp)kpPintar()}o._cur=i>=r.length?null:Math.max(0,i);pintarCur67()}
+{const _a=abrirKP;abrirKP=function(inp){const nuevo=kpInp!==inp;_a.apply(this,arguments);if(nuevo&&inp)inp._cur=null;requestAnimationFrame(pintarCur67)}}
+{const _c=cerrarKP;cerrarKP=function(...a){const r=_c.apply(this,a);pintarCur67();return r}}
+{const _p=kpPintar;kpPintar=function(...a){const r=_p.apply(this,a);requestAnimationFrame(pintarCur67);return r}}
+/* el teclado de Luka escribe o borra en el cursor (si el cursor está al final, sigue el teclado de siempre) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#kp [data-k]");if(!b||!kpInp||!esMonto67(kpInp))return;
+  const k=b.dataset.k;if(k==="ok")return;const o=kpInp,r=norm67(o.dataset.raw||""),c=cur67(o);if(c>=r.length){o._cur=null;return}
+  e.stopImmediatePropagation();const {dec}=kpConfig(o);let n=r,nc=c;
+  if(k==="⌫"){if(!c)return;n=r.slice(0,c-1)+r.slice(c);nc=c-1}
+  else if(k===","){if(!dec||r.includes(","))return;const d=r.slice(c);if(d.length>dec)return;n=(r.slice(0,c)||"0")+","+d;nc=(r.slice(0,c)||"0").length+1}
+  else{n=r.slice(0,c)+k+r.slice(c);nc=c+k.length;const [e2,d2]=n.split(",");if(d2!==undefined&&d2.length>dec)return;if(e2.replace(/^0+/,"").length>12)return}
+  const m=norm67(n);nc=Math.max(0,nc-(n.length-m.length));o.dataset.raw=m;o._cur=nc>=m.length?null:nc;kpPintar()},true);
+/* tocar, mantener y arrastrar */
+{let st=null;
+  document.addEventListener("pointerdown",e=>{const o=e.target.closest&&e.target.closest("output[data-kp]");st=null;if(!esMonto67(o))return;
+    st={o,x:e.clientX,y:e.clientY,t:Date.now(),arr:false,id:e.pointerId,ab:kpInp===o};
+    st.tm=setTimeout(()=>{if(!st||kpInp!==st.o)return;st.arr=true;car67&&car67.classList.add("arr");if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},350)},true);
+  document.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;
+    if(st.arr){ponerCur67(st.o,posTocada67(st.o,e.clientX));return}
+    if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){clearTimeout(st.tm);st=null}},true);
+  document.addEventListener("touchmove",e=>{if(st&&st.arr&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+  const fin=e=>{if(!st||e.pointerId!==st.id)return;clearTimeout(st.tm);const s=st;st=null;if(car67)car67.classList.remove("arr");
+    if(e.type==="pointercancel")return;
+    /* un toque corto: el cursor va a la cifra tocada (también el que abre el teclado) */
+    setTimeout(()=>{if(kpInp===s.o)ponerCur67(s.o,posTocada67(s.o,s.arr?e.clientX:s.x))},0)};
+  document.addEventListener("pointerup",fin,true);document.addEventListener("pointercancel",fin,true);
+  document.addEventListener("contextmenu",e=>{if(esMonto67(e.target.closest&&e.target.closest("output[data-kp]")))e.preventDefault()},true)}
+document.addEventListener("keydown",e=>{const o=e.target;if(!esMonto67(o)||kpInp!==o||e.ctrlKey||e.metaKey||e.altKey)return;
+  const r=norm67(o.dataset.raw||""),c=cur67(o);let n=null;
+  if(e.key==="ArrowLeft")n=c-1;else if(e.key==="ArrowRight")n=c+1;else if(e.key==="Home")n=0;else if(e.key==="End")n=r.length;if(n===null)return;
+  e.preventDefault();ponerCur67(o,Math.max(0,Math.min(r.length,n)))},true);
+addEventListener("resize",()=>requestAnimationFrame(pintarCur67));
+
+/* ---------- 2: Medio de pago de un gasto nuevo: la lista se abre arriba ----------
+   En un formulario nuevo (gasto, fijo), mientras no se haya cambiado el medio, la lista se abre desde arriba y no a la altura de lo
+   elegido por defecto (que está al final, en Otros). Al editar, se abre donde está lo elegido, como antes. */
+document.addEventListener("change",e=>{const s=e.target;if(s&&s.tagName==="SELECT"&&s.querySelector("option[value='__nueva']"))s.dataset.r67cambio="1"},true);
+document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest(".dd .picker");if(!p)return;const w=p.closest(".dd"),s=w&&w.previousElementSibling;
+  if(!s||s.tagName!=="SELECT"||!s.querySelector("option[value='__nueva']")||s.dataset.r67cambio)return;const f=s.closest("form");if(!f||f.dataset.nuevo!=="1")return;
+  setTimeout(()=>{const l=w.querySelector(".mlista");if(l&&!w.querySelector(".mpanel").hidden)l.scrollTop=0},0)},true);
+
+/* ---------- 3: «‹ n de N ›» desde la hoja «Fijos de {mes}» y desde Cobros fijos del Resumen ----------
+   El orden es el de la lista de donde se viene: los fijos por cobrar de la hoja, o las tarjetas del carrusel. */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-open]");if(!b)return;
+  const c=b.closest("#r62Cob .list")||b.closest("#view .carril");if(!c)return;
+  const vistos=new Set(),l=[];c.querySelectorAll("[data-open]").forEach(x=>{const id=x.dataset.open;if(!id||vistos.has(id))return;vistos.add(id);l.push({t:"f",id})});
+  nav62=l.length>1?{l}:null},true);
+
+/* ---------- 4: el + se recoge en una pestaña cuando tapa algo ----------
+   Al dejar de deslizar (140 ms), y al cambiar de pantalla, Luka mira si el + en su lugar de siempre tapa una letra, un ícono o un
+   control (36 puntos dentro del botón; la barra de abajo no cuenta). Si tapa algo, el + se recoge en una pestaña pegada al
+   borde derecho (18 px), a la misma altura (sigue siendo el +: tocarla abre el formulario; zona de toque de 48 px); si ya no tapa nada, vuelve.
+   Mientras se desliza no cambia. Una «sonda» invisible con la clase .fab da el lugar de siempre del botón. */
+const fab67=()=>document.getElementById("fab");let sonda67=null;
+function noCuenta67(e){const f=fab67();return !e||(f&&(e===f||f.contains(e)))||e===sonda67||!!(e.closest&&e.closest("nav.bottom,.fab-menu,.r67-yclon,.r66-anio,#kp"))}
+function puntoTapa67(x,y){const els=document.elementsFromPoint(x,y);if(els.some(e=>e.closest&&e.closest("nav.bottom")))return false;const L=els.filter(e=>!noCuenta67(e));if(!L.length)return false;
+  const r=document.caretRangeFromPoint&&document.caretRangeFromPoint(x,y);
+  if(r&&r.startContainer.nodeType===3&&!noCuenta67(r.startContainer.parentElement)){const n=r.startContainer,t=n.textContent;
+    for(const o of [r.startOffset-1,r.startOffset]){if(o<0||o>=t.length||/\s/.test(t[o]))continue;const q=document.createRange();q.setStart(n,o);q.setEnd(n,o+1);
+      const b=q.getBoundingClientRect();if(x>=b.left-1&&x<=b.right+1&&y>=b.top&&y<=b.bottom)return true}}
+  for(const e of L.slice(0,5)){if(!e.matches("svg,img,input,select,output,textarea,[role=switch],.sw"))continue;const b=e.getBoundingClientRect();
+    if(b.width*b.height<100*100&&x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)return true}
+  return false}
+function tapa67(R){const f=fab67(),pe=f.style.pointerEvents;f.style.pointerEvents="none";let si=false;
+  try{for(let i=0;i<6&&!si;i++)for(let j=0;j<6&&!si;j++){const x=R.left+4+(R.width-8)*i/5,y=R.top+4+(R.height-8)*j/5;if(y<0||y>innerHeight||x<0||x>innerWidth)continue;if(puntoTapa67(x,y))si=true}}
+  finally{f.style.pointerEvents=pe}return si}
+function evaluarFab67(){const f=fab67();if(!f)return;
+  if(!sonda67){sonda67=document.createElement("div");sonda67.className="fab r67-sonda";sonda67.setAttribute("aria-hidden","true");document.body.appendChild(sonda67)}
+  if(getComputedStyle(f).display==="none"||sheetAbierta()||document.body.classList.contains("kp-open")){return}
+  const R=sonda67.getBoundingClientRect();if(!R.width)return;f.classList.toggle("r67-tab",tapa67(R))}
+{let t=null;const q=()=>{clearTimeout(t);t=setTimeout(()=>{try{evaluarFab67()}catch(e){console.error(e)}},140)};
+  addEventListener("scroll",q,{passive:true});addEventListener("resize",q);
+  new MutationObserver(q).observe(document.getElementById("view"),{childList:true,subtree:true})}
+
+/* ---------- 5: el año de la rueda se achica hasta el año flotante (Estadísticas › Año) ----------
+   Sigue al dedo: al subir, el año del centro de la rueda se queda arriba (en el lugar del año flotante) y, en los 48 px siguientes,
+   se achica hasta su tamaño mientras aparece el fondo difuminado; al bajar, hace el camino inverso. El año que se mueve es una copia
+   (.r67-yclon); mientras se ve, el de la rueda queda transparente. Con «reducir movimiento», el fundido de la 2.66. */
+const yclon67=document.createElement("div");yclon67.className="r67-yclon";yclon67.setAttribute("aria-hidden","true");document.body.appendChild(yclon67);
+let yBtn67=null;
+const rectTxt67=el=>{const n=[...el.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(!n)return null;const q=document.createRange();q.selectNodeContents(n);return q.getBoundingClientRect()};
+function yLimpiar67(){yclon67.style.display="none";if(yBtn67)yBtn67.classList.remove("r67-oculto");yBtn67=null;anio66.classList.remove("r67-toca","r67-cero");document.body.classList.remove("r67-yanim")}
+function yPintar67(){const b=ui.tab==="pagos"?$("#view .rd-anio button[aria-pressed=true]"):null;if(!b||sinMov()){yLimpiar67();return}
+  document.body.classList.add("r67-yanim");if(yBtn67&&yBtn67!==b)yBtn67.classList.remove("r67-oculto");yBtn67=b;
+  if(anio66.textContent!==b.textContent)anio66.textContent=b.textContent;
+  const R0=rectTxt67(b),F=rectTxt67(anio66);if(!R0||!F)return;
+  const d=F.top-R0.top,p=Math.max(0,Math.min(1,d/48));
+  if(d<=0){yclon67.style.display="none";b.classList.remove("r67-oculto");anio66.classList.add("r67-cero");anio66.classList.remove("r67-toca");document.documentElement.style.setProperty("--r67p","0");return}
+  const fs0=parseFloat(getComputedStyle(b).fontSize),s=1+(parseFloat(getComputedStyle(anio66).fontSize)/fs0-1)*p;
+  yclon67.textContent=b.textContent;yclon67.style.fontSize=fs0+"px";yclon67.style.display="block";yclon67.style.transform="none";
+  const C=rectTxt67(yclon67),cx=R0.left+R0.width/2+((F.left+F.width/2)-(R0.left+R0.width/2))*p;
+  yclon67.style.transform=`translate(${(cx-C.width*s/2-C.left*s).toFixed(2)}px,${(F.top-C.top*s).toFixed(2)}px) scale(${s.toFixed(4)})`;
+  b.classList.add("r67-oculto");anio66.classList.remove("r67-cero");anio66.classList.toggle("r67-toca",p>.95);
+  document.documentElement.style.setProperty("--r67p",Math.min(1,p*1.15).toFixed(3))}
+{let raf=0;const q=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{yPintar67()}catch(e){console.error(e)}})};
+  addEventListener("scroll",q,{passive:true});addEventListener("resize",q);
+  const _r=render;render=function(...a){const x=_r.apply(this,a);q();return x}}
+
+/* ---------- 6: Acumulado del año: tarjeta del punto ----------
+   Tocar el gráfico elige el punto más cercano (de gastos, de ingresos o del año anterior) y una tarjeta chica muestra solo esa línea
+   y ese mes («Gastos hasta junio · $…»); si los dos puntos del mes están a menos de 14 px, muestra los dos. Arrastrar el dedo (de
+   lado) va cambiando de punto; tocar el mismo punto, o fuera del gráfico, la cierra. Los puntos se leen del dibujo (círculos = gastos,
+   cuadrados de 7,2 px = ingresos, de 6 px = año anterior). */
+{const _g=grafAcum;grafAcum=function(y,...a){return _g(y,...a).replace('class="acum-fig"',`class="acum-fig" data-y="${y}"`)}}
+const tip67=document.createElement("div");tip67.className="r67-tip";tip67.setAttribute("role","status");tip67.setAttribute("aria-live","polite");
+let tipSel67=null;
+function puntos67(fig){const {out,modo}=JSON.parse(fig.dataset.acum||"{}");if(!out)return [];const svg=fig.querySelector("svg"),P=[];
+  const C=[...svg.querySelectorAll(":scope>circle")],Rs=[...svg.querySelectorAll(":scope>rect")];
+  const ri=Rs.filter(r=>Math.abs(+r.getAttribute("width")-7.2)<.05),rp=Rs.filter(r=>Math.abs(+r.getAttribute("width")-6)<.05);
+  out.forEach((o,j)=>{const c=C[j];if(c)P.push({s:"g",j,o,v:o.g,x:+c.getAttribute("cx"),y:+c.getAttribute("cy")})});
+  if(modo==="ing")out.forEach((o,j)=>{const r=ri[j];if(r)P.push({s:"i",j,o,v:o.i,x:+r.getAttribute("x")+3.6,y:+r.getAttribute("y")+3.6})});
+  if(modo==="prev"){let k=0;out.forEach((o,j)=>{if(o.p==null)return;const r=rp[k++];if(r)P.push({s:"p",j,o,v:o.p,x:+r.getAttribute("x")+3,y:+r.getAttribute("y")+3})})}
+  return P}
+const forma67=(s,est)=>{const c=s==="g"?"var(--alto)":s==="i"?"var(--bueno)":"var(--ink-2)",hu=est?`fill="var(--surface)" stroke="${c}" stroke-width="2"`:`fill="${c}"`;
+  return `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">${s==="g"?`<circle cx="6" cy="6" r="4.5" ${hu}/>`:`<rect x="1.5" y="1.5" width="9" height="9" ${hu}/>`}</svg>`};
+function cerrarTip67(){tipSel67=null;tip67.classList.remove("ver");tip67.remove();document.querySelectorAll("#view .acum-fig .r67-sel").forEach(x=>x.remove())}
+function abrirTip67(fig,pts){const y=Number(fig.dataset.y)||today.getFullYear(),p0=pts[0],m=mesM(p0.o.m),est=p0.o.est;
+  const nom=s=>s==="g"?tx("Gastos hasta {a}",{a:m}):s==="i"?tx("Ingresos hasta {a}",{a:m}):tx("{a} hasta {b}",{a:y-1,b:m});
+  tip67.innerHTML=pts.map(p=>`<span class="l1">${forma67(p.s,est)}<span>${esc(nom(p.s))}${est?` <span class="est">· ${tx("estimado")}</span>`:""}</span></span><b>${clp(p.v)}</b>`).join("");
+  if(tip67.parentElement!==fig)fig.appendChild(tip67);
+  tip67.style.left="0px";tip67.style.top="0px";const tw=tip67.offsetWidth,th=tip67.offsetHeight,W=fig.clientWidth;
+  const py=Math.min(...pts.map(p=>p.y)),pyB=Math.max(...pts.map(p=>p.y)),x=p0.x,left=Math.max(0,Math.min(W-tw,x-tw/2)),arriba=py-th-12>=-30;
+  tip67.style.left=left+"px";tip67.style.top=(arriba?py-th-12:pyB+12)+"px";tip67.classList.toggle("arr",arriba);tip67.classList.toggle("aba",!arriba);tip67.style.setProperty("--fx",(x-left)+"px");
+  const svg=fig.querySelector("svg");let a=svg.querySelector(".r67-sel");if(!a){a=document.createElementNS("http://www.w3.org/2000/svg","g");a.setAttribute("class","r67-sel");svg.appendChild(a)}
+  a.innerHTML=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="8.5" fill="none" stroke="var(--ink)" stroke-width="2"/>`).join("");
+  requestAnimationFrame(()=>tip67.classList.add("ver"))}
+function elegir67(fig,cx,cy,abrir){const P=puntos67(fig),R=fig.getBoundingClientRect(),x=cx-R.left,y=cy-R.top;let best=null,bd=1e9;
+  P.forEach(p=>{const d=Math.hypot((p.x-x)*1.3,p.y-y);if(d<bd){bd=d;best=p}});if(!best||(abrir&&bd>70))return null;
+  const pts=P.filter(p=>p.j===best.j&&Math.abs(p.y-best.y)<14).sort((a,b)=>a.y-b.y);return {k:best.j+best.s,pts:pts.length>1?pts:[best]}}
+{let st=null;
+  document.addEventListener("pointerdown",e=>{const fig=e.target.closest&&e.target.closest("#view .acum-fig");if(!fig){if(tipSel67&&!e.target.closest(".r67-tip"))cerrarTip67();return}
+    const r=elegir67(fig,e.clientX,e.clientY,true);st={fig,x:e.clientX,id:e.pointerId,prev:tipSel67,mov:false,k:r&&r.k};
+    if(!r){cerrarTip67();return}if(r.k!==tipSel67){tipSel67=r.k;abrirTip67(fig,r.pts)}},true);
+  document.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;if(Math.abs(e.clientX-st.x)>6)st.mov=true;if(!st.mov)return;
+    const r=elegir67(st.fig,e.clientX,e.clientY,false);if(r&&r.k!==tipSel67){tipSel67=r.k;abrirTip67(st.fig,r.pts)}},true);
+  const fin=e=>{if(!st||e.pointerId!==st.id)return;const s=st;st=null;if(e.type==="pointerup"&&!s.mov&&s.k&&s.k===s.prev)cerrarTip67()};
+  document.addEventListener("pointerup",fin,true);document.addEventListener("pointercancel",fin,true);
+  /* deslizar de lado sobre el gráfico no cambia de pestaña */
+  document.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest("#view .acum-fig"))e.stopPropagation()},{capture:true,passive:true})}
+{const _d=dibujarAcum;dibujarAcum=function(...a){cerrarTip67();return _d.apply(this,a)}}
+
+document.head.insertAdjacentHTML("beforeend",`<style id="css267">
+/* 1: cursor de los campos de monto */
+.amount-in output[data-kp]{border-radius:0!important}
+.sheet .amount-in{min-width:0}.sheet .amount-in output[data-kp]{flex:1 1 0;min-width:0;width:0}
+.amount-in.kp-activo output[data-kp]::after{content:none!important}
+.r67-car{position:absolute;z-index:2;width:2px;border-radius:1px;background:var(--primary);pointer-events:none;animation:r66car 1.06s steps(1) infinite}
+.r67-car.arr{width:3px;animation:none}
+@media (prefers-reduced-motion:reduce){.r67-car{animation:none}}
+/* 4: el + recogido en una pestaña */
+#fab{transition:width .22s,height .22s,right .22s,border-radius .22s,box-shadow .22s}
+#fab svg{transition:width .22s,height .22s}
+#fab::after{content:"";position:absolute;inset:0}
+#fab.r67-tab{width:18px;padding:0;right:0;border-radius:14px 0 0 14px;box-shadow:-2px 3px 10px rgba(0,0,0,.25)}
+#fab.r67-tab svg{width:14px;height:14px}#fab.r67-tab::after{inset:0 0 0 -30px}
+.r67-sonda{visibility:hidden!important;pointer-events:none!important;box-shadow:none!important;background:none!important;z-index:-1!important}
+@media (prefers-reduced-motion:reduce){#fab,#fab svg{transition:none}}
+/* 5: el año que se achica */
+.r67-yclon{position:fixed;left:0;top:0;z-index:39;pointer-events:none;white-space:nowrap;transform-origin:0 0;font-family:var(--font);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);display:none;line-height:1}
+body.r67-yanim .r66-anio{transition:none!important;color:transparent!important;opacity:var(--r67p,0)!important;visibility:visible!important;pointer-events:none!important}
+body.r67-yanim .r66-anio.r67-toca{pointer-events:auto!important}
+body.r67-yanim .r66-anio.r67-cero{visibility:hidden!important}
+.r67-oculto{color:transparent!important}
+/* 6: tarjeta del punto */
+.acum-fig{touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.r67-tip{position:absolute;z-index:5;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:6px 10px 7px;white-space:nowrap;font:500 calc(12.5px * var(--ts,1))/1.25 var(--font);opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.r67-tip.ver{opacity:1;transform:none}
+.r67-tip .l1{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.r67-tip .l1 svg{flex:none;position:static!important;width:12px!important;height:12px!important;display:block!important;inset:auto!important}
+.r67-tip b{display:block;font:700 calc(15.5px * var(--ts,1))/1.25 var(--font-n,var(--font));font-stretch:118%;font-variant-numeric:tabular-nums;color:var(--ink)}
+.r67-tip .est{font-weight:600}
+.r67-tip b+.l1{margin-top:4px}
+.r67-tip::after{content:"";position:absolute;left:var(--fx,50%);width:10px;height:10px;background:var(--surface);border:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.r67-tip.arr::after{bottom:-6px;border-top:0;border-left:0}
+.r67-tip.aba::after{top:-6px;border-bottom:0;border-right:0}
+@media (prefers-reduced-motion:reduce){.r67-tip{transition:none}}
+</style>`);
+/* ===================== fin 2.67 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
