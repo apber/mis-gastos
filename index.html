@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.63";
+const APP_VERSION="2.64";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -4314,8 +4314,12 @@ function openForm(id,pre){
   const syncFP=()=>{const v=fm.fechaPago.value,e=fm.estado.value,inf=$("#fpInfo");const d=parseD(v);
     /* 2.59, punto 1: la nota dice el caso concreto */
     const nota=d&&d.getDate()>=29?tx("En meses sin día {a}, se cobra el último día.",{a:d.getDate()}):"";
-    if(e==="Pausada")inf.textContent=v?`${tx("Pausado: vuelve a cobrarse el {a}.",{a:(LANG==="es"?fechaLarga(v).toLowerCase():fechaLarga(v))})}`:tx("Pausado. Escribe en fecha de pago cuándo vuelve.");
-    else if(e==="Cancelada")inf.textContent=tx("Cancelado: ya no se cobra.");
+    /* 2.64, punto 3: «Pausado…» y «Cancelado…» van en negrita dentro del ⓘ de Estado (fm._est64), no bajo la fecha. Con Pausada,
+       la fecha se llama «Vuelve a cobrarse» (lo que guarda es cuándo vuelve), así que no hace falta decir qué escribir en ella. */
+    fm._est64=e==="Pausada"?(v?tx("Pausado: vuelve a cobrarse el {a}.",{a:(LANG==="es"?fechaLarga(v).toLowerCase():fechaLarga(v))}):tx("Pausado: escribe cuándo vuelve a cobrarse, o déjalo en blanco si aún no lo sabes.")):e==="Cancelada"?tx("Cancelado: ya no se cobra."):"";
+    {const sp=fm.querySelector('label[for="fFechaPago"]>span'),tn=sp&&[...sp.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+      if(tn)tn.textContent=e==="Pausada"?tx("Vuelve a cobrarse"):id?tx("Fecha de pago{a}",{a:""}):tx("Primer cobro{a}",{a:""})}
+    if(e!=="Activa")inf.textContent="";
     else{const f=v&&proxCobroDesde(v,perAct());inf.textContent=f?"":tx("Elige una fecha en que se paga este gasto.")}
     /* 2.63, punto 7: «Próximo cobro» y la nota del día 29–31 van dentro del ⓘ de la fecha (no en el formulario). Con un día del 29
        al 31, el ⓘ se destaca (relleno dorado, no solo color) para que se lea la nota. */
@@ -7275,11 +7279,13 @@ function cifras62(){const k=mkey(today);let cob=0,tot=0;const pend=[];
     const v=pp62(g,today),c=cob62(g);tot+=v;if(c.ok)cob+=v;else if(v>=0.5)pend.push({g,v,dia:c.dia||Math.min(Number(g.dia)||1,eom(today).getDate()),esp:!!c.esp,existe:state.gastos.includes(g0)})}
   const vari=totalVar(k);pend.sort((a,b)=>a.dia-b.dia);return {cob,tot,vari,real:cob+vari,proy:tot+vari,pend}}
 function anillo62(c){const pc=Math.max(0,Math.min(100,c.cob/Math.max(1,c.tot)*100)),L=2*Math.PI*14;
-  return `<button type="button" class="r62-an" data-r62cob aria-label="${esc(tx("Falta por cobrar {a} de tus fijos. Ver detalle",{a:clp(c.tot-c.cob)}))}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r62-an-f" cx="18" cy="18" r="14"/><circle class="r62-an-p" cx="18" cy="18" r="14" stroke-dasharray="${(pc/100*L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 18 18)"/></svg></button>`}
+  const lab=c.tot-c.cob>=0.5?tx("Falta por cobrar {a} de tus fijos. Ver detalle",{a:clp(c.tot-c.cob)}):tx("Ya se cobraron todos tus fijos. Ver detalle");
+  return `<button type="button" class="r62-an" data-r62cob aria-label="${esc(lab)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r62-an-f" cx="18" cy="18" r="14"/><circle class="r62-an-p" cx="18" cy="18" r="14" stroke-dasharray="${(pc/100*L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 18 18)"/></svg></button>`}
 const _viewInicio62=viewInicio;
 viewInicio=function(){const h=_viewInicio62();if(!/<section class="hero">/.test(h))return h;const c=cifras62(),w=document.createElement("div");w.innerHTML=h;
   const hero=w.querySelector(".hero"),big=hero.querySelector(".big");if(big)big.innerHTML=montoSup(c.real);
-  const pt=hero.querySelector(".partes .pt");if(pt&&c.tot-c.cob>=0.5){pt.classList.add("r62-pt");pt.insertAdjacentHTML("beforeend",anillo62(c))}
+  /* 2.64, punto 4: el anillo va en lugar de la viñeta de Fijos y queda lleno cuando ya se cobró todo (antes desaparecía) */
+  const pt=hero.querySelector(".partes .pt");if(pt&&c.tot>=0.5){pt.classList.add("r62-pt");pt.querySelectorAll(".r64-lleno").forEach(x=>x.remove());pt.insertAdjacentHTML("afterbegin",anillo62(c))}
   /* la barra del mes en curso muestra solo lo cobrado */
   const bars=[...hero.querySelectorAll(".hbarras>div")],hoy=hero.querySelector(".hbarras>.hoy");
   if(hoy&&bars.length){const vals=bars.map(b=>Number(b.dataset.v)||0);vals[bars.indexOf(hoy)]=c.real;const mx=Math.max(1,c.proy,...vals)*1.08;
@@ -7427,9 +7433,11 @@ form.f input::placeholder,form.f textarea::placeholder,.search::placeholder,.dia
 .hero .partes .pt.r62-pt{display:inline-flex;align-items:center}
 .hero .partes.dos .pt.r62-pt{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center}
 .hero .partes.dos .pt.r62-pt>b{grid-column:1/-1;grid-row:2;white-space:nowrap;overflow-wrap:normal}
-.hero .partes.dos .pt.r62-pt>.r62-an{grid-row:1;grid-column:3;justify-self:start}
-.r62-an{flex:none;position:relative;width:48px;height:48px;margin:-14px -12px -14px -6px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hero-acc);display:grid;place-items:center;cursor:pointer}
-.r62-an::before{content:"";position:absolute;inset:10px;border-radius:50%;background:color-mix(in srgb,var(--hero-acc) 16%,transparent)}
+.hero .partes.dos .pt.r62-pt>.r62-an{grid-row:1;grid-column:1;justify-self:start}
+.hero .partes.dos .pt.r62-pt>.k{grid-row:1;grid-column:2}
+/* 2.64, punto 4: el anillo va primero, en lugar de la viñeta (su borde visible alineado con el texto de abajo), sin el círculo de fondo */
+.r62-an{flex:none;position:relative;width:48px;height:48px;--an-m:calc((20px * var(--ts,1) - 48px) / 2);margin:var(--an-m) calc(var(--an-m) + 2px) var(--an-m) var(--an-m);padding:0;border:0;border-radius:50%;background:transparent;color:var(--hero-acc);display:grid;place-items:center;cursor:pointer}
+span.r62-an{cursor:default}
 .r62-an svg{position:relative;width:calc(20px * var(--ts,1));height:calc(20px * var(--ts,1));fill:none;stroke:currentColor;stroke-width:5}
 .r62-an .r62-an-f{stroke-opacity:.3}
 .r62-ia{margin-top:6px}
@@ -7506,10 +7514,14 @@ openCuentaForm=function(id,pre){_openCuentaForm63(id,pre);const bk=$("#r62Bk");i
 
 /* ---------- 6: campos del teclado de Luka: un toque no deja la gota de Android ----------
    El toque se convierte en foco por código (sin el toque, Android no pone su cursor ni su gota); desplazar la página sigue igual. */
-document.addEventListener("touchstart",e=>{const t=e.target.closest&&e.target.closest("input[data-kp]");if(t&&e.touches.length===1)t._t63={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true,capture:true});
+/* 2.64, punto 2: Chrome sigue contando como toque un arrastre corto (hasta ~15 px), así que con 10 px quedaba la gota. Ahora es toque
+   todo lo que no desplazó la página ni ninguna caja que se desplaza (y no pasó de 40 px); mantener presionado no selecciona el texto. */
+const posScroll64=el=>{const r=[window.scrollX,window.scrollY];for(let p=el.parentElement;p;p=p.parentElement)if(p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1)r.push(p.scrollTop,p.scrollLeft);return r.join(",")};
+document.addEventListener("touchstart",e=>{const t=e.target.closest&&e.target.closest("input[data-kp]");if(t&&e.touches.length===1)t._t63={x:e.touches[0].clientX,y:e.touches[0].clientY,sc:posScroll64(t)}},{passive:true,capture:true});
 document.addEventListener("touchend",e=>{const t=e.target.closest&&e.target.closest("input[data-kp]");const s=t&&t._t63;if(!s||e.changedTouches.length!==1)return;t._t63=null;
-  const c=e.changedTouches[0];if(Math.abs(c.clientX-s.x)>10||Math.abs(c.clientY-s.y)>10||t.disabled)return;
+  const c=e.changedTouches[0];if(!e.cancelable||Math.abs(c.clientX-s.x)>40||Math.abs(c.clientY-s.y)>40||posScroll64(t)!==s.sc||t.disabled)return;
   e.preventDefault();if(document.activeElement!==t)t.focus({preventScroll:true});else abrirKP(t)},{passive:false,capture:true});
+["contextmenu","selectstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("input[data-kp]"))e.preventDefault()},true));
 
 /* ---------- 7: el ⓘ de la fecha del gasto fijo y del primer pago del ingreso ---------- */
 INFO.fpfijo=()=>{const fm=$("#gForm"),x=fm&&fm._fp63,b=INFO.fechapago;let ex="";
@@ -7531,15 +7543,13 @@ document.head.insertAdjacentHTML("beforeend",`<style id="css263">
 .mopt,.mopt .mnom,.mopt>b,.mopt>span:not(.ttipo){color:var(--val)}
 .mg-head b,.mg-meses button:not(.on),.mg-siempre:not(.on),.dgrid button:not(.on){color:var(--val)}
 .mbusca{color:var(--val)}.mbusca::placeholder{color:var(--ph);opacity:1}
-/* 5 y 6: un solo resaltado para todos los campos: el borde de la caja se pone del color de acento (2 px, mismo radio). Si la caja
-   envuelve al campo (Comparten, buscadores, Pagan), se resalta la caja y no el campo, con una capa encima de lo que hay dentro
-   (las líneas de − y + no lo cortan). */
+/* 5 y 6: un solo resaltado para todos los campos. Desde la 2.64 lo pone la clase .f64 (borde real de 2 px en la caja visible);
+   estas reglas solo quitan los contornos y sombras de antes. */
 :root form.f input:not([type=checkbox]):not([type=radio]):not([type=range]):not(#_r63):focus,:root form.f select:not(#_r63):focus,:root form.f textarea:not(#_r63):focus,
 :root .search:not(#_r63):focus,:root .dialogo .na-in:not(#_r63):focus,:root .nuevacta input:not(#_r63):focus,:root .grp-box input:not(#_r63):focus,:root .r62-tf input:not(#_r63):focus,
 :root .cuo-campos input:not(#_r63):is(:focus,.kp-activo),:root input[data-kp].kp-activo:not(#_r63)
-{outline:2px solid var(--primary)!important;outline-offset:-2px!important;border-color:var(--primary)!important;box-shadow:none!important}
-:root .chiprow:not(#_r63):focus-within,:root .b61-bus:not(#_r63):focus-within,:root .stepper:not(#_r63):is(.kp-activo,:focus-within){outline:none!important;border-color:var(--primary)!important;box-shadow:none!important}
-:root .chiprow:focus-within::after,:root .b61-bus:focus-within::after,:root .stepper:is(.kp-activo,:focus-within)::after{content:"";position:absolute;inset:-1px;border:2px solid var(--primary);border-radius:inherit;pointer-events:none;z-index:2}
+{outline:none!important;box-shadow:none!important}
+:root .chiprow:not(#_r63):focus-within,:root .b61-bus:not(#_r63):focus-within,:root .stepper:not(#_r63):is(.kp-activo,:focus-within){outline:none!important;box-shadow:none!important}
 .chiprow,.b61-bus{position:relative}
 :root :is(.chiprow,.b61-bus,.stepper,.amount-in) input:not(#_r63):not(#_r63b):is(:focus,:focus-visible,.kp-activo){outline:none!important;box-shadow:none!important;border-color:transparent!important}
 :root .stepper input:not(#_r63):not(#_r63b){border:0!important}
@@ -7553,6 +7563,59 @@ document.head.insertAdjacentHTML("beforeend",`<style id="css263">
 .dlg-info .r63-b{color:var(--ink);font-weight:700}
 </style>`);
 /* ===================== fin 2.63 ===================== */
+/* ===================== Luka 2.64 ===================== */
+/* Revisión de la 2.63 (decidida el 2 dic): un solo resaltado (borde real de 2 px) en toda la app, la gota de Android en los campos del
+   teclado de Luka, los mensajes de Estado dentro de su ⓘ y el anillo de Fijos en lugar de la viñeta del Resumen. */
+
+/* ---------- 1: un solo resaltado en toda la app ----------
+   En la 2.63 había dos formas (contorno hacia adentro en los campos y una capa encima en las cajas que envuelven: Comparten, buscadores,
+   Pagan) y en el teléfono no calzaban: unas se veían más gruesas. Ahora la caja visible del campo con foco (o con el teclado de Luka
+   abierto) recibe la clase .f64: un borde real de 2 px del color de acento. Para que nada se mueva, el relleno baja lo mismo que sube el
+   borde. Los hijos de la caja no pueden tapar un borde, así que las líneas de − y + no lo cortan. El monto grande sigue con su línea. */
+const NO_F64=/^(checkbox|radio|range|hidden|file|color|submit|button|reset|image)$/;
+function cajaF64(el){if(!el||!el.matches||!el.matches("input,textarea,select")||NO_F64.test(el.type||"")||el.closest(".amount-in,#kp"))return null;
+  return el.closest(".chiprow,.b61-bus,.stepper")||el}
+const LADOS64=["Top","Right","Bottom","Left"];
+let f64Act=null;
+function f64Quitar(b){if(!b)return;b.classList.remove("f64");LADOS64.forEach(l=>{const k="f64"+l;if(k in b.dataset){b.style["padding"+l]=b.dataset[k];delete b.dataset[k]}});
+  if("f64Gc" in b.dataset){b.style.gridTemplateColumns=b.dataset.f64Gc;delete b.dataset.f64Gc}}
+function f64Poner(b){if(!b||b.classList.contains("f64"))return;const cs=getComputedStyle(b),falta={};
+  LADOS64.forEach(l=>{const bw=cs[`border${l}Style`]==="none"?0:parseFloat(cs[`border${l}Width`])||0,d=2-bw;if(d<=0.01)return;const p=parseFloat(cs["padding"+l])||0;
+    b.dataset["f64"+l]=b.style["padding"+l];b.style["padding"+l]=Math.max(0,p-d)+"px";falta[l]=Math.max(0,d-p)});
+  /* sin relleno que restar a los lados (Pagan y los demás −/+ en grilla): se angostan las columnas de − y +, así el número y las líneas
+     quedan donde estaban */
+  if((falta.Left||falta.Right)&&cs.display==="grid"){const c=cs.gridTemplateColumns.split(" ").map(parseFloat);
+    if(c.length===3&&c.every(x=>x>0)){b.dataset.f64Gc=b.style.gridTemplateColumns;b.style.gridTemplateColumns=`${c[0]-(falta.Left||0)}px minmax(0,1fr) ${c[2]-(falta.Right||0)}px`}}
+  b.classList.add("f64")}
+function f64Revisar(){const a=document.activeElement;let el=null;
+  if(a&&a.matches&&a.matches("input,textarea")&&!a.dataset.kp&&cajaF64(a))el=a;
+  else{const k=document.querySelector(".kp-activo:not(.amount-in)");el=k?(k.matches("input")?k:k.querySelector("input")):a}
+  const b=cajaF64(el);if(b&&b===f64Act&&b.classList.contains("f64"))return;f64Quitar(f64Act);f64Act=b;if(b)f64Poner(b)}
+document.addEventListener("focusin",f64Revisar,true);document.addEventListener("focusout",()=>setTimeout(f64Revisar,0),true);
+{const _a=abrirKP;abrirKP=function(...x){const r=_a.apply(this,x);f64Revisar();return r}}
+{const _c=cerrarKP;cerrarKP=function(...x){const r=_c.apply(this,x);f64Revisar();return r}}
+
+/* ---------- 3: Estado: lo que pasa con el gasto pausado o cancelado va en su ⓘ ---------- */
+{const est=INFO.estadofijo;INFO.estadofijo=()=>{const fm=$("#gForm"),t=fm&&fm.isConnected&&fm._est64;return [est[0],(t?`<b class="r63-b">${esc(t)}</b><br><br>`:"")+est[1]]}}
+{const fp=INFO.fpfijo;INFO.fpfijo=()=>{const fm=$("#gForm");if(fm&&fm.estado&&fm.estado.value==="Pausada")return [tx("Vuelve a cobrarse"),tx("Indica la fecha en que este gasto vuelve a cobrarse. Si aún no la sabes, déjala en blanco.")];return fp()}}
+
+/* ---------- 4: Resumen: sin viñetas; en los meses anteriores, el anillo de Fijos lleno (sin botón: allí ya se cobró todo) ---------- */
+{const _p=partesHero;partesHero=function(F,V){const h=_p(F,V);if(!(F>=0.5))return h;
+  return h.replace('<span class="pt">','<span class="pt r62-pt"><span class="r62-an r64-lleno" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="r62-an-f" cx="18" cy="18" r="14"/><circle class="r62-an-p" cx="18" cy="18" r="14" stroke-dasharray="88 88" transform="rotate(-90 18 18)"/></svg></span>')}}
+
+document.head.insertAdjacentHTML("beforeend",`<style id="css264">
+/* 1: el resaltado (gana a todas las reglas de foco anteriores) */
+:root .f64:not(#_r64):not(#_r64b):not(#_r64c){border-width:2px!important;border-style:solid!important;border-color:var(--primary)!important;outline:none!important;box-shadow:none!important}
+:root .f64:not(#_r64)::after{content:none!important}
+:root .f64 :is(input,textarea):not(#_r64):not(#_r64b):not(#_r64c){outline:none!important;box-shadow:none!important}
+/* en −/+ el borde ocupa 1 px más: los botones se achican lo mismo (su zona de toque sigue en ::after) para no pasar bajo el borde */
+.stepper.f64>*{min-height:0!important}
+/* 2: sin selección ni menú al mantener presionado un campo del teclado de Luka */
+input[data-kp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* 4: sin viñetas en la leyenda del recuadro */
+.hero .partes .pt>i{display:none}
+</style>`);
+/* ===================== fin 2.64 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
