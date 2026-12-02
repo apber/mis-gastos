@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.67";
+const APP_VERSION="2.68";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -7916,24 +7916,53 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    Mientras se desliza no cambia. Una «sonda» invisible con la clase .fab da el lugar de siempre del botón. */
 const fab67=()=>document.getElementById("fab");let sonda67=null;
 function noCuenta67(e){const f=fab67();return !e||(f&&(e===f||f.contains(e)))||e===sonda67||!!(e.closest&&e.closest("nav.bottom,.fab-menu,.r67-yclon,.r66-anio,#kp"))}
-function puntoTapa67(x,y){const els=document.elementsFromPoint(x,y);if(els.some(e=>e.closest&&e.closest("nav.bottom")))return false;const L=els.filter(e=>!noCuenta67(e));if(!L.length)return false;
-  const r=document.caretRangeFromPoint&&document.caretRangeFromPoint(x,y);
-  if(r&&r.startContainer.nodeType===3&&!noCuenta67(r.startContainer.parentElement)){const n=r.startContainer,t=n.textContent;
-    for(const o of [r.startOffset-1,r.startOffset]){if(o<0||o>=t.length||/\s/.test(t[o]))continue;const q=document.createRange();q.setStart(n,o);q.setEnd(n,o+1);
-      const b=q.getBoundingClientRect();if(x>=b.left-1&&x<=b.right+1&&y>=b.top&&y<=b.bottom)return true}}
-  for(const e of L.slice(0,5)){if(!e.matches("svg,img,input,select,output,textarea,[role=switch],.sw"))continue;const b=e.getBoundingClientRect();
-    if(b.width*b.height<100*100&&x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)return true}
-  return false}
-function tapa67(R){const f=fab67(),pe=f.style.pointerEvents;f.style.pointerEvents="none";let si=false;
-  try{for(let i=0;i<6&&!si;i++)for(let j=0;j<6&&!si;j++){const x=R.left+4+(R.width-8)*i/5,y=R.top+4+(R.height-8)*j/5;if(y<0||y>innerHeight||x<0||x>innerWidth)continue;if(puntoTapa67(x,y))si=true}}
-  finally{f.style.pointerEvents=pe}return si}
+/* 2.68: el + puede entrar hasta TOL68 px en el texto de una línea o en un ícono (medido con su forma real, de esquinas redondeadas, en el sentido
+   en que menos se mete) antes de recogerse; los campos donde se escribe y los interruptores no tienen tolerancia. Ver «Luka 2.68». */
+const TOL68=10,CAMPO68="input,select,output,textarea,[role=switch],.sw";
+function forma68(R){const r=Math.min(parseFloat(getComputedStyle(sonda67).borderTopLeftRadius)||0,R.width/2,R.height/2);
+  return (x,y)=>{if(x<R.left||x>R.right||y<R.top||y>R.bottom)return false;const cx=Math.min(Math.max(x,R.left+r),R.right-r),cy=Math.min(Math.max(y,R.top+r),R.bottom-r);return Math.hypot(x-cx,y-cy)<=r}}
+/* la parte de la caja b que queda dentro de la forma del +: [x0,x1,y0,y1], o null si no se tocan */
+function parte68(b,R,dentro){const l=Math.max(b.left,R.left),r=Math.min(b.right,R.right),t=Math.max(b.top,R.top),u=Math.min(b.bottom,R.bottom);
+  if(r<=l||u<=t)return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let x=l;x<=r+.01;x+=.5)for(let y=t;y<=u+.01;y+=.5)if(dentro(x,y)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  return x1<x0?null:[x0,x1,y0,y1]}
+/* cuánto entra el + en la caja b: el menor entre el ancho y el alto de esa parte (0 si no se tocan) */
+function entra68(b,R,dentro){const q=parte68(b,R,dentro);return q?Math.min(q[1]-q[0],q[3]-q[2]):0}
+function enBarra68(x,y){return document.elementsFromPoint(x,y).some(e=>e.closest&&e.closest("nav.bottom"))}
+function tapa67(R){const f=fab67(),pe=f.style.pointerEvents;f.style.pointerEvents="none";
+  try{const dentro=forma68(R),vistos=new Set(),letras=new Map(),cajas=[];
+    for(let x=R.left+1;x<=R.right-1;x+=4)for(let y=R.top+1;y<=R.bottom-1;y+=4){if(y<0||y>innerHeight||x<0||x>innerWidth||!dentro(x,y))continue;
+      const els=document.elementsFromPoint(x,y);if(els.some(e=>e.closest&&e.closest("nav.bottom")))continue;
+      for(const e of els.filter(e=>!noCuenta67(e)).slice(0,5)){if(vistos.has(e))continue;
+        if(e.matches(CAMPO68)){vistos.add(e);if(entra68(e.getBoundingClientRect(),R,dentro)>0)return true}
+        else if(e.matches("svg,img")){vistos.add(e);const b=e.getBoundingClientRect();if(b.width*b.height<100*100&&entra68(b,R,dentro)>TOL68)return true}}
+      const r=document.caretRangeFromPoint&&document.caretRangeFromPoint(x,y);
+      if(r&&r.startContainer.nodeType===3&&!noCuenta67(r.startContainer.parentElement)){const n=r.startContainer,t=n.textContent;
+        let ya=letras.get(n);if(!ya)letras.set(n,ya=new Set());
+        for(const o of [r.startOffset-1,r.startOffset]){if(o<0||o>=t.length||/\s/.test(t[o])||ya.has(o))continue;ya.add(o);
+          const q=document.createRange();q.setStart(n,o);q.setEnd(n,o+1);cajas.push(q.getBoundingClientRect())}}}
+    /* los campos que el + solo roza en el borde no siempre caen en un punto de la grilla: se miran todos los que se cruzan con el botón */
+    for(const e of document.querySelectorAll(CAMPO68)){if(vistos.has(e)||noCuenta67(e))continue;const b=e.getBoundingClientRect();if(!b.width||entra68(b,R,dentro)<=0)continue;
+      const l=Math.max(b.left,R.left),r=Math.min(b.right,R.right),t=Math.max(b.top,R.top),u=Math.min(b.bottom,R.bottom);
+      for(let x=l;x<=r;x+=1)for(let y=t;y<=u;y+=1)if(dentro(x,y)&&!enBarra68(x,y)&&document.elementsFromPoint(x,y).includes(e))return true}
+    /* las letras de una misma línea se miden juntas: lo que cuenta es cuánto entra el + en el texto, no en cada letra */
+    const lin=new Map();for(const b of cajas){const q=parte68(b,R,dentro);if(!q)continue;const k=Math.round(b.top)+"|"+Math.round(b.bottom),a=lin.get(k);
+      lin.set(k,a?[Math.min(a[0],q[0]),Math.max(a[1],q[1]),Math.min(a[2],q[2]),Math.max(a[3],q[3])]:q)}
+    for(const a of lin.values())if(Math.min(a[1]-a[0],a[3]-a[2])>TOL68)return true;
+    return false}
+  finally{f.style.pointerEvents=pe}}
 function evaluarFab67(){const f=fab67();if(!f)return;
   if(!sonda67){sonda67=document.createElement("div");sonda67.className="fab r67-sonda";sonda67.setAttribute("aria-hidden","true");document.body.appendChild(sonda67)}
   if(getComputedStyle(f).display==="none"||sheetAbierta()||document.body.classList.contains("kp-open")){return}
+  if(abrir68.si&&abrir68.tab==null)abrir68.tab=ui.tab;
+  if(abrir68.si&&ui.tab!==abrir68.tab)abrir68.si=false;
+  if(abrir68.si){f.classList.remove("r67-tab");return}
   const R=sonda67.getBoundingClientRect();if(!R.width)return;f.classList.toggle("r67-tab",tapa67(R))}
-{let t=null;const q=()=>{clearTimeout(t);t=setTimeout(()=>{try{evaluarFab67()}catch(e){console.error(e)}},140)};
-  addEventListener("scroll",q,{passive:true});addEventListener("resize",q);
-  new MutationObserver(q).observe(document.getElementById("view"),{childList:true,subtree:true})}
+/* 2.68: al abrir la app (o al volver a ella) el + está completo hasta que se desliza o se cambia de pestaña */
+const abrir68={si:true,tab:null};
+let tFab67=null;const programar67=()=>{clearTimeout(tFab67);tFab67=setTimeout(()=>{try{evaluarFab67()}catch(e){console.error(e)}},140)};
+addEventListener("scroll",programar67,{passive:true});addEventListener("resize",programar67);
+new MutationObserver(programar67).observe(document.getElementById("view"),{childList:true,subtree:true});
 
 /* ---------- 5: el año de la rueda se achica hasta el año flotante (Estadísticas › Año) ----------
    Sigue al dedo: al subir, el año del centro de la rueda se queda arriba (en el lugar del año flotante) y, en los 48 px siguientes,
@@ -8039,6 +8068,22 @@ body.r67-yanim .r66-anio.r67-cero{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.r67-tip{transition:none}}
 </style>`);
 /* ===================== fin 2.67 ===================== */
+/* ===================== Luka 2.68 ===================== */
+/* Revisión de la 2.67 (decidida el 2 dic): (1) al abrir la app, y al volver a ella desde segundo plano, el + aparece completo y se queda
+   así hasta que se desliza (el dedo se mueve más de 10 px fuera del + y de las hojas, o la rueda del mouse) o se cambia de pestaña;
+   después sigue la regla de la 2.67. (2) Tolerancia: el + puede entrar hasta 10 px en el texto (las letras de una línea se miden juntas) o en un
+   ícono antes de recogerse, medido con su forma real y en el sentido en que menos se mete; los campos donde se escribe y los interruptores no tienen tolerancia
+   (los cambios de (2) y el estado abrir68 están en el bloque 4 de la 2.67: tapa67, entra68, forma68, evaluarFab67). */
+{let x0=0,y0=0;
+  const fin68=()=>{if(!abrir68.si)return;abrir68.si=false;programar67()};
+  addEventListener("touchstart",e=>{const t=e.touches[0];if(t){x0=t.clientX;y0=t.clientY}},{passive:true,capture:true});
+  addEventListener("touchmove",e=>{if(!abrir68.si)return;const t=e.touches[0];if(!t)return;
+    if(e.target&&e.target.closest&&e.target.closest("#fab,.fab-menu,.sheet,#modal,#kp"))return;
+    if(Math.hypot(t.clientX-x0,t.clientY-y0)>10)fin68()},{passive:true,capture:true});
+  addEventListener("wheel",e=>{if(e.target&&e.target.closest&&e.target.closest(".sheet,#modal"))return;fin68()},{passive:true,capture:true});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;abrir68.si=true;abrir68.tab=ui.tab;
+    const f=fab67();if(f)f.classList.remove("r67-tab")})}
+/* ===================== fin 2.68 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
