@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.7";
+const APP_VERSION="2.71";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -8122,11 +8122,14 @@ function fecha27(s,ref){const m=String(s).match(FEC27);if(!m)return "";let y=m[3
 /* período: las dos primeras fechas completas de las líneas con «desde», «período» o «hasta» (y la línea siguiente) */
 function periodo27(filas){const T=filas.map(f=>f.t||""),F=[];
   for(let i=0;i<T.length&&F.length<2;i++){if(!/desde|periodo|hasta/.test(sa27(T[i]))||/anterior|proximo|facturacion anterior/.test(sa27(T[i])))continue;
-    [T[i],T[i+1]||""].forEach((t,j)=>{if(j&&!/^[\s\d\/:-]*(hasta|desde|a)?[\s\d\/:-]*$/i.test(sa27(t))&&F.length)return;(t.match(/\b\d{2}[\/-]\d{2}[\/-]\d{4}\b/g)||[]).forEach(d=>{const x=fecha27(d);if(F.length<2&&!F.includes(x))F.push(x)})})}
+    [T[i],T[i+1]||"",T[i+2]||"",T[i+3]||""].forEach((t,j)=>{if(j&&!/^[\s\d\/:-]*(hasta|desde|a)?[\s\d\/:-]*$/i.test(sa27(t))&&F.length)return;(t.match(/\b\d{2}[\/-]\d{2}[\/-]\d{4}\b/g)||[]).forEach(d=>{const x=fecha27(d);if(F.length<2&&!F.includes(x))F.push(x)})})}
   return F.length===2?{desde:F[0]<F[1]?F[0]:F[1],hasta:F[0]<F[1]?F[1]:F[0]}:null}
 /* los 4 últimos dígitos de la cuenta (o de la tarjeta enmascarada) */
 function digCuenta27(filas){for(const f of filas){const t=f.t||"",m=t.match(/(?:n[°º]\s*(?:de\s*)?cuenta(?:\s*corriente)?|n[uú]mero\s+de\s+cuenta|cuenta\s*n[°º]|^\s*cuenta)\s*:?\s*([0-9xX*][0-9xX*\-\s]{5,})/i);
-    if(m){const d=m[1].replace(/[^0-9]/g,"");if(d.length>=4)return d.slice(-4)}}return ""}
+    if(m){const d=m[1].replace(/[^0-9]/g,"");if(d.length>=4)return d.slice(-4)}}
+  /* Santander: «CTA CTE …» y debajo el número con guiones */
+  for(const f of filas){const m=String(f.t||"").match(/\b\d{1,2}-\d{3}-\d{2}-\d{4,6}-[\dkK]\b/);if(m)return m[0].replace(/[^0-9]/g,"").slice(-4)}
+  return ""}
 function digsTarjeta27(filas){const s=new Set();filas.forEach(f=>{(String(f.t||"").match(/(?:[xX*]{3,}[\dxX*\s-]{0,12}?|\d{4}[xX*]{4,}[\dxX*]*?)(\d{4})\b/g)||[]).forEach(z=>s.add(z.slice(-4)))});return [...s]}
 
 /* ---------- movimientos de un estado de cuenta de tarjeta ----------
@@ -8143,7 +8146,7 @@ function movsTc27(pags,ref){const out=[];let leer=false,sec="",intl=false;
       if(/^\s*(\d\.\s*)?total|^\s*\d\.\s*total/.test(T))continue;
       const tk=toks27(f),di=tk.findIndex(t=>FEC27.test(t.s)&&t.s.split(/[\/-]/).length===3);if(di<0)continue;
       const lugar=tk.slice(0,di).map(t=>t.s).filter(s=>!/^\d+$/.test(s)&&s!=="null").join(" ");
-      const ia=[];tk.forEach((t,i)=>{if(i>di&&esMontoTc27(t.s))ia.push(i)});if(!ia.length)continue;
+      const ia=[];tk.forEach((t,i)=>{if(i>di&&esMontoTc27(t.s)&&!/%$/.test(t.s)&&!(tk[i+1]&&tk[i+1].s==="%"))ia.push(i)});if(!ia.length)continue;
       const ic=tk.findIndex((t,i)=>i>di&&/^\d{2}\/\d{2}$/.test(t.s));
       /* descripción: lo que va entre la fecha y el primer monto, sin códigos, en frases separadas por espacios grandes */
       const fin=Math.min(ia[0],ic>0?ic:1e9),fr=[];let ult=null;
@@ -8176,11 +8179,13 @@ function columnas27(f){const cols=[];(f.l||[]).forEach(it=>{const T=sa27(it.s).t
 function leerCartola27(pags){const res=[];
   pags.forEach(pg=>{const per=periodo27(pg);const hi=pg.findIndex(f=>{const T=sa27(f.t);return /cargo|egreso|cheques/.test(T)&&/abono|ingreso|deposito/.test(T)&&!/total/.test(T)});
     if(hi<0){if(per)res.push({per,movs:[]});return}
-    const cols=columnas27(pg[hi]),mon=cols.filter(c=>c.k==="car"||c.k==="abo"||c.k==="sal");if(!mon.some(c=>c.k==="car")||!mon.some(c=>c.k==="abo"))return;
+    let fin=hi;const cab={y:pg[hi].y,l:[...pg[hi].l]};
+    for(const r of [hi-1,hi+1,hi+2]){const q=pg[r];if(!q||Math.abs(q.y-pg[hi].y)>10||toks27(q).some(t=>FEC27.test(t.s)))continue;cab.l.push(...q.l);if(r>fin)fin=r}
+    const cols=columnas27(cab),mon=cols.filter(c=>c.k==="car"||c.k==="abo"||c.k==="sal");if(!mon.some(c=>c.k==="car")||!mon.some(c=>c.k==="abo"))return;
     const di=cols.findIndex(c=>c.k==="des"),cd=cols[di],sig=cd?cols.slice(di+1).find(c=>c.k!=="des"):null,ant=di>0?cols[di-1]:null;
     const xMon=Math.min(...mon.map(c=>c.x0))-4,descHi=sig?sig.x0:xMon,movs=[];let pend=[];
-    for(let r=hi+1;r<pg.length;r++){const f=pg[r],T=sa27(f.t).trim();
-      if(/saldo final|total cargos|total abonos|resumen del periodo|resumen de comisiones|recomendaciones financieras|retencion a|^total\b|informacion general/.test(T))break;
+    for(let r=fin+1;r<pg.length;r++){const f=pg[r],T=sa27(f.t).trim();
+      if(/saldo final|total cargos|total abonos|resumen del periodo|resumen de comisiones|recomendaciones financieras|retencion a|^total\b|informacion general|^informacion de (la )?(cuenta|linea)/.test(T))break;
       if(/saldo inicial|saldo anterior|dia\/mes|^o cargos|sin movimientos/.test(T))continue;
       const tk=toks27(f),dt=tk.find(t=>FEC27.test(t.s));
       const am=tk.filter(t=>esMonto27(t.s)&&t.x1>=xMon-2&&(!dt||t!==dt));let car=0,abo=0;
@@ -8364,7 +8369,7 @@ function comparar27(doc,ses){const c=cuentas().find(x=>x.id===doc.cuentaId);if(!
     if(dc&&["no","dejar","devok","bien","ignorar"].includes(dc.e)){out.push({...it,g:dc.t>=T?dc.g:"c",hecho:gmLbl(dc.l),nota:gmLbl(dc.l)});return}
     resto.push(it)});
   /* monto distinto: el mismo comercio (o el mismo fijo) cerca de la fecha; se emparejan primero los más cercanos */
-  {const pares=[];resto.forEach(it=>{const mv=it.mv;if(mv.usd||!(mv.m>0)||mv.k==="banco")return;const nm=nomMov27(mv.d),auto=!tc&&/^pac\b|pago automatico|cargo seguro|cargo automatico/.test(sinAcento(mv.d||""));
+  {const pares=[];resto.forEach(it=>{const mv=it.mv;if(mv.usd||!(mv.m>0)||mv.k==="banco")return;const nm=nomMov27(mv.d),auto=!tc&&/^pac\b|pago automatico|pago recurrente|cargo seguro|cargo automatico/.test(sinAcento(mv.d||""));
       C.forEach(x=>{if(usados.has(x))return;const dd=Math.abs(dD27(mv.f,x.f));let ok=false,dm=1;
         if(x.t==="var"&&x.usd==null&&nombreParecido(nm,x.nom)&&dd<=3){dm=Math.abs(x.m-mv.m)/mv.m;ok=dm<=.4}
         else if(x.t==="fijo"){dm=Math.min(...x.ms.map(z=>Math.abs(z-mv.m)/mv.m));ok=(nombreParecido(nm,x.nom)&&dd<=6&&dm<=.3)||(auto&&dd<=2&&dm<=.15)}
@@ -8379,8 +8384,9 @@ function comparar27(doc,ses){const c=cuentas().find(x=>x.id===doc.cuentaId);if(!
     if(mv.k==="cuota"){out.push({...it,g:"f",s:"cuota",...(catSug27(mv.d)||{})});return}
     if(!tc){if(mv.m<0){if(!fOn("fIngresos"))return;out.push({...it,g:"f",s:"ing"});return}
       if(/pasaje|\bqr\b/.test(D0)){out.push({...it,g:"f",s:"",cat:"Transporte",sub:subAuto("var","Transporte",mv.d)||""});return}
-      if(/^pac\b|pago automatico|cargo seguro|^seguro|\bpat\b|cargo automatico/.test(D0)){out.push({...it,g:"f",s:"fijonuevo"});return}
-      if(/giro|cajero/.test(D0)){out.push({...it,g:"f",s:"giro"});return}
+      if(/cuota (de )?participacion/.test(D0)){out.push({...it,g:"f",s:"ahorro"});return}
+      if(/^pac\b|pago automatico|pago recurrente|cargo seguro|^seguro|\bpat\b|cargo automatico/.test(D0)){out.push({...it,g:"f",s:"fijonuevo"});return}
+      if(/giro|cajero|^banco (del )?estado|caja vecina/.test(D0)){out.push({...it,g:"f",s:"giro"});return}
       if(/pago tc|pago (de )?tarjeta|t\. ?credito|tarjeta de credito|pago por tc/.test(D0)){out.push({...it,g:"f",s:"pagotc"});return}
       if(/^traspaso a|^tef a\b|transf(erencia)?\.? a\b|transf a|enviada/.test(D0)){out.push({...it,g:"f",s:"tr"});return}}
     const sg=catSug27(mv.d);out.push({...it,g:"f",s:"",...(sg||{}),nota:mv.usd?tx("Compra en dólares"):""})});
@@ -8455,6 +8461,7 @@ function filaDoc27(doc,o){const mv=o.mv,tag=(cls,i,t)=>`<span class="d7-tag ${cl
   else if(o.s==="fijonuevo"){sub.push(tx("Pago automático"));tg=tag("d7sug","",tx("¿Es un gasto fijo?"))}
   else if(o.s==="banco")tg=tag("d7sug","",ct(CAT_BANCO));
   else if(o.s==="giro")tg=tag("d7sug","",tx("¿Fue un giro?"));
+  else if(o.s==="ahorro")tg=tag("d7sug","",tx("¿Es ahorro?"));
   else if(o.s==="pagotc")tg=tag("d7sug","",tx("¿Es el pago de una tarjeta?"));
   else if(o.s==="tr")tg=tag("d7neu","",tx("Transferencia"));
   else if(o.s==="ing")tg=tag("d7neu","",tx("Te llegó plata"));
@@ -8470,6 +8477,7 @@ function accDoc27(doc,o){if(o.hecho||o.g==="c")return "";const b=(p,a,t)=>`<butt
   if(o.s==="monto"||o.s==="fijomonto")return `<p class="d7-q">${(doc.t==="tc"?tx("El estado dice <b>{a}</b> y {b} <b>{c}</b>."):tx("La cartola dice <b>{a}</b> y {b} <b>{c}</b>.")).replace("{a}",clp(mv.m)).replace("{b}",o.s==="fijomonto"?tx("el gasto fijo tenía"):tx("anotaste")).replace("{c}",clp(o.luka))}</p><div class="d7-acc d7-acc0">${b(0,"usar",tx("Usar {a}",{a:clp(mv.m)}))}${b(0,"dejar",tx("Dejar {a}",{a:clp(o.luka)}))}</div>`;
   if(o.s==="fijonuevo")return `<div class="d7-acc">${b(0,"fijo",tx("Sí, crear gasto fijo"))}${b(0,"una",tx("Gasto de una vez"))}</div>`;
   if(o.s==="giro")return `<div class="d7-acc">${b(0,"giro",tx("Sí, fue un giro"))}${b(0,"cat",tx("Es un gasto"))}</div>`;
+  if(o.s==="ahorro")return `<div class="d7-acc">${b(0,"ahorro",tx("Es ahorro"))}${b(0,"cat",tx("Es un gasto"))}</div>`;
   if(o.s==="pagotc")return `<div class="d7-acc">${b(0,"pagotc",tx("Pago de tarjeta"))}${b(0,"no",tx("No es un gasto"))}</div>`;
   if(o.s==="tr")return `<div class="d7-acc">${b(0,"cat",tx("Es un gasto"))}${b(0,"tr",tx("Traspaso entre tus cuentas"))}${b(0,"no",tx("No es un gasto"))}</div>`;
   if(o.s==="ing")return `<div class="d7-acc">${b(0,"ing",tx("Es un ingreso"))}${b(0,"tr",tx("Traspaso entre tus cuentas"))}${b(0,"no",tx("No es un ingreso"))}</div>`;
@@ -8578,6 +8586,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[da
   if(acc==="una"){const sg=catSug27(mv.d)||{cat:"Otro"};agregarVars27(doc,[{...o,cat:sg.cat,sub:sg.sub}],vs=>tx("Agregado: {a}",{a:clp(vBase(vs[0]))}));return}
   if(acc==="giro"){const id="gi27_"+doc.id+"_"+o.id;state.giros=[...giros().filter(g=>g.id!==id),{id,fecha:mv.f,monto:mv.m,moneda:"CLP",desc:tx("Giro"),cuentaId:c.id}];marcar27(doc,o.id,"agr","Giro","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
     toast27(tx("Anotado como giro: no es un gasto"),()=>{state.giros=giros().filter(g=>g.id!==id);delete doc.dec[o.id];store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()});return}
+  if(acc==="ahorro"){const id="tr27_"+doc.id+"_"+o.id;traspasos().push({id,fecha:mv.f,monto:Math.abs(mv.m),moneda:"CLP",desde:c.id,hacia:"",ahorro:true,nota:nomMov27(mv.d)});marcar27(doc,o.id,"agr","Ahorro","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
+    toast27(tx("Anotado como ahorro"),()=>{state.traspasos=traspasos().filter(t=>t.id!==id);delete doc.dec[o.id];store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()});return}
   if(acc==="tr"){const id="tr27_"+doc.id+"_"+o.id;traspasos().push({id,fecha:mv.f,monto:Math.abs(mv.m),moneda:"CLP",desde:mv.m>0?c.id:"",hacia:mv.m<0?c.id:"",ahorro:false,nota:nomMov27(mv.d)});marcar27(doc,o.id,"agr","Traspaso entre tus cuentas","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
     toast27(tx("Anotado como traspaso entre tus cuentas"),()=>{state.traspasos=traspasos().filter(t=>t.id!==id);delete doc.dec[o.id];store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()});return}
   if(acc==="ing"){abrirForm(()=>openIngForm(null,null,"ocasional",Math.abs(mv.m),{nombre:nomMov27(mv.d),fecha:mv.f,_gmail:""}),tx("Ingreso agregado"));return}
