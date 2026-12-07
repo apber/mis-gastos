@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.73";
+const APP_VERSION="2.74";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -3063,9 +3063,9 @@ function animarCat(f,a,abrir,it){const b=geomCat(f),bar=abrir?a.bar:b.bar,ring=a
       P.push([q[0]+ox+(-ty)*h-tx*MO,q[1]+oy+tx*h-ty*MO],[q[0]+ox+ty*h-tx*MO,q[1]+oy-tx*h-ty*MO]);
       c.setAttribute("d","M"+P.map(c=>c[0].toFixed(2)+","+c[1].toFixed(2)).join("L")+"Z")});
     f.style.height=Math.max(a.H+(b.H-a.H)*(abrir?e:1-e),Math.min(HH,my1+oy+sw/2+2))+"px";if(cv)altoSecVar(cv);
-    const op=Math.max(0,Math.min(1,(e-.6)/.4));if(abrir){if(ul)ul.style.opacity=op;if(vm)vm.style.opacity=op}if(fan)fan.style.opacity=op;if(lab)lab.style.opacity=Math.max(0,Math.min(1,(e-.8)/.2))};
+    const op=Math.max(0,Math.min(1,(e-.6)/.4));if(abrir){f.querySelectorAll(".fcat-ley").forEach(u=>u.style.opacity=op);if(vm)vm.style.opacity=op}if(fan)fan.style.opacity=op;if(lab)lab.style.opacity=Math.max(0,Math.min(1,(e-.8)/.2))};
   const t0=performance.now(),paso=()=>{if(!f.isConnected)return;const now=performance.now(),p=Math.min(1,(now-t0)/CAT_MS);pinta(abrir?p:1-p);if(p<1)requestAnimationFrame(paso);else{
-    sv.remove();if(fan)fan.remove();f.style.height="";f.style.position="";if(cv){cv._anim=0;altoSecVar(cv)}if(dn)dn.style.visibility="";if(br)br.style.visibility="";if(ul)ul.style.opacity="";if(vm)vm.style.opacity="";if(lab)lab.style.opacity=""}};
+    sv.remove();if(fan)fan.remove();f.style.height="";f.style.position="";if(cv){cv._anim=0;altoSecVar(cv)}if(dn)dn.style.visibility="";if(br)br.style.visibility="";f.querySelectorAll(".fcat-ley").forEach(u=>u.style.opacity="");if(vm)vm.style.opacity="";if(lab)lab.style.opacity=""}};
   pinta(abrir?0:1);requestAnimationFrame(paso)}
 /* 2.55, punto 10: si la lista no cabe ni con el anillo en su mínimo, el anillo pasa arriba */
 function ajustarCat(){document.querySelectorAll("#view .fcat-cuerpo").forEach(c=>{c.classList.remove("apilada");if(c.scrollWidth>c.clientWidth+1||[...c.querySelectorAll(".fcat-ley button")].some(x=>x.scrollWidth>x.clientWidth+1))c.classList.add("apilada")})}
@@ -3075,7 +3075,8 @@ function barraCat(it,k,attr,abierta,verAttr){if(!it.length)return "";const d=key
   return `<div class="fcat${abierta?" abierta":""}"><button class="fcat-btn" type="button" data-${attr} aria-expanded="${abierta}"><div class="fcat-top"><span>${tx("Por categoría")}</span><em>${abierta?tx("Ocultar ▴"):tx("Ver ▾")}</em></div>
     ${abierta?"":`<div class="fcat-bar" aria-hidden="true">${it.map(x=>`<i style="flex:${x.v};background:${x.color}"></i>`).join("")}</div>`}</button>
     ${abierta?`<div class="fcat-cuerpo"><div class="fcat-izq"><button type="button" class="ver-mp" data-catmodo>${mon?tx("Ver<br>porcentajes"):tx("Ver<br>montos")}</button>${donut(it,k===mkey(today)?tx("este mes"):mesM(d.getMonth())).replace(/<ul class="legend">[\s\S]*<\/ul>/,"")}</div>
-      <ul class="fcat-ley">${it.map(x=>`<li><button type="button" ${verAttr}="${esc(x.cat)}" data-mes="${k}">${pt(x.color)}<span class="nm">${esc(ct(x.cat))}</span><span class="v n${mon?"":" pct"}">${mon?clp(x.v):ui.oculto?"":x.v/tot<.01?"<1 %":Math.round(x.v/tot*100)+" %"}</span><span class="ch" aria-hidden="true">›</span></button></li>`).join("")}</ul></div>`:""}</div>`}
+      ${(()=>{const li=x=>`<li><button type="button" ${verAttr}="${esc(x.cat)}" data-mes="${k}">${pt(x.color)}<span class="nm">${esc(ct(x.cat))}</span><span class="v n${mon?"":" pct"}">${mon?clp(x.v):ui.oculto?"":x.v/tot<.01?"<1 %":Math.round(x.v/tot*100)+" %"}</span><span class="ch" aria-hidden="true">›</span></button></li>`;
+        return `<ul class="fcat-ley">${it.slice(0,4).map(li).join("")}</ul>${it.length>4?`<ul class="fcat-ley fcat-ley2">${it.slice(4).map(li).join("")}</ul>`:""}`})()}</div>`:""}</div>`}
 function openCatVars(...a){openCatVars_(...a);hojaFn=()=>openCatVars(...a)}
 function openCatVars_(cat,k){const d=keyToDate(k),l=movsMes(k).filter(x=>(VCATS.includes(x.v.categoria)?x.v.categoria:"Otro")===cat).sort((a,b)=>b.fecha.localeCompare(a.fecha)),tot=l.reduce((a,x)=>a+x.m,0);
   openSheet(`<h3 style="margin:0 0 4px;font-size:calc(20px * var(--ts,1))">${esc(ct(cat))}</h3><p class="sub" style="margin:0 0 10px">${mesAnio(d)} · ${clp(tot)}</p><ul class="list">${l.map(rowMov).join("")}</ul>`)}
@@ -3717,42 +3718,45 @@ function openGrupoForm(id){const g=id?grupos().find(x=>x.id===id):null;
   prepararControles($("#grForm"));$("#grForm").addEventListener("submit",e=>{e.preventDefault();const n=new FormData(e.target).get("nombre").trim();if(!n)return;
     if(g)state.grupos=grupos().map(x=>x.id===id?{...x,nombre:n}:x);else state.grupos=[...grupos(),{id:uid("gr"),nombre:n,color:PALETA[grupos().length%PALETA.length]}];
     store.saveRegistro();closeSheet();render();toast(g?tx("Grupo renombrado"):tx("Grupo creado"))})}
-function filtrosActivos(){const f=ui.vf;return !!(ui.vq.trim()||f.cat||f.medio||f.desde||f.hasta||f.cuenta||f.grupo)}
-function barraBusqueda(){const f=ui.vf,n=[f.cat,f.medio,f.desde,f.hasta,f.cuenta,f.grupo].filter(Boolean).length;
-  return `<div class="toolbar" style="margin-bottom:${ui.vfOpen?"8px":"12px"}"><input class="search" id="vq" type="search" placeholder="${tx("Buscar")}" value="${esc(ui.vq)}" aria-label="${tx("Buscar gastos variables")}"><button class="chip" data-vfopen aria-pressed="${ui.vfOpen||n>0}">${tx("Filtros{a}",{a:n?` (${n})`:""})}</button></div>
+function filtrosActivos(){const f=ui.vf;return !!(ui.vq.trim()||f.cat||f.medio||f.desde||f.hasta||f.cuenta||f.grupo||f.tr)}
+function barraBusqueda(){const f=ui.vf,n=nFiltrosV74();
+  return `<div class="toolbar" style="margin-bottom:0">${campoBus74(`<input class="search" id="vq" type="search" placeholder="${tx("Buscar")}" value="${esc(ui.vq)}" aria-label="${tx("Buscar gastos variables")}">`)}<button class="chip" data-vfopen aria-pressed="${ui.vfOpen||n>0}">${tx("Filtros{a}",{a:n?` (${n})`:""})}</button></div>
   ${ui.vfOpen?`<form class="f vfiltros" onsubmit="return false">
     <label>${tx("Categoría")}<select id="vfCat"><option value="">${tx("Todas")}</option>${VCATS.map(c=>`<option value="${esc(c)}" ${c===f.cat?"selected":""}>${esc(ct(c))}</option>`).join("")}</select></label>
     <label>${tx("Medio de pago")}<select id="vfMedio"><option value="">${tx("Todos")}</option>${MEDIOS.map(c=>`<option value="${esc(c)}" ${c===f.medio?"selected":""}>${esc(dt(c))}</option>`).join("")}</select></label>
     ${cuentas().length?`<label>${tx("Tarjeta o cuenta")}<select id="vfCuenta"><option value="">${tx("Todas")}</option>${cuentas().map(c=>`<option value="${c.id}" ${c.id===f.cuenta?"selected":""}>${esc(c.nombre)} (${(TIPO_ETQ[c.tipo]||tx("Otro")).toLowerCase()})</option>`).join("")}</select></label>`:""}
     ${grupos().length?`<label>${tx("Grupo")}<select id="vfGrupo"><option value="">${tx("Todos")}</option>${grupos().map(g=>`<option value="${g.id}" ${g.id===f.grupo?"selected":""}>${esc(g.nombre)}</option>`).join("")}</select></label>`:""}
     <label>${tx("Desde")}<input type="date" id="vfDesde" value="${esc(f.desde)}"></label><label>${tx("Hasta")}<input type="date" id="vfHasta" value="${esc(f.hasta)}"></label>
+    <label class="full check tr74-f"><input type="checkbox" id="vfTr" ${f.tr?"checked":""}> <span style="flex:1;min-width:0">${tx("Solo traspasos entre tus cuentas")}</span></label>
     ${n?`<div class="full"><button class="linkbtn" type="button" data-vfclear>${tx("Limpiar filtros")}</button></div>`:""}</form>`:""}`}
 function viewBusqueda(){
   const q=sinAcento(ui.vq.trim()),f=ui.vf;
-  const res=Object.values(state.vars).flat().filter(v=>(!q||sinAcento((v.descripcion||"")+" "+v.categoria+" "+(v.notas||"")+" "+(v.cuenta||"")).includes(q))&&(!f.cat||v.categoria===f.cat)&&(!f.medio||v.medio===f.medio)&&(!f.desde||v.fecha>=f.desde)&&(!f.hasta||v.fecha<=f.hasta)&&(!f.cuenta||idDe(v)===f.cuenta)&&(!f.grupo||(v.grupos||[]).includes(f.grupo))).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.creado||0)-(a.creado||0));
-  const tot=res.reduce((a,v)=>a+vBase(v),0);const porMes={};res.forEach(v=>{(porMes[v.fecha.slice(0,7)]=porMes[v.fecha.slice(0,7)]||[]).push(v)});
-  return `<section class="card span2">
-    <div style="font-size:calc(clamp(26px,6vw,34px) * var(--ts,1));font-weight:800;letter-spacing:-.03em">${clp(tot)}</div><p class="sub">${txn(res.length,"{n} resultado{c}","{n} resultados{c}",{c:res.length?`${tx(", promedio {a} por gasto",{a:clp(tot/res.length)})}`:""})}</p>
-    ${res.length?Object.keys(porMes).map(k=>{const d=keyToDate(k);return `<div class="dayhead"><span>${mesAnio(d)}</span><span>${clp(porMes[k].reduce((a,v)=>a+vBase(v),0))}</span></div><ul class="list">${porMes[k].map(v=>rowVar(v).replace('<div class="s">',`<div class="s">${fmtD(v.fecha)} · `)).join("")}</ul>`}).join(""):`<div class="empty"><b>${tx("Sin resultados")}</b>${tx("Prueba con otra palabra o cambia los filtros.")}</div>`}
+  const res=f.tr?[]:Object.values(state.vars).flat().filter(v=>(!q||sinAcento((v.descripcion||"")+" "+v.categoria+" "+(v.notas||"")+" "+(v.cuenta||"")).includes(q))&&(!f.cat||v.categoria===f.cat)&&(!f.medio||v.medio===f.medio)&&(!f.desde||v.fecha>=f.desde)&&(!f.hasta||v.fecha<=f.hasta)&&(!f.cuenta||idDe(v)===f.cuenta)&&(!f.grupo||(v.grupos||[]).includes(f.grupo))).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.creado||0)-(a.creado||0));
+  const trs=traspasos().filter(t=>trPasa74(t,q,f)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const tot=res.reduce((a,v)=>a+vBase(v),0);const porMes={};[...res,...trs.map(t=>({tr:t,fecha:t.fecha}))].sort((a,b)=>b.fecha.localeCompare(a.fecha)).forEach(v=>{(porMes[v.fecha.slice(0,7)]=porMes[v.fecha.slice(0,7)]||[]).push(v)});
+  return `<section class="suelto"><div class="et">${tx("Resultados de la búsqueda")}</div><div class="monto n">${montoSup(tot)}</div><div class="det det74"><span class="det74-t">${txn(res.length,"{n} resultado{c}","{n} resultados{c}",{c:res.length?`${tx(", promedio {a} por gasto",{a:clp(tot/res.length)})}`:""})}</span>${btLupa74("v",!!ui.vbOpen,!ui.vbOpen&&nFiltrosV74()>0)}</div></section>
+    ${ui.vbOpen?`<div class="herr" data-herr74="v">${barraBusqueda()}</div>`:""}
+    <section class="card span2 res74">
+    ${res.length||trs.length?Object.keys(porMes).map(k=>{const d=keyToDate(k),g=porMes[k].filter(v=>!v.tr);return `<div class="dayhead"><span>${mesAnio(d)}</span><span>${g.length?clp(g.reduce((a,v)=>a+vBase(v),0)):""}</span></div><ul class="list">${porMes[k].map(v=>v.tr?rowTr74(v.tr,{fecha:1}):rowVar(v).replace('<div class="s">',`<div class="s">${fmtD(v.fecha)} · `)).join("")}</ul>`}).join(""):`<div class="empty"><b>${tx("Sin resultados")}</b>${tx("Prueba con otra palabra o cambia los filtros.")}</div>`}
   </section>`;
 }
 function viewMov(){
   const k=ui.vmes,d=keyToDate(k),isCur=k===mkey(today);
   const rd=ruedaMeses(Array.from({length:13},(_,i)=>mkey(addM(today,i-12))),filtrosActivos()?"":k,"vmesk");
-  if(filtrosActivos())return `<div class="vista">${rd}<div class="herr">${barraBusqueda()}</div>${viewBusqueda()}</div>`;
+  if(filtrosActivos())return `<div class="vista">${rd}${viewBusqueda()}</div>`;
   const mv=movsMes(k),items=mv.filter(x=>!x.arrastre).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.v.creado||0)-(a.v.creado||0)),arr=mv.filter(x=>x.arrastre);
   const total=totalVar(k),cats=varPorCategoria(k);
-  const byDay={};items.forEach(x=>{(byDay[x.fecha]=byDay[x.fecha]||[]).push(x)});
+  const trs=trMes74(k),byDay={};[...items,...trs.map(t=>({tr:t,fecha:t.fecha,m:0}))].sort((a,b)=>b.fecha.localeCompare(a.fecha)).forEach(x=>{(byDay[x.fecha]=byDay[x.fecha]||[]).push(x)});
   const dayLbl=f=>{const t=iso(today),y=iso(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));if(f===t)return tx("Hoy");if(f===y)return tx("Ayer");const x=parseD(f);return [tx("Domingo"),tx("Lunes"),tx("Martes"),tx("Miércoles"),tx("Jueves"),tx("Viernes"),tx("Sábado")][x.getDay()]+" "+x.getDate()};
   const avgDia=isCur?total/today.getDate():total/eom(d).getDate(),n=items.length;
   const det=n?txn(n,"{n} gasto · promedio {c} al día","{n} gastos · promedio {c} al día",{c:clp(avgDia)}):(arr.length?txn(arr.length,"{n} cuota","{n} cuotas"):tx("Sin gastos todavía"));
   return `<div class="vista">
   ${rd}
-  <section class="suelto"><div class="et">${tx("Gastos variables de {a}",{a:mesNombre(d)})}${ib("variables")}${isCur?"":btVolverHoy("vmes")}</div><div class="monto n" data-cnt="${total}" data-fmt="sup">${montoSup(total)}</div><div class="det">${det}</div></section>
-  <div class="herr">${barraBusqueda()}</div>
+  <section class="suelto"><div class="et">${tx("Gastos variables de {a}",{a:mesNombre(d)})}${ib("variables")}${isCur?"":btVolverHoy("vmes")}</div><div class="monto n" data-cnt="${total}" data-fmt="sup">${montoSup(total)}</div><div class="det det74"><span class="det74-t">${det}</span>${btLupa74("v",!!ui.vbOpen,false)}</div></section>
+  ${ui.vbOpen?`<div class="herr" data-herr74="v">${barraBusqueda()}</div>`:""}
   ${carrilSecVar(cats,k)}
   ${arr.length?`<div class="grupo"><h3><span>${tx("Cuotas de compras anteriores")}</span><span class="n">${clp(arr.reduce((a,x)=>a+x.m,0))}</span></h3><ul class="list">${arr.map(rowMov).join("")}</ul></div>`:""}
-  ${n?Object.keys(byDay).map(f=>`<div class="grupo"><h3><span>${dayLbl(f)}</span><span class="n">${clp(byDay[f].reduce((a,x)=>a+x.m,0))}</span></h3><ul class="list">${byDay[f].map(rowMov).join("")}</ul></div>`).join(""):arr.length?"":`<div class="empty"><b>${isCur?tx("Aquí verás tus gastos del mes"):tx("Sin movimientos en {a}",{a:mesM(d.getMonth())})}</b>${isCur?tx("Toca + para anotar el primero: supermercado, salidas, transporte."):tx("No registraste gastos variables este mes.")}</div>`}
+  ${n||trs.length?Object.keys(byDay).map(f=>{const g=byDay[f].filter(x=>!x.tr);return `<div class="grupo"><h3><span>${dayLbl(f)}</span><span class="n">${g.length?clp(g.reduce((a,x)=>a+x.m,0)):""}</span></h3><ul class="list">${byDay[f].map(x=>x.tr?rowTr74(x.tr):rowMov(x)).join("")}</ul></div>`}).join(""):arr.length?"":`<div class="empty"><b>${isCur?tx("Aquí verás tus gastos del mes"):tx("Sin movimientos en {a}",{a:mesM(d.getMonth())})}</b>${isCur?tx("Toca + para anotar el primero: supermercado, salidas, transporte."):tx("No registraste gastos variables este mes.")}</div>`}
   </div>`;
 }
 /* 2.52, punto 10 (B): carrusel con Por categoría, Presupuestos y Grupos; los puntos de abajo también llevan a cada uno */
@@ -3851,10 +3855,10 @@ function viewGastos(){
     const prom=act.reduce((a,g)=>a+calc(g).anual,0)/12;
     const det=[txn(act.length,"{n} activo","{n} activos"),nP?txn(nP,"{n} pausado","{n} pausados"):"",nC?txn(nC,"{n} cancelado","{n} cancelados"):""].filter(Boolean).join(", ");
     return `<div class="vista">${rd}
-    <section class="suelto"><div class="et et73"><span class="et73-t">${tx("Gastos fijos activos")}${ib("fijos")}</span>${btTodos}</div><div class="monto n">${montoSup(prom)}</div><div class="det">${tx("Promedio al mes")} · ${det}</div></section>
-    <div class="herr">${barraFijos()}</div>
+    <section class="suelto"><div class="et et73"><span class="et73-t">${tx("Gastos fijos activos")}${ib("fijos")}</span>${btTodos}</div><div class="monto n">${montoSup(prom)}</div><div class="det det74"><span class="det74-t">${tx("Promedio al mes")} · ${det}</span>${btLupa74("f",!!ui.fbOpen,!ui.fbOpen&&nFiltrosF74()>0)}</div></section>
+    ${ui.fbOpen?`<div class="herr" data-herr74="f">${barraFijos()}</div>`:""}
     ${barraCatFijos(today)}
-    ${l.length?grupoF(tx("Cada mes"),l.filter(x=>x.g.estado==="Activa"&&per(x.g)===1),fila)+grupoF(tx("No todos los meses"),l.filter(x=>x.g.estado==="Activa"&&per(x.g)!==1),fila)+grupoF(tx("Pausados"),l.filter(x=>x.g.estado==="Pausada"),fila)+grupoF(tx("Cancelados"),l.filter(x=>x.g.estado==="Cancelada"),fila)
+    ${l.length?grupoF(tx("Mensuales"),l.filter(x=>x.g.estado==="Activa"&&per(x.g)===1),fila)+grupoF(tx("No todos los meses"),l.filter(x=>x.g.estado==="Activa"&&per(x.g)!==1),fila)+grupoF(tx("Pausados"),l.filter(x=>x.g.estado==="Pausada"),fila)+grupoF(tx("Cancelados"),l.filter(x=>x.g.estado==="Cancelada"),fila)
       :soloTodos()+`<div class="empty"><b>${tx("Sin resultados")}</b>${tx("Prueba con otro nombre o cambia los filtros.")}</div>`}
     </div>`}
   /* Por mes: solo lo que se cobra ese mes (los meses pasados, como se cobró entonces) */
@@ -3862,14 +3866,14 @@ function viewGastos(){
   /* 2.53, punto 2: también en el mes en curso se usa la versión de ese mes (un cobro suelto de un fijo pausado queda «Activa» solo ese mes) */
   for(const g0 of [...state.gastos,...(futuro||esHoy?[]:archivados())]){const g=versionEn(g0,fk);if(!g)continue;
     const cobra=(g.estado==="Activa"&&cobraEnMes(g,fd))||(g.estado==="Pausada"&&g.proximoPago&&parseD(g.proximoPago)<=fin&&parseD(g.proximoPago)>=new Date(fd.getFullYear(),fd.getMonth(),1)&&cobraEnMes(g,fd));
-    if(!cobra)continue;const v=pp62(g,fd);if(v<1)continue;
-    l.push({g,v,dia:Number(g.dia)||1,existe:state.gastos.some(x=>x.id===g0.id),reactiva:g.estado==="Pausada"})}
+    if(!cobra)continue;const sin=(g0.cobros&&g0.cobros[fk]&&g0.cobros[fk].sin)?g0.cobros[fk].nota||tx("Sin cobro"):"";const v=pp62(g,fd);if(v<1&&!sin)continue;
+    l.push({g,v,sin,dia:Number(g.dia)||1,existe:state.gastos.some(x=>x.id===g0.id),reactiva:g.estado==="Pausada"})}
   l.sort(porDia);
   const mes=mesNombre(fd),tot=esHoy?gastoMes(today):gastoMes(fd),cob=esHoy?l.filter(x=>!x.reactiva&&cob62(x.g).ok||x.reactiva&&x.dia<=hoy).reduce((a,x)=>a+x.v,0):0;
   /* 2.58, punto 5: el ✓ de cobrado va en el texto; la esquina del ícono queda solo para pausa o × (lista «Todos») */
   const okT=ICO_OK.replace("<svg ",'<svg class="cob-ok" ');
   const fila=x=>{const g=x.g,ce=esHoy&&!x.reactiva?cob62(g):null,yaC=!futuro&&(!esHoy||(ce?ce.ok:x.dia<=hoy)),dC=ce&&ce.dia||x.dia;
-    const cuando=yaC?`<span class="cob-t">${okT}${esHoy&&dC===hoy?tx("Cobrado hoy"):tx("Cobrado el {a}",{a:dC})}</span>${ce&&ce.sc?" · "+esc(tx("sin correo")):""}`:ce&&ce.esp?esc(tx("Día {a} · esperando el correo",{a:x.dia})):esc(tx("Se cobra el {a}",{a:x.dia}));
+    const cuando=x.sin?esc(x.sin):yaC?`<span class="cob-t">${okT}${esHoy&&dC===hoy?tx("Cobrado hoy"):tx("Cobrado el {a}",{a:dC})}</span>${ce&&ce.sc?" · "+esc(tx("sin correo")):""}`:ce&&ce.esp?esc(tx("Día {a} · esperando el correo",{a:x.dia})):esc(tx("Se cobra el {a}",{a:x.dia}));
     const sub=[cuando,esc(ct(g.categoria)),per(g)!==1?esc(nomPer(per(g))):"",x.reactiva?esc(tx("Se reactiva")):"",x.existe?"":esc(tx("Ya no existe"))].filter(Boolean).join(" · ");
     return `<li><button class="row btn${yaC?" cob":""}" type="button" ${x.existe?`data-open="${g.id}"`:'style="cursor:default"'}>${avG(g)}<div class="mid"><div class="t">${esc(g.nombre)}</div><div class="s">${sub}</div></div><div class="amt">${clp(x.v)}${g.moneda&&g.moneda!==base()?`<div class="s">${montoOrig(g.valor,g.moneda)}</div>`:""}</div></button></li>`};
   const det=esHoy||futuro?txn(l.length,"{n} cobro en {c}","{n} cobros en {c}",{c:mesM(fd.getMonth())})+(futuro?" · "+tx("estimado"):""):tx("Cobrado todo el mes");
@@ -3882,7 +3886,7 @@ function viewGastos(){
 }
 function barraFijos(){const f=ui.ff,n=[f.cat,f.mp,f.per,f.mon,f.comp].filter(Boolean).length;
   const mons=[...new Set(state.gastos.map(g=>g.moneda||"CLP"))];
-  return `<div class="toolbar" style="margin-bottom:${ui.ffOpen?"8px":"12px"}"><input class="search" id="q" type="search" placeholder="${tx("Buscar gasto fijo")}" value="${esc(ui.q)}" aria-label="${tx("Buscar gasto fijo")}"><button class="chip" data-ffopen aria-pressed="${ui.ffOpen||n>0}">${tx("Filtros{a}",{a:n?` (${n})`:""})}</button></div>
+  return `<div class="toolbar" style="margin-bottom:0">${campoBus74(`<input class="search" id="q" type="search" placeholder="${tx("Buscar gasto fijo")}" value="${esc(ui.q)}" aria-label="${tx("Buscar gasto fijo")}">`)}<button class="chip" data-ffopen aria-pressed="${ui.ffOpen||n>0}">${tx("Filtros{a}",{a:n?` (${n})`:""})}</button></div>
   ${ui.ffOpen?`<form class="f vfiltros" onsubmit="return false">
     <label>${tx("Categoría")}<select id="ffCat"><option value="">${tx("Todas")}</option>${CATS.map(c=>`<option value="${esc(c)}" ${c===f.cat?"selected":""}>${esc(ct(c))}</option>`).join("")}</select></label>
     <label>${tx("Medio de pago")}<select id="ffMp" data-buscar="${tx("Buscar tarjeta o cuenta…")}"><option value="">${tx("Todos")}</option>${opcionesMedio(f.mp||"-")}</select></label>
@@ -4050,7 +4054,7 @@ function cardCuentas(){const l=cuentas();
 function openCuentaDet(...a){openCuentaDet_(...a);hojaFn=()=>openCuentaDet(...a)}
 function openCuentaDet_(id){const c=cuentas().find(x=>x.id===id);if(!c)return;
   const vs=Object.values(state.vars).flat().filter(v=>idDe(v)===id).map(v=>({f:v.fecha,html:rowMov({v,m:vParte(v)}).replace('<div class="s">',`<div class="s">${fmtD(v.fecha)} · `)}));
-  const tr=traspasos().filter(t=>t.desde===id||t.hacia===id).map(t=>({f:t.fecha,html:`<li><button class="row btn" data-tredit="${t.id}"><div class="mid"><div class="t">${t.ahorro?tx("Ahorro"):tx("Traspaso")} ${t.desde===id?"hacia "+esc(nomCta(t.hacia)):"desde "+esc(nomCta(t.desde))}</div><div class="s">${fmtD(t.fecha)}${t.nota?" · "+esc(t.nota):""}</div></div><div class="amt ${t.hacia===id?"saldo-pos":""}">${t.hacia===id?"+":"−"}${t.moneda!==base()?montoOrig(t.monto,t.moneda):clp(t.monto)}</div></button></li>`}));
+  const tr=traspasos().filter(t=>t.desde===id||t.hacia===id).map(t=>({f:t.fecha,html:rowTr74(t,{cuenta:id,fecha:1})}));
   const pg=(state.pagosTc||[]).filter(p=>p.cuentaId===id).map(p=>({f:p.fecha,html:`<li><div class="row"><div class="mid"><div class="t">${tx("Pago de la tarjeta")}</div><div class="s">${fmtD(p.fecha)}${p.origen?tx(" · desde ")+esc(p.origen):""}</div></div><div class="amt">${clp(p.monto)}</div></div></li>`}));
   const movs=[...vs,...tr,...pg].sort((a,b)=>b.f.localeCompare(a.f)).slice(0,40),fj=state.gastos.filter(g=>idDe(g)===id);
   openSheet(`<div class="card-head" style="margin:0 0 2px;gap:10px"><h3 style="margin:0;font-size:calc(20px * var(--ts,1));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.nombre)}</h3><button class="btn-s" data-cuenta-edit="${id}" style="padding:6px 12px;font-size:calc(13px * var(--ts,1));flex:none">${tx("Editar")}</button></div><p class="sub" style="margin:0 0 10px;font-size:calc(13px * var(--ts,1))">${esc(dt(TIPOS_CTA[c.tipo]||"Otro"))}${c.dig?" ····"+esc(c.dig):""}${c.tipo==="credito"&&c.diaFact?` ${tx("· factura el {a}{b}",{a:c.diaFact,b:c.diaVenc?` ${tx("· vence el {a}",{a:c.diaVenc})}`:""})}`:""}</p>
@@ -4300,7 +4304,6 @@ function openForm(id,pre){
     <label id="fPerN"><span>${tx("Cada cuántos meses")}</span>${stepper("perN",pSel==="x"?p:5,2,24)}</label>
     <label for="fEstado"><span>${tx("Estado{a}",{a:ib("estadofijo")})}</span><select name="estado" id="fEstado">${opt(ESTADOS,g.estado)}</select></label>
     ${campoMoneda(g.moneda||base())}
-    ${campoKP(`<span>${tx("Descuento (%){a}",{a:ib("descuento")})}</span>`,"descuento",Math.round((g.descuento||0)*1000)/10,"pct",'id="fDesc"').replace("<label>",'<label for="fDesc">')}
     ${filaComp(campoChips(g.comparten||[]),stepper("personas",g.personas||1,1,20),fOn("fCompartidos")?campoPagador(g.comparten||[],g.pagador).replace(">Pagó<",">Paga<"):"")}
     ${campoDesde(id?(g.desde||""):(pre&&pre.desde)||mkey(today)).replace("<label>",'<label class="fdesde">')}
     <div class="cuo-f" ${(Number(g.cuotasTotal)||1)>1?"":"hidden"}><span class="cuo-l" id="cuoL">${tx("Cuotas pagadas")}</span><div class="cuo-campos" role="group" aria-labelledby="cuoL"><output name="cuotasPagadas" data-kp="ent" data-raw="${g.cuotasPagadas??1}" tabindex="0" role="textbox" aria-label="${tx("Cuotas pagadas")}">${g.cuotasPagadas??1}</output><span>${tx("de")}</span><output name="cuotasTotal" data-kp="ent" data-raw="${g.cuotasTotal>1?g.cuotasTotal:12}" tabindex="0" role="textbox" aria-label="${tx("Total de cuotas")}">${g.cuotasTotal>1?g.cuotasTotal:12}</output></div></div>
@@ -4482,7 +4485,7 @@ function mejorarFechas(root){(root||document).querySelectorAll("input[type=date]
   const t=document.createElement("span");t.className="fecha-txt";t.setAttribute("aria-hidden","true");w.appendChild(t);
   w.insertAdjacentHTML("beforeend",`<span class="fecha-ico" aria-hidden="true">${ICO_CAL}</span>`);
   /* si «vie 27/11/2026» no cabe, queda «vie 27/11/26» y después «27/11/26» */
-  const p=()=>{const d=i.value&&parseD(i.value),h=i.dataset.hora&&i.value===i.dataset.f0?" · "+i.dataset.hora:"";t.textContent=d?fechaCorta(d)+h:"";w.classList.toggle("con",!!d);for(let n=1;n<3&&d&&t.clientWidth&&t.scrollWidth>t.clientWidth+1;n++)t.textContent=fechaCorta(d,n)+h};i._fp=p;
+  const p=()=>{const d=i.value&&parseD(i.value),h=i.dataset.hora&&i.value===i.dataset.f0?" · "+i.dataset.hora:"";t.textContent=d?fechaCorta(d)+h:"";w.classList.toggle("con",!!d);for(let n=1;n<4&&d&&t.clientWidth&&t.scrollWidth>t.clientWidth+1;n++)t.textContent=fechaCorta(d,n)+h};i._fp=p;
   i.addEventListener("input",p);i.addEventListener("change",p);p();if(window.ResizeObserver)new ResizeObserver(()=>p()).observe(w);
   /* 2.58, punto 6: el modo del sistema (texto editable y borde de foco) solo si se llegó o se escribe con teclado */
   i.addEventListener("focus",()=>w.classList.toggle("kb",!!window._lukaTecla));i.addEventListener("blur",()=>w.classList.remove("kb"));
@@ -5360,7 +5363,7 @@ document.addEventListener("click",e=>{
   if(b.hasAttribute("data-vfopen")){ui.vfOpen=!ui.vfOpen;render();return}
   if(b.hasAttribute("data-ffopen")){ui.ffOpen=!ui.ffOpen;render();return}
   if(b.hasAttribute("data-ffclear")){ui.ff={cat:"",mp:"",per:"",mon:"",comp:""};render();return}
-  if(b.hasAttribute("data-vfclear")){ui.vf={cat:"",medio:"",desde:"",hasta:"",cuenta:"",grupo:""};render();return}
+  if(b.hasAttribute("data-vfclear")){ui.vf={cat:"",medio:"",desde:"",hasta:"",cuenta:"",grupo:"",tr:""};render();return}
   if(b.hasAttribute("data-editpres")){openPresForm();return}
   if(b.hasAttribute("data-indic")){openIndicadores();return}
   if(b.hasAttribute("data-ics")){exportarCalendario();return}
@@ -5470,6 +5473,7 @@ document.addEventListener("change",e=>{if(e.target.id==="histCat"){ui.histCat=e.
   if(e.target.id==="cfgIdioma"){try{localStorage.setItem("luka-idioma",e.target.value)}catch(_){}location.reload();return}
   if(e.target.id==="cfgDeshacer"){state.config={...(state.config||{}),deshacer:Number(e.target.value)};store.saveRegistro();toast(Number(e.target.value)?`${tx("Podrás deshacer durante {a} s",{a:e.target.value})}`:tx("Eliminar pedirá confirmación"));return}
   if(["ffCat","ffMp","ffPer","ffMon","ffComp"].includes(e.target.id)){const m={ffCat:"cat",ffMp:"mp",ffPer:"per",ffMon:"mon",ffComp:"comp"};ui.ff={...ui.ff,[m[e.target.id]]:e.target.value};render();return}
+  if(e.target.id==="vfTr"){ui.vf={...ui.vf,tr:e.target.checked?"1":""};render();return}
   if(["vfCat","vfMedio","vfDesde","vfHasta","vfCuenta","vfGrupo"].includes(e.target.id)){const m={vfCat:"cat",vfMedio:"medio",vfDesde:"desde",vfHasta:"hasta",vfCuenta:"cuenta",vfGrupo:"grupo"};ui.vf={...ui.vf,[m[e.target.id]]:e.target.value};render();return}
   if(e.target.dataset&&e.target.dataset.lock){const w=e.target.dataset.lock,on=e.target.checked,l={...lockCfg()};
     if(w==="on"){if(on){if(l.tel||l.pin){guardarLock({...l,on:true});toast(tx("Bloqueo activado"))}else{e.target.checked=false;elegirMetodo()}}else{guardarLock({...l,on:false});toast(tx("Bloqueo desactivado"))}return}
@@ -7265,7 +7269,7 @@ function cob62(g){if(!(g&&g.estado==="Activa"&&cobraEnMes(g,today)))return {ok:f
   if(g.correo&&gmailActivo62()){if(today<new Date(today.getFullYear(),today.getMonth(),dia+ESPERA62))return {ok:false,esp:true,dia};return {ok:true,sc:true,dia}}
   return {ok:true,dia}}
 /* tu parte de un fijo en un mes: la del correo si llegó (el monto real manda ese mes), si no la calculada */
-function pp62(g,d,c){c=c||calc(g,d);const r=g&&g.cobros&&g.cobros[mkey(d)];if(!r||!(c.conDesc>0))return c.pp;
+function pp62(g,d,c){c=c||calc(g,d);const r=g&&g.cobros&&g.cobros[mkey(d)];if(r&&r.sin)return 0;if(!r||!(c.conDesc>0))return c.pp;
   const real=toBaseEn(r.m,r.mon,r.f);return real>0?real*c.pp/c.conDesc:c.pp}
 const _gmMarcar62=gmMarcar;
 gmMarcar=function(id,e,info){const x=gmPend.find(y=>y.id===id);if(x)gmIds(x).forEach(quitarCobroCorreo);else quitarCobroCorreo(id);
@@ -8164,7 +8168,7 @@ function movsTc27(pags,ref){const out=[];let leer=false,sec="",intl=false;
       const vals=ia.map(i=>num27(tk[i].s));let m,cu=null,tot=null;
       if(ic>0){const p=tk[ic].s.split("/").map(Number),tras=ia.filter(i=>i>ic);m=tras.length?num27(tk[tras[tras.length-1]].s):vals[0];tot=vals[0];if(p[1]>1)cu=[p[0],p[1]]}
       else m=intl?vals[vals.length-1]:vals[0];
-      if(m==null||Math.abs(m)<0.005)continue;
+      if(m==null||Math.abs(m)<0.005){if(m!=null&&/dcto|descuento/i.test(d))out.d0=[...(out.d0||[]),d];continue}
       const fe=fecha27(tk[di].s,ref),D=sa27(d);let k;
       if(/traspaso deuda/.test(D))continue;
       if(intl){if(m<0&&/pago/.test(D))continue;k=m<0?"dev":"compra";out.push({f:fe,d,m:Math.abs(m)*(m<0?-1:1),usd:true,k,i:out.length});continue}
@@ -8256,8 +8260,8 @@ const NOM_CTA27={"BancoEstado":"CuentaRUT","Coopeuch":"Cuenta Vista"};
 const esBil27=b=>/copec pay|tapp|mach|mercado pago/i.test(b||"");
 function docTc27(m,pags,r,banco,texto){const c=tarjetaDoc27(pags,r,banco,texto);if(!c)return null;
   let desde=(r||{}).desde,hasta=(r||{}).hasta;if(!hasta){const p=periodo27(pags.flat());if(p){desde=p.desde;hasta=p.hasta}}if(!hasta)return null;
-  const movs=movsTc27(pags,hasta).map(({i,...x})=>x);if(!movs.length)return null;
-  return {id:m.id,t:"tc",cuentaId:c.id,banco,remit:gmDirDe(m.de),desde:desde||masD27(hasta,-30),hasta,vence:(r||{}).vence||"",total:(r||{}).total??null,leido:String(m.fecha||"").slice(0,10),movs,dec:{}}}
+  const raw=movsTc27(pags,hasta),movs=raw.map(({i,...x})=>x);if(!movs.length)return null;
+  return {id:m.id,t:"tc",cuentaId:c.id,banco,remit:gmDirDe(m.de),desde:desde||masD27(hasta,-30),hasta,vence:(r||{}).vence||"",total:(r||{}).total??null,leido:String(m.fecha||"").slice(0,10),movs,dec:{},...(raw.d0?{d0:raw.d0}:{})}}
 function docCta27(m,pags,banco){const x=leerCartola27(pags);if(!x||!x.movs.length)return null;const dig=digCuenta27(pags.flat()),remit=gmDirDe(m.de);
   if((cfgD().docsNo27||[]).includes(remit+"|"+dig))return null;const c=ctaDeDoc27(banco,dig);
   const a=sinAcento(decEnt(m.asunto||"")),nom=/cuentarut/.test(a)?"CuentaRUT":NOM_CTA27[banco]||(esBil27(banco)?banco:tx("Cuenta corriente"));
@@ -8361,13 +8365,15 @@ function comparar27(doc,ses){const c=cuentas().find(x=>x.id===doc.cuentaId);if(!
       ||buscar(mv,x=>x.t==="var"&&x.usd==null&&nombreParecido(nomMov27(mv.d),x.nom)&&Math.abs(dD27(mv.f,x.f))<=4);
     else x=buscar(mv,x=>{if(x.t==="cuota"||x.t==="ingf")return false;const dd=dD27(mv.f,x.f);
       if(x.t==="fijo")return Math.abs(dd)<=6&&x.ms.some(y=>iguales27(y,mv.m));
-      if(x.t==="pagotc"||x.t==="tr"||x.t==="giro"||x.t==="comp"||x.t==="ing"||x.t==="aviso")return iguales27(x.m,mv.m)&&Math.abs(dd)<=4;
+      if(x.t==="pagotc")return iguales27(x.m,mv.m)&&(Math.abs(dd)<=4||diasHab72(x.f,mv.f)<=3);
+      if(x.t==="tr"||x.t==="giro"||x.t==="comp"||x.t==="ing"||x.t==="aviso")return iguales27(x.m,mv.m)&&Math.abs(dd)<=4;
       return iguales27(x.m,mv.m)&&dd>=-4&&dd<=6});
     if(!x&&mv.m<0&&!tc)x=buscar(mv,x=>x.t==="ingf"&&x.mes===mv.f.slice(0,7)&&Math.abs(x.m-mv.m)<=Math.abs(x.m)*.01);
     if(x){usar(x);const v=x.v,notas={fijo:x.g&&x.g.correo?tx("Gasto fijo"):tx("Gasto fijo confirmado"),pagotc:tx("Pago de la tarjeta"),tr:tx("Traspaso entre tus cuentas"),giro:tx("Giro"),comp:tx("Cuentas con otros"),ingf:tx("Ingreso fijo"),ing:tx("Ingreso"),aviso:gmLbl(x.l)};
       const nota=x.t==="var"?(mv.usd?tx("Compra en dólares"):nPers(v)>1?tx("Compartido: el estado trae el total"):v.doc27&&v.auto27?tx("Anotado solo"):ct(v.categoria)):notas[x.t]||"";
       out.push({...it,g:"c",nota,v,gf:x.g});return}
     /* lo decidido en la revisión que no crea nada */
+    if(dc&&dc.e==="agr"&&dc.pt&&(state.pagosTc||[]).some(p=>p.id===dc.pt)){out.push({...it,g:dc.t>=T?dc.g:"c",hecho:gmLbl(dc.l),nota:gmLbl(dc.l)});return}
     if(dc&&["no","dejar","devok","bien","ignorar"].includes(dc.e)){out.push({...it,g:dc.t>=T?dc.g:"c",hecho:gmLbl(dc.l),nota:gmLbl(dc.l)});return}
     resto.push(it)});
   /* monto distinto: el mismo comercio (o el mismo fijo) cerca de la fecha; se emparejan primero los más cercanos */
@@ -8505,10 +8511,10 @@ function htmlDoc27(doc){const r=comparar27(doc,true);if(!r)return "";const c=r.c
     const lote=conSug.filter(o=>!o.hecho),tot=lote.reduce((a,o)=>a+(o.mv.usd?toBaseEn(o.mv.m,"USD",o.mv.f):o.mv.m),0);
     cuerpo=fl.length?`${notaSin27(c,true)}${notaMes27(doc,fl)}<div>
       ${conSug.length?`${sub(tx("Con categoría sugerida"),conSug)}<ul class="list d7-list">${conSug.map(li).join("")}</ul>${lote.length?`<div class="d7-lote"><button type="button" class="btn-p" data-d7lote>${lote.length>1?esc(tx("Agregar las {a} con su categoría",{a:lote.length})):esc(tx("Agregar con su categoría"))}</button><p>${esc(tx("{a} en total · puedes deshacerlo",{a:clp(tot)}))}</p></div>`:""}`:""}
-      ${uno.length?`${sub(tx("Para decidir una por una"),uno)}<ul class="list d7-list">${uno.map(li).join("")}</ul>`:""}
+      ${uno.length?`${sub(tx("Para decidir una por una"),uno)}<ul class="list d7-list d74-sep">${uno.map(li).join("")}</ul>`:""}
       ${bco.length?`${sub(tx("Cobros del banco"),bco)}<ul class="list d7-list">${bco.map(o=>`<li>${filaDoc27(doc,o)}</li>`).join("")}</ul>${bco.some(o=>!o.hecho)?`<label class="d7-sw"><span>${tx("Hacer lo mismo con los próximos")}</span><span class="switch"><input type="checkbox" id="d7BancoSiempre" ${cfgD().banco27===false?"":"checked"}><span></span></span></label><div class="d7-grid"><button type="button" class="btn-s" data-d7banco>${esc(tx("Anotar como «{a}»",{a:ct(CAT_BANCO)}))}</button></div>`:""}`:""}</div>
       ${!n.f?vacio(tx("Listo: todo registrado."),"f"):""}`:vacio(tx("Nada sin registrar."),"f")}
-  else if(sel==="r"){const rv=it.filter(o=>o.g==="r");cuerpo=`${notaSin27(c,false)}${rv.length?`<ul class="list d7-list">${rv.map(li).join("")}</ul>${!n.r?vacio(tx("Listo: nada más que revisar."),"r"):""}${doc.t==="tc"?`<p class="d7-pie">${tx("No se revisan las compras de los 3 días antes del cierre: pueden salir en el próximo estado.")}</p>`:""}`:vacio(tx("Nada para revisar."),"r")}`}
+  else if(sel==="r"){const rv=it.filter(o=>o.g==="r");cuerpo=`${notaSin27(c,false)}${rv.length?`<ul class="list d7-list d74-sep">${rv.map(li).join("")}</ul>${!n.r?vacio(tx("Listo: nada más que revisar."),"r"):""}${doc.t==="tc"?`<p class="d7-pie">${tx("No se revisan las compras de los 3 días antes del cierre: pueden salir en el próximo estado.")}</p>`:""}`:vacio(tx("Nada para revisar."),"r")}`}
   else{const l=it.filter(o=>o.g==="c");cuerpo=`${notaSin27(c,false)}<ul class="list d7-list">${l.map(o=>`<li>${filaDoc27(doc,o)}</li>`).join("")}</ul>${pie27(doc)}`}
   const listo=!n.f&&!n.r?`<div class="d7-nota d7-borde">${I27.ok}<span><b>${tx("Listo: todo cuadra.")}</b> ${txn(n.c,"1 movimiento revisado.","{n} movimientos revisados.")}</span></div>`:"";
   return `<div id="d7rev" data-doc="${esc(doc.id)}">${cabDoc27(doc)}${listo}${cas}<div id="d7grp" role="region" aria-label="${esc(tx(GRP27[sel][0]))}">${cuerpo}</div><div class="actions" style="margin-top:14px"><button type="button" class="btn-s grow" data-close>${tx("Decidir después")}</button></div></div>`}
@@ -8531,10 +8537,9 @@ const cuenta27=()=>[Object.values(state.vars).flat().length,state.gastos.length,
 function esperar27(doc,id,l,g){ui.esp27={doc:doc.id,id,l,g,n:cuenta27()}}
 /* si el formulario se cierra sin guardar nada, la revisión no se vuelve a abrir más tarde */
 const _closeSheet27=closeSheet;
-closeSheet=function(...a){const r=_closeSheet27.apply(this,a);const e=ui.esp27;if(e)setTimeout(()=>{if(ui.esp27===e&&!sheetAbierta()&&cuenta27()===e.n)ui.esp27=null},0);return r};
+closeSheet=function(...a){const r=_closeSheet27.apply(this,a);const e=ui.esp27;if(e)setTimeout(()=>{if(ui.esp27===e&&!$("#vForm"))fin27e74()},0);return r};
 const _render27=render;
-render=function(...a){const x=_render27.apply(this,a);try{const e=ui.esp27;if(e&&!sheetAbierta()){ui.esp27=null;const d=docs27()[e.doc];
-      if(d){if(cuenta27()!==e.n){marcar27(d,e.id,"agr",e.l,e.g);store.saveRegistro()}setTimeout(()=>{if(!sheetAbierta())abrirDoc27(d.id,2)},320)}}}catch(err){console.error(err)}
+render=function(...a){const x=_render27.apply(this,a);try{if(ui.esp27&&!$("#vForm"))fin27e74()}catch(err){console.error(err)}
   try{despues27()}catch(err){console.error(err)}return x};
 
 /* ---------- acciones ---------- */
@@ -8546,9 +8551,9 @@ function agregarVars27(doc,l,msgFn){const vs=l.map(o=>varDeMov27(doc,o.mv,o.cat|
   toast27(msgFn(vs),()=>{deshacerVars27(vs);l.forEach(o=>{if(doc.dec)delete doc.dec[o.id]});store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()})}
 const subeTxt27=vs=>{const por={};vs.forEach(v=>{if(v.fecha.slice(0,7)<mkey(today)){const k=v.fecha.slice(0,7);por[k]=(por[k]||0)+vBase(v)}});const ks=Object.keys(por).sort();
   return ks.length?" · "+ks.map(k=>tx("{a} sube {b}",{a:mesM(keyToDate(k).getMonth()),b:clp(por[k])})).join(", "):""};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[data-d7sel],[data-d7a],[data-d7lote],[data-d7banco],[data-d7ed],[data-d7nok],[data-d7nno],[data-d7esmia]");if(!b)return;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[data-d7sel],[data-d7a],[data-d7lote],[data-d7banco],[data-d7ed],[data-d7nok],[data-d7nno],[data-d7esmia]");if(!b)return;if(!b.hasAttribute("data-d7sel")&&toque74(b,e))return;
   e.preventDefault();e.stopImmediatePropagation();const ds=b.dataset,w=b.closest("[data-doc]"),doc=w?docs27()[w.dataset.doc]:null;
-  if(ds.d7rev){if(sheetAbierta())swapDir="izq";abrirDoc27(ds.d7rev);return}
+  if(ds.d7rev){if(sheetAbierta()&&hojaFn&&!$("#d7rev")&&!$("#d72fic"))pendHija={f:hojaFn,id:hojaId};else if(sheetAbierta())swapDir="izq";abrirDoc27(ds.d7rev);return}
   if(!doc)return;
   if(ds.d7sel){ui.sel27=ds.d7sel;abrirDoc27(doc.id,1);const g=$("#d7grp"),sh=$(".sheet");if(g&&sh&&g.getBoundingClientRect().top>innerHeight*.6)g.scrollIntoView({block:"start",behavior:"smooth"});const q=$(`[data-d7sel="${ds.d7sel}"]`);if(q)q.focus();return}
   if(b.matches("[data-d7nok],[data-d7esmia],[data-d7nno]")){const key=doc.remit+"|"+doc.dig;
@@ -8565,7 +8570,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[da
     agregarVars27(doc,l.map(o=>({...o,cat:CAT_BANCO})),()=>siempre?tx("En {a} · los próximos, solos",{a:ct(CAT_BANCO)}):tx("En {a}",{a:ct(CAT_BANCO)}));return}
   const o=r.it.find(x=>x.id===(ds.id||ds.d7ed));if(!o)return;const mv=o.mv,acc=ds.d7a||"editar";
   const plantilla=()=>({_cambio:true,descripcion:nomMov27(mv.d)||mv.d,monto:Math.abs(mv.m),moneda:mv.usd?"USD":"CLP",fecha:mv.f,medio:doc.t==="tc"?"Crédito":acc==="cat"&&o.s==="tr"?"Transferencia":"Débito",cuenta:c.nombre,cuentaId:c.id,categoria:o.cat||undefined,notas:doc.t==="tc"?tx("Del estado de cuenta"):tx("De la cartola")});
-  const abrirForm=(fn,l)=>{closeSheet(true);esperar27(doc,o.id,l,o.g);setTimeout(fn,260)};
+  const abrirForm=(fn,l)=>{esperar27(doc,o.id,l,o.g);if(hojaFn)pendHija={f:hojaFn,id:hojaId};fn()};
   const hecho=(e2,l)=>{marcar27(doc,o.id,e2,l,o.g);store.saveRegistro();abrirDoc27(doc.id,1);render()};
   if(acc==="editar"||acc==="cat"){abrirForm(()=>openVarForm(null,null,plantilla()),tx("Agregada"));return}
   if(acc==="no"||acc==="ignorar"){hecho(acc,o.s==="ing"?"No es un ingreso":acc==="ignorar"?"Ignorado":"No es un gasto");return}
@@ -8574,7 +8579,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[da
   if(acc==="usar"){if(o.s==="fijomonto"&&o.gf){const g=state.gastos.find(x=>x.id===o.gf.id);if(g){const k=mv.f.slice(0,7);g.cobros={...(g.cobros||{}),[k]:{f:mv.f,m:mv.m,mon:"CLP",id:"d7:"+doc.id+":"+o.id}}}}
     else if(o.v){const k=o.v.fecha.slice(0,7);state.vars[k]=(state.vars[k]||[]).map(v=>v.id===o.v.id?{...v,monto:mv.m,moneda:"CLP"}:v);store.saveMes(k)}
     hecho("agr",tx("Ahora {a}",{a:clp(mv.m)}));return}
-  if(acc==="cambiar"){const v=o.v,k=v.fecha.slice(0,7);closeSheet(true);esperar27(doc,o.id,tx("Medio de pago cambiado"),"r");setTimeout(()=>openVarForm(v.id,k),260);return}
+  if(acc==="cambiar"){const v=o.v,k=v.fecha.slice(0,7);esperar27(doc,o.id,tx("Medio de pago cambiado"),"r");if(hojaFn)pendHija={f:hojaFn,id:hojaId};openVarForm(v.id,k);return}
   if(acc==="cuotas"){const [n,N]=mv.cu,sg=catSug27(mv.d)||{cat:"Otro"},v=varDeMov27(doc,{...mv,m:mv.tot&&mv.tot>mv.m*1.5?mv.tot:mv.m*N},sg.cat,sg.sub);v.cuotas=N;const k=v.fecha.slice(0,7);
     state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k);marcar27(doc,o.id,"agr",tx("Anotada en {a} cuotas",{a:N}),"f");store.saveRegistro();abrirDoc27(doc.id,1);render();
     toast27(tx("Anotada en {a} cuotas",{a:N}),()=>{deshacerVars27([v]);delete doc.dec[o.id];store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()});return}
@@ -8850,10 +8855,10 @@ htmlDoc27=function(doc){const r=comparar27(doc,true);if(!r)return "";const c=r.c
     const lote=conSug.filter(o=>!o.hecho),tot=lote.reduce((a,o)=>a+(o.mv.usd?toBaseEn(o.mv.m,"USD",o.mv.f):o.mv.m),0);
     cuerpo=fl.length?`${notaSin27(c,true)}${notaMes27(doc,fl)}<div>
       ${conSug.length?`${sub(tx("Con categoría sugerida"),conSug)}${lote.length?`<div class="d7-lote d72-lote"><button type="button" class="btn-p" data-d7lote>${lote.length>1?esc(tx("Agregar las {a} con su categoría",{a:lote.length})):esc(tx("Agregar con su categoría"))}</button><p>${esc(tx("{a} en total · puedes deshacerlo",{a:clp(tot)}))}</p></div>`:""}<ul class="list d7-list">${conSug.map(o=>`<li>${filaDoc72(doc,o)}</li>`).join("")}</ul>`:""}
-      ${uno.length?`${sub(tx("Para decidir una por una"),uno)}<ul class="list d7-list">${uno.map(li).join("")}</ul>`:""}
+      ${uno.length?`${sub(tx("Para decidir una por una"),uno)}<ul class="list d7-list d74-sep">${uno.map(li).join("")}</ul>`:""}
       ${bco.length?`${sub(tx("Cobros del banco"),bco)}<ul class="list d7-list">${bco.map(o=>`<li>${filaDoc72(doc,o)}</li>`).join("")}</ul>${bco.some(o=>!o.hecho)?`<label class="d7-sw"><span>${tx("Hacer lo mismo con los próximos")}</span><span class="switch"><input type="checkbox" id="d7BancoSiempre" ${cfgD().banco27===false?"":"checked"}><span></span></span></label><div class="d7-grid"><button type="button" class="btn-s" data-d7banco>${esc(tx("Anotar como «{a}»",{a:ct(CAT_BANCO)}))}</button></div>`:""}`:""}</div>
       ${!n.f?vacio(tx("Listo: todo registrado."),"f"):""}`:vacio(tx("Nada sin registrar."),"f")}
-  else if(sel==="r"){const rv=it.filter(o=>o.g==="r");cuerpo=`${notaSin27(c,false)}${rv.length?`<ul class="list d7-list">${rv.map(li).join("")}</ul>${!n.r?vacio(tx("Listo: nada más que revisar."),"r"):""}${doc.t==="tc"?`<p class="d7-pie">${tx("No se revisan las compras de los 3 días antes del cierre: pueden salir en el próximo estado.")}</p>`:""}`:vacio(tx("Nada para revisar."),"r")}`}
+  else if(sel==="r"){const rv=it.filter(o=>o.g==="r");cuerpo=`${notaSin27(c,false)}${rv.length?`<ul class="list d7-list d74-sep">${rv.map(li).join("")}</ul>${!n.r?vacio(tx("Listo: nada más que revisar."),"r"):""}${doc.t==="tc"?`<p class="d7-pie">${tx("No se revisan las compras de los 3 días antes del cierre: pueden salir en el próximo estado.")}</p>`:""}`:vacio(tx("Nada para revisar."),"r")}`}
   else{const l=it.filter(o=>o.g==="c");cuerpo=`${notaSin27(c,false)}<ul class="list d7-list">${l.map(o=>`<li>${filaDoc72(doc,o)}</li>`).join("")}</ul>${pie27(doc)}`}
   const listo=!n.f&&!n.r?`<div class="d7-nota d7-borde">${I27.ok}<span><b>${tx("Listo: todo cuadra.")}</b> ${txn(n.c,"1 movimiento revisado.","{n} movimientos revisados.")}</span></div>`:"";
   const per=tx("del {a} al {b}",{a:fC27(doc.desde),b:fC27(doc.hasta)}),dg=digDoc27(doc);
@@ -8878,7 +8883,7 @@ function htmlFicha72(doc,o){const mv=o.mv,c=cuentas().find(x=>x.id===doc.cuentaI
     <div class="actions" style="margin-top:10px"><button type="button" class="btn-s grow" data-d72volver>${tx("Volver a la revisión")}</button></div></div>`}
 function abrirFicha72(id,oid){const doc=docs27()[id];if(!doc)return;const r=comparar27(doc,true);if(!r)return;const o=r.it.find(x=>x.id===oid);if(!o){abrirDoc27(id,2);return}
   swapDir="izq";openSheet(htmlFicha72(doc,o));hojaFn=()=>abrirFicha72(id,oid)}
-addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-d72fic],[data-d72volver],[data-d7a='una72'],[data-d7a='pagotc72'],[data-d7ed],[data-d7a='cat'],[data-d7a='editar'],[data-d7a='dev']");if(!b)return;
+addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-d72fic],[data-d72volver],[data-d7a='una72'],[data-d7a='pagotc72'],[data-d7ed],[data-d7a='cat'],[data-d7a='editar'],[data-d7a='dev']");if(!b)return;if(toque74(b,e))return;
   const w=b.closest("[data-doc]"),doc=w?docs27()[w.dataset.doc]:null;if(!doc)return;e.preventDefault();e.stopImmediatePropagation();
   if(b.dataset.d72fic){abrirFicha72(doc.id,b.dataset.d72fic);return}
   if(b.dataset.d72volver!==undefined){swapDir="der";abrirDoc27(doc.id,2);return}
@@ -8886,7 +8891,7 @@ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-d
   if(b.dataset.d7ed!==undefined||b.dataset.d7a==="cat"||b.dataset.d7a==="editar"){const mv=o.mv,c=r.c;if(!mv)return;
     const n=notasMov73(doc,mv);
     const pl={_cambio:true,descripcion:nomDoc72(mv.d),monto:Math.abs(mv.m),moneda:mv.usd?"USD":"CLP",fecha:mv.f,medio:doc.t==="tc"?"Crédito":b.dataset.d7a==="cat"&&o.s==="tr"?"Transferencia":"Débito",cuenta:c.nombre,cuentaId:c.id,categoria:o.cat||undefined,notas:n,...(mv.gm?{_gmail:mv.gm}:{}),...(mv.gm&&mv.h?{hora:mv.h}:{})};
-    closeSheet(true);esperar27(doc,o.id,tx("Agregada"),o.g);setTimeout(()=>openVarForm(null,null,pl),260);return}
+    esperar27(doc,o.id,tx("Agregada"),o.g);if(hojaFn)pendHija={f:hojaFn,id:hojaId};openVarForm(null,null,pl);return}
   if(b.dataset.d7a==="dev"){const mv=o.mv;if(!mv)return;const sg=/pasaje|\bqr\b|\bbus\b|metro|recorrido/i.test(sinAcento(mv.d||""))?{cat:"Transporte"}:catSug27(mv.d)||{cat:"Otro"};
     const v=varDeMov27(doc,mv,sg.cat,sg.sub);v.monto=-Math.abs(mv.m);v.descripcion=tx("Devolución {a}",{a:nomDoc72(mv.d)});const k=v.fecha.slice(0,7);state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k);
     marcar27(doc,o.id,"agr","Devolución anotada","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
@@ -8896,7 +8901,7 @@ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-d
     let pid="pt27_"+doc.id+"_"+o.id;if(p&&p.p.k==="pt"){const pt=(state.pagosTc||[]).find(z=>z.id===p.p.id);if(pt){pt.origen=r.c.nombre;pid=pt.id}}
     else state.pagosTc=[...(state.pagosTc||[]).filter(q=>q.id!==pid),{id:pid,fecha:mv.f,hora:mv.h||"",monto:mv.m,cuentaId:t.id,tarjeta:t.nombre,dig:t.dig||"",origen:r.c.nombre}];
     if(o.gm)gmMarcar(o.gm.id,"t",{l:"Pago de tarjeta",ref:{k:"tc72",id:pid}});
-    marcar27(doc,o.id,"agr",tx("Pago de {a}",{a:t.nombre}),"f");cfgD().pagoTr72=1;store.saveRegistro();abrirDoc27(doc.id,1);render();toast(tx("Pago de la {a}",{a:t.nombre}));return}},true);
+    marcar27(doc,o.id,"agr",tx("Pago de la {a}",{a:t.nombre}),"f");doc.dec[o.id].pt=pid;cfgD().pagoTr72=1;store.saveRegistro();abrirDoc27(doc.id,1);render();toast(tx("Pago de la {a}",{a:t.nombre}));return}},true);
 
 /* ---------- 3: la tarjeta que no avisa sus compras: pie de una línea con ⓘ ----------
    Sin monto: «ⓘ Con el estado de cuenta» y el cierre a la derecha (con letra grande o si no cabe, «Con el estado»). Con monto (compras
@@ -9169,10 +9174,10 @@ htmlDoc27=function(doc){const r=comparar27(doc,true);if(!r)return "";const c=r.c
     const lote=conSug.filter(o=>!o.hecho),tot=lote.reduce((a,o)=>a+(o.mv.usd?toBaseEn(o.mv.m,"USD",o.mv.f):o.mv.m),0);
     cuerpo=fl.length?`${notaSin27(c,true)}${notaMes27(doc,fl)}<div>
       ${conSug.length?`${sub(tx("Con categoría sugerida"),conSug)}${lote.length?`<div class="d7-lote d72-lote"><button type="button" class="btn-p" data-d7lote>${lote.length>1?esc(tx("Agregar las {a} con su categoría",{a:lote.length})):esc(tx("Agregar con su categoría"))}</button><p>${esc(tx("{a} en total · puedes deshacerlo",{a:clp(tot)}))}</p></div>`:""}<ul class="list d7-list">${conSug.map(o=>`<li>${filaDoc73(doc,o)}</li>`).join("")}</ul>`:""}
-      ${uno.length?`${sub(tx("Para decidir una por una"),uno)}<ul class="list d7-list">${uno.map(li).join("")}</ul>`:""}
+      ${uno.length?`${sub(tx("Para decidir una por una"),uno)}<ul class="list d7-list d74-sep">${uno.map(li).join("")}</ul>`:""}
       ${bco.length?`${sub(tx("Cobros del banco"),bco)}<ul class="list d7-list">${bco.map(o=>`<li>${filaDoc73(doc,o)}</li>`).join("")}</ul>${bco.some(o=>!o.hecho)?`<label class="d7-sw"><span>${tx("Hacer lo mismo con los próximos")}</span><span class="switch"><input type="checkbox" id="d7BancoSiempre" ${cfgD().banco27===false?"":"checked"}><span></span></span></label><div class="d7-grid"><button type="button" class="btn-s" data-d7banco>${esc(tx("Anotar como «{a}»",{a:ct(CAT_BANCO)}))}</button></div>`:""}`:""}</div>
       ${!n.f?vacio(tx("Listo: todo registrado."),"f"):""}`:vacio(tx("Nada sin registrar."),"f")}
-  else if(sel==="r"){const rv=it.filter(o=>o.g==="r");cuerpo=`${notaSin27(c,false)}${rv.length?`<ul class="list d7-list">${rv.map(li).join("")}</ul>${!n.r?vacio(tx("Listo: nada más que revisar."),"r"):""}${doc.t==="tc"?`<p class="d7-pie">${tx("No se revisan las compras de los 3 días antes del cierre: pueden salir en el próximo estado.")}</p>`:""}`:vacio(tx("Nada para revisar."),"r")}`}
+  else if(sel==="r"){const rv=it.filter(o=>o.g==="r");cuerpo=`${notaSin27(c,false)}${rv.length?`<ul class="list d7-list d74-sep">${rv.map(li).join("")}</ul>${!n.r?vacio(tx("Listo: nada más que revisar."),"r"):""}${doc.t==="tc"?`<p class="d7-pie">${tx("No se revisan las compras de los 3 días antes del cierre: pueden salir en el próximo estado.")}</p>`:""}`:vacio(tx("Nada para revisar."),"r")}`}
   else{const l=it.filter(o=>o.g==="c");cuerpo=`${notaSin27(c,false)}<ul class="list d7-list">${l.map(o=>`<li>${filaDoc73(doc,o)}</li>`).join("")}</ul>${pie27(doc)}`}
   const listo=!n.f&&!n.r?`<div class="d7-nota d7-borde">${I27.ok}<span><b>${tx("Listo: todo cuadra.")}</b> ${txn(n.c,"1 movimiento revisado.","{n} movimientos revisados.")}</span></div>`:"";
   const per=tx("del {a} al {b}",{a:fC27(doc.desde),b:fC27(doc.hasta)}),dg=digDoc27(doc);
@@ -9192,7 +9197,7 @@ try{document.fonts.ready.then(ajCas73)}catch(e){}
 tarjDoc27=function(d){const ttl=`${I27.doc}<span>${esc(tipoDoc27(d))} · <b>${esc(mesDoc27(d))}</b></span>`,nom=`<span class="t">${esc(nomDoc27(d))}</span>`,rev=`<span class="r73-rev">${tx("Revisar")} ›</span>`;
   if(!d.cuentaId)return `<div class="cf d7-doc r73-doc"><button class="cf-cuerpo" data-d7rev="${esc(d.id)}"><span class="q">${ttl}</span>${nom}<span class="d7-l d7-cta">${esc(tx("{a} · cuenta que no está en Luka",{a:d.banco}))}</span><span class="pend-sug">${txn(d.movs.length,"1 movimiento","{n} movimientos")}</span>${rev}</button></div>`;
   const n=n27(comparar27(d)),ls=[n.f&&n.r?`<span class="d7-l d7av">${I27.ojo}${txn(n.r,"1 para revisar","{n} para revisar")}</span>`:"",`<span class="d7-l d7ok">${I27.ok}${txn(n.c,"1 cuadra","{n} cuadran")}</span>`].filter(Boolean);
-  return `<div class="cf d7-doc r73-doc"><button class="cf-cuerpo" data-d7rev="${esc(d.id)}"><span class="q">${ttl}</span>${nom}<span class="d7-big">${n.f?txn(n.f,"1 sin registrar","{n} sin registrar"):txn(n.r,"1 para revisar","{n} para revisar")}</span><span class="r73-ls">${ls.join('<span class="r73-pt" aria-hidden="true">·</span>')}</span>${rev}</button></div>`};
+  return `<div class="cf d7-doc r73-doc"><button class="cf-cuerpo" data-d7rev="${esc(d.id)}"><span class="q">${ttl}</span>${nom}<span class="d7-big">${n.f?I27.mas+`<span>${txn(n.f,"1 sin registrar","{n} sin registrar")}</span>`:I27.ojo+`<span>${txn(n.r,"1 para revisar","{n} para revisar")}</span>`}</span><span class="r73-ls">${ls.join('<span class="r73-pt" aria-hidden="true">·</span>')}</span>${rev}</button></div>`};
 
 /* ---------- 3: ficha de un movimiento con el diseño de Por confirmar ---------- */
 INFO.cartola73=[tx("En la cartola"),tx("Es el día en que el banco procesó la compra. Suele ser uno o dos días hábiles después, y si compraste a fin de mes puede caer en el mes siguiente. Luka la anota con la fecha y hora del correo, que es cuando compraste de verdad.")];
@@ -9231,7 +9236,7 @@ htmlFicha72=function(doc,o){const mv=o.mv,c=cuentas().find(x=>x.id===doc.cuentaI
   if(acc&&!mv)acc=acc.replace(/<p class="d7-q">[\s\S]*?<\/p>/,"");
   if(acc){acc=acc.replace(/<div class="d7-acc( d7-acc0)?">/g,'<div class="d7-acc r73-acc">');if(!/class="btn-p"/.test(acc))acc=acc.replace('class="btn-s"','class="btn-p"')}
   const estado=o.g==="c"||o.hecho?`<span class="d7-tag d7ok">${I27.ok}${esc(o.hecho||tx("Cuadra"))}</span>`:"";
-  const dd=f=>`<dt>${esc(f[0])}${f[2]?ib(f[2]):""}</dt><dd${f[3]?' class="r73-txt"':""}>${esc(f[1])}</dd>`;
+  const dd=f=>`<div class="kv74r${f[0]===tx("Cuenta")||f[0]===tx("Tarjeta")?" kv74-np":""}"><dt>${esc(f[0])}${f[2]?ib(f[2]):""}</dt><dd${f[3]?' class="r73-txt"':""}>${esc(f[1])}</dd></div>`;
   return `<div id="d72fic" class="r73-fic" data-doc="${esc(doc.id)}" data-o="${esc(o.id)}"><h3 class="tit-f">${esc(tit)}</h3><p class="tit-sub">${esc(subt)}</p>
     <div class="pc-card"><b class="n pc-monto${mv&&mv.m<0?" saldo-pos":""}">${monto}</b><dl class="kv">${kv.filter(f=>f[1]).map(dd).join("")}</dl>${estado}</div>
     ${acc?`<div class="d72-acc">${acc}</div>`:""}
@@ -9296,6 +9301,382 @@ nav.bottom button[aria-current="true"] .ico,#ajBtn[aria-pressed="true"],.ap-swat
 .et73 .chip-todos{flex:none;min-height:48px;padding:0 18px}
 </style>`);
 /* ===================== fin 2.73 ===================== */
+/* ===================== Luka 2.74 ===================== */
+/* Detalles anotados usando la 2.73 (decididos el 7 dic; detalle en decisiones-luka.md, «7 dic 2026 — Detalles anotados usando la 2.73»). */
+
+/* ---------- 3: traspasos entre tus cuentas en Variables y en la hoja de cada cuenta ----------
+   Ícono ⇄ en gris, monto en gris y «Traspaso · no es un gasto» debajo; no suman al total del día ni del mes. En Variables van entre los gastos
+   de su día; el filtro «Solo traspasos» muestra solo los traspasos. En la hoja de una cuenta, la fila nombra solo la otra cuenta. */
+const TR74_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l4 4-4 4"/><path d="M20 7H8"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h12"/></svg>';
+const trMes74=k=>traspasos().filter(t=>(t.fecha||"").startsWith(k));
+const trEtq74=t=>t.ahorro?tx("Ahorro · no es un gasto"):tx("Traspaso · no es un gasto");
+const trMonto74=t=>t.moneda&&t.moneda!==base()?montoOrig(t.monto,t.moneda):clp(t.monto);
+function rowTr74(t,o){o=o||{};const id=o.cuenta;
+  const tt=id?(t.desde===id?tx("Hacia {a}",{a:nomCta(t.hacia)}):tx("Desde {a}",{a:nomCta(t.desde)})):`${nomCta(t.desde)} → ${nomCta(t.hacia)}`;
+  const sub=[o.fecha?fmtD(t.fecha):"",trEtq74(t)].filter(Boolean).join(" · "),sg=id?(t.hacia===id?"+":"−"):"";
+  return `<li><button class="row btn tr74" data-tredit="${t.id}"><div class="av av-tr74" aria-hidden="true">${TR74_SVG}</div><div class="mid"><div class="t">${esc(tt)}</div><div class="s">${esc(sub)}</div></div><div class="amt">${sg}${trMonto74(t)}</div></button></li>`}
+/* coincide con la búsqueda y los filtros de Variables (los traspasos no tienen categoría, medio de pago ni grupo) */
+function trPasa74(t,q,f){if(f.cat||f.medio||f.grupo)return false;if(f.desde&&t.fecha<f.desde)return false;if(f.hasta&&t.fecha>f.hasta)return false;
+  if(f.cuenta&&t.desde!==f.cuenta&&t.hacia!==f.cuenta)return false;
+  return !q||sinAcento([nomCta(t.desde),nomCta(t.hacia),t.nota||"",t.ahorro?tx("Ahorro"):tx("Traspaso")].join(" ")).includes(q)}
+
+/* ---------- 2: el anillo centrado respecto de las 4 filas («Ver montos» va arriba y no lo empuja) ---------- */
+const _ajustarCat74=ajustarCat;
+ajustarCat=function(){_ajustarCat74();document.querySelectorAll("#view .fcat-cuerpo").forEach(c=>{const iz=c.querySelector(".fcat-izq"),vm=iz&&iz.querySelector(".ver-mp");if(!iz)return;iz.style.paddingBottom="";
+  if(!vm||c.classList.contains("apilada")||getComputedStyle(c).gridTemplateColumns.split(" ").length<2)return;
+  const dn=iz.querySelector(".donut");if(!dn)return;const a=dn.getBoundingClientRect().top-iz.getBoundingClientRect().top;if(a>0)iz.style.paddingBottom=Math.round(a)+"px"})};
+
+/* ---------- 7 y 8: medidas que dependen del texto, dentro de las hojas ----------
+   7: en la revisión, una línea fina entre cada movimiento con sus botones que empieza donde empieza el texto.
+   8: en la ficha, una fila cuyo texto no cabe en una línea junto a su etiqueta pasa a la forma apilada (etiqueta arriba, texto abajo a todo el
+   ancho); «Cuenta» / «Tarjeta» no se parte nunca: o cabe en una línea junto a la etiqueta o pasa entera a la forma apilada. */
+function ajHojas74(){const m=document.getElementById("modal");if(!m)return;
+  m.querySelectorAll(".d74-sep").forEach(ul=>{const li=ul.querySelector(":scope>li"),mid=li&&li.querySelector(".row .mid");if(!mid)return;
+    const off=Math.round(mid.getBoundingClientRect().left-li.getBoundingClientRect().left);if(off>0&&ul.style.getPropertyValue("--d74-off")!==off+"px")ul.style.setProperty("--d74-off",off+"px")});
+  m.querySelectorAll(".kv74r").forEach(r=>{r.classList.remove("ap74");r.classList.add("mide74");const sale=r.scrollWidth>r.clientWidth+1;r.classList.remove("mide74");if(sale)r.classList.add("ap74")})}
+{let pend=0;const pide=()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;try{ajHojas74()}catch(e){console.error(e)}})};
+  const m=document.getElementById("modal");if(m&&window.MutationObserver)new MutationObserver(pide).observe(m,{childList:true,subtree:true});
+  addEventListener("resize",pide);try{document.fonts.ready.then(pide)}catch(_){}}
+
+/* ---------- 18: el + con texto: «Agregar» arriba y «gasto o ingreso» abajo, más chico, en todos los tamaños de texto ---------- */
+fab72=function(){const f=fab67();if(!f||!fabTxt72)return;
+  if(!sonda67){sonda67=document.createElement("div");sonda67.className="fab r67-sonda";sonda67.setAttribute("aria-hidden","true");document.body.appendChild(sonda67)}
+  const arriba=ui.tab==="inicio"&&window.scrollY<=8&&!sheetAbierta()&&!document.body.classList.contains("kp-open");
+  if(!arriba){if(f.classList.contains("f72-largo")){f.classList.remove("f72-largo");f.style.removeProperty("--f72w");f.setAttribute("aria-label",ui.tab==="gastos"?tx("Agregar gasto fijo"):tx("Agregar gasto variable"))}return false}
+  const largo=tx("Agregar gasto o ingreso"),h=`<b class="f74-a">${esc(tx("Agregar"))}</b><span class="f74-b">${esc(tx("gasto o ingreso"))}</span>`;
+  /* el contenido solo se cambia si es otro (cambiarlo dispararía los observadores de cambios) */
+  if(fabTxt72.innerHTML!==h)fabTxt72.innerHTML=h;const w=fabTxt72.scrollWidth;
+  f.style.setProperty("--f72w",Math.ceil(46+w+20)+"px");f.classList.remove("r67-tab");f.classList.add("f72-largo");f.setAttribute("aria-label",largo);return true};
+
+/* ---------- 20: la fecha con la hora: «5 dic · 20:36» si «vie 05/12/26 · 20:36» no cabe ---------- */
+const _fechaCorta74=fechaCorta;
+fechaCorta=function(d,corta){if(corta!==3)return _fechaCorta74(d,corta);
+  if(LANG!=="es"){try{return new Intl.DateTimeFormat(LOCD,{day:"numeric",month:"short",...(d.getFullYear()!==today.getFullYear()?{year:"numeric"}:{})}).format(d).replace(/\./g,"")}catch(e){return _fechaCorta74(d,2)}}
+  return d.getDate()+" "+mes3(d.getMonth()).toLowerCase().replace(/\.$/,"")+(d.getFullYear()!==today.getFullYear()?" "+d.getFullYear():"")};
+
+/* ---------- 10: los avisos flotantes, sobre la barra de pestañas (con letra grande la barra es más alta) ---------- */
+function bajoToast74(){const n=document.querySelector("nav.bottom");if(!n)return;const r=n.getBoundingClientRect();if(!r.height||r.top>=innerHeight)return;
+  const b=Math.max(0,Math.round(innerHeight-r.top+8));document.querySelectorAll(".toast").forEach(t=>{t.style.bottom=b+"px"})}
+const _toast74=toast;toast=function(...a){const r=_toast74.apply(this,a);bajoToast74();return r};
+const _toastDeshacer74=toastDeshacer;toastDeshacer=function(...a){const r=_toastDeshacer74.apply(this,a);bajoToast74();return r};
+/* ---------- 16: Buscar y Filtros detrás de una lupa ----------
+   Una lupa en la línea de «N gastos · promedio…»; al tocarla, se estira hasta donde va la barra (el campo y Filtros) y el campo
+   queda listo para escribir. Queda abierta mientras haya texto o un filtro activo; se cierra con la misma lupa (se borra el texto,
+   los filtros quedan) y, si queda un filtro activo, la lupa lleva una marca. Sirve también para el Historial de detecciones (9).
+   También en Fijos › «Todos» (elegido el 7 dic). window.lukaLento hace la animación más lenta (para los bocetos en cámara lenta). */
+const LUPA74_MS=320,LUPA74_EASE="cubic-bezier(.2,.75,.2,1)";
+const LUPA74_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.3 15.3 5 5"/></svg>';
+const nFiltrosV74=()=>{const f=ui.vf;return [f.cat,f.medio,f.desde,f.hasta,f.cuenta,f.grupo,f.tr].filter(Boolean).length};
+function btLupa74(k,abierta,marca){return `<button type="button" class="lupa74${marca?" con":""}" data-lupa74="${k}" aria-expanded="${!!abierta}" aria-label="${esc(marca?tx("Buscar y filtrar (con filtros activos)"):tx("Buscar y filtrar"))}"><span>${LUPA74_SVG}</span></button>`}
+/* el campo de búsqueda con su lupa adentro */
+const campoBus74=html=>`<span class="bus74"><i aria-hidden="true">${LUPA74_SVG}</i>${html}</span>`;
+const LUPA74={v:{abierta:()=>!!ui.vbOpen,poner:x=>{ui.vbOpen=x},campo:"vq",
+    cerrar:()=>{ui.vq="";ui.vfOpen=false}},
+  f:{abierta:()=>!!ui.fbOpen,poner:x=>{ui.fbOpen=x},campo:"q",cerrar:()=>{ui.q="";ui.ffOpen=false}}};
+const nFiltrosF74=()=>{const f=ui.ff;return [f.cat,f.mp,f.per,f.mon,f.comp].filter(Boolean).length};
+/* La animación: un solo cuadro (del ancho del campo y Filtros juntos) sale de la lupa y se estira hasta su lugar; al final se separa
+   suavemente en el campo y Filtros. Sin fundidos: el contorno y el fondo cambian de color durante el movimiento (al cerrar, el contorno
+   se va apagando mientras se recoge y llega apagado a la lupa). Mientras se anima, la lupa no recibe otro toque. */
+let lupaOcupada74=false,lupaPend74=false;
+/* un render que llega mientras se anima la lupa espera a que termine (si no, la barra aparecería de golpe) */
+const _render74L=render;
+render=function(...a){if(lupaOcupada74){lupaPend74=true;return}return _render74L.apply(this,a)};
+function lupaAnim74(k,abrir,fin){const Ls=document.querySelector(`[data-lupa74="${k}"]>span`),H=document.querySelector(`[data-herr74="${k}"]`);
+  const listo=()=>{lupaOcupada74=false;try{fin&&fin()}catch(e){console.error(e)}if(lupaPend74){lupaPend74=false;const q=document.activeElement&&document.activeElement.id;render();if(q){const e=document.getElementById(q);if(e)try{e.focus({preventScroll:true})}catch(_){}}}};
+  const inp=H&&H.querySelector(".bus74 .search"),ch=H&&H.querySelector(".toolbar .chip"),tb=H&&H.querySelector(".toolbar");
+  if(!Ls||!H||!inp||!ch||!tb||sinMov()){listo();return}
+  lupaOcupada74=true;
+  const D=LUPA74_MS*(window.lukaLento||1),SP=.7,cs=getComputedStyle(H),mt=parseFloat(cs.marginTop)||0,alto=H.offsetHeight;
+  const R=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height,r:r.right}};
+  const L=R(Ls),F=R(inp),P=R(ch),U={l:F.l,t:F.t,w:P.r-F.l,h:Math.max(F.h,P.h),r:P.r},M=(F.r+P.l)/2;
+  const ls=getComputedStyle(Ls),is=getComputedStyle(inp),ps=getComputedStyle(ch),ic=H.querySelector(".bus74>i"),icr=ic?R(ic):{l:F.l+13,w:20};
+  const tr=c=>c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+)(,[^)]+)?\)$/,"rgba($1,$2,$3,0)");
+  const Fbw=parseFloat(is.borderTopWidth)||0,Pbw=parseFloat(ps.borderTopWidth)||0,Fr=parseFloat(is.borderTopLeftRadius)||12,Pr=parseFloat(ps.borderTopLeftRadius)||12,Lr=L.h/2;
+  const g=document.createElement("div");g.className="lupa74-g";g.setAttribute("aria-hidden","true");
+  const ph=inp.value||inp.getAttribute("placeholder")||"";
+  g.innerHTML=`<div class="lg-f"><i>${LUPA74_SVG}</i><span>${esc(ph)}</span></div><div class="lg-p"><span>${esc(ch.textContent)}</span></div>`;
+  const gF=g.firstElementChild,gP=g.lastElementChild,gi=gF.querySelector("i"),gt=gF.querySelector("span");
+  gF.style.font=is.font;gt.style.cssText=`left:${parseFloat(is.paddingLeft)}px;color:${inp.value?is.color:getComputedStyle(inp,"::placeholder").color};font-weight:${inp.value?is.fontWeight:getComputedStyle(inp,"::placeholder").fontWeight}`;
+  gP.style.font=ps.font;gP.style.color=ps.color;gi.style.color=getComputedStyle(ic||inp).color;
+  document.body.appendChild(g);
+  const caja=(x,o)=>({left:x.l+"px",top:x.t+"px",width:Math.max(0,x.w)+"px",height:x.h+"px",borderTopLeftRadius:o.r[0]+"px",borderBottomLeftRadius:o.r[0]+"px",borderTopRightRadius:o.r[1]+"px",borderBottomRightRadius:o.r[1]+"px",
+    backgroundColor:o.bg,borderColor:o.bd,borderTopWidth:o.bw+"px",borderBottomWidth:o.bw+"px",borderLeftWidth:(o.bl??o.bw)+"px",borderRightWidth:(o.br??o.bw)+"px"});
+  /* tres momentos: en la lupa, un solo cuadro a todo el ancho, separados */
+  const kF=[caja(L,{r:[Lr,Lr],bg:ls.backgroundColor,bd:tr(is.borderTopColor),bw:Fbw}),{...caja({l:U.l,t:U.t,w:M-U.l+1.5,h:U.h},{r:[Fr,0],bg:is.backgroundColor,bd:is.borderTopColor,bw:Fbw,br:0}),offset:SP},caja(F,{r:[Fr,Fr],bg:is.backgroundColor,bd:is.borderTopColor,bw:Fbw})];
+  const kP=[caja({l:L.r,t:L.t,w:0,h:L.h},{r:[0,Lr],bg:ls.backgroundColor,bd:tr(is.borderTopColor),bw:Fbw,bl:0}),{...caja({l:M,t:U.t,w:U.r-M,h:U.h},{r:[0,Pr],bg:is.backgroundColor,bd:is.borderTopColor,bw:Fbw,bl:0}),offset:SP},caja(P,{r:[Pr,Pr],bg:ps.backgroundColor,bd:ps.borderTopColor,bw:Pbw})];
+  const i0=(L.w-icr.w)/2,i1=icr.l-F.l,kI=[{left:i0+"px"},{left:i1+"px",offset:SP},{left:i1+"px"}];
+  /* tiempo lineal y la curva en cada tramo: el viaje desde la lupa (70 %) y la separación (30 %) */
+  const op={duration:D,easing:"linear",fill:"both"},E1=abrir?LUPA74_EASE:"cubic-bezier(.45,0,.2,1)",E2="cubic-bezier(.4,0,.2,1)";
+  const rev=x=>{const l=abrir?x.map(f=>({...f})):[...x].reverse().map(f=>{const o={...f};if("offset" in f)o.offset=1-f.offset;return o});
+    if(abrir){l[0].easing=E1;l[1].easing=E2}else{l[0].easing=E2;l[1].easing=E1}return l};
+  H.style.overflow="hidden";tb.style.visibility="hidden";
+  const a=[gF.animate(rev(kF),op),gP.animate(rev(kP),op),gi.animate(rev(kI),op),
+    H.animate(abrir?[{height:"0px",marginTop:"0px",easing:E1},{height:alto+"px",marginTop:mt+"px",offset:SP},{height:alto+"px",marginTop:mt+"px"}]:[{height:alto+"px",marginTop:mt+"px"},{height:alto+"px",marginTop:mt+"px",offset:1-SP,easing:E1},{height:"0px",marginTop:"0px"}],op)];
+  Promise.all(a.map(x=>x.finished)).catch(()=>{}).then(()=>{g.remove();if(abrir){a.forEach(x=>x.cancel());H.style.overflow="";tb.style.visibility=""}listo()})}
+function lupaToca74(k){const c=LUPA74[k];if(!c||lupaOcupada74)return;
+  const pinta=()=>c.pintar?c.pintar():render();
+  if(c.abierta()){c.cerrar();const b=document.querySelector(`[data-lupa74="${k}"]`);if(b)b.setAttribute("aria-expanded","false");lupaAnim74(k,false,()=>{c.poner(false);pinta()});return}
+  c.poner(true);pinta();const foco=()=>{const q=document.getElementById(c.campo);if(q&&document.activeElement!==q){try{q.focus({preventScroll:true})}catch(_){q.focus()}}};foco();
+  lupaAnim74(k,true,()=>{const a=document.activeElement;if(!a||a===document.body||a.closest("[data-lupa74]"))foco()})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lupa74]");if(!b)return;e.stopPropagation();lupaToca74(b.dataset.lupa74)},true);
+/* al cambiar de pestaña, la barra vacía se cierra (con texto o un filtro activo, queda abierta) */
+const _irPestana74=irPestana;
+irPestana=function(t){if(t!==ui.tab&&ui.vbOpen&&!ui.vq.trim()&&!nFiltrosV74())ui.vbOpen=false;if(t!==ui.tab&&ui.fbOpen&&!ui.q.trim()&&!nFiltrosF74())ui.fbOpen=false;return _irPestana74(t)};
+
+/* ---------- 🌐 «Doble toque»: un botón que inicia una operación se bloquea desde el primer toque ----------
+   Si el mismo botón se vuelve a tocar antes de 1,2 s, el toque no hace nada; mientras, el botón queda desactivado (si sigue en pantalla). */
+function toque74(b,e){if(!b||b.tagName!=="BUTTON")return false;const t=Date.now();
+  if(b._t74&&t-b._t74<1200){e.preventDefault();e.stopImmediatePropagation();return true}
+  b._t74=t;setTimeout(()=>{if(b.isConnected){b.disabled=true;b.setAttribute("aria-busy","true");setTimeout(()=>{if(b.isConnected){b.disabled=false;b.removeAttribute("aria-busy")}},1100)}},0);return false}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#pendCard [data-pendok],#pendCard [data-pendacc],#pendSheet [data-pendok],#pendSheet [data-pendacc]");if(b)toque74(b,e)},true);
+
+/* ---------- 6 y 12: al terminar el formulario abierto desde la revisión ----------
+   Se marca lo agregado (si se guardó algo) y se refresca la hoja que quedó abajo; si no quedó ninguna, se vuelve a abrir la revisión. */
+function fin27e74(){const e=ui.esp27;if(!e||$("#vForm"))return;ui.esp27=null;const d=docs27()[e.doc];if(!d)return;const cam=cuenta27()!==e.n;
+  if(cam){marcar27(d,e.id,"agr",e.l,e.g);store.saveRegistro()}
+  if(!sheetAbierta()){if(cam)setTimeout(()=>{if(!sheetAbierta())abrirDoc27(d.id,2)},320);return}
+  if(!cam)return;const rv=$("#d7rev"),fi=$("#d72fic");
+  if(rv&&rv.dataset.doc===d.id)abrirDoc27(d.id,1);else if(fi&&fi.dataset.doc===d.id){const sh=$(".sheet"),y=sh?sh.scrollTop:0,o=(comparar27(d,true)||{it:[]}).it.find(q=>q.id===fi.dataset.o);if(o&&sh){fi.outerHTML=htmlFicha72(d,o);sh.scrollTop=y}}}
+
+/* ---------- 19: «Hacer lo mismo con las próximas de…» también con «Editar antes de agregar» ----------
+   La casilla sigue marcada en el formulario, sobre los botones, y se puede desmarcar; marcada, el botón dice «Agregar y recordar»;
+   al guardar, la regla se crea con lo guardado (nombre, categoría y subcategoría). */
+const rec74={};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#pendCard [data-pendacc='gasto']");if(!b)return;const cb=$("#r4Rec"),id=b.dataset.id;
+  if(id)rec74[id]=!!(cb&&cb.checked)},true);
+const _openVarForm74=openVarForm;
+openVarForm=function(id,mes,pl){_openVarForm74(id,mes,pl);const f=document.getElementById("vForm");const gid=pl&&pl._gmail;if(!f||id||!gid||!rec74[gid])return;delete rec74[gid];
+  const x=gmPend.find(y=>gmIds(y).includes(gid)||y.id===gid);if(!x||!x.comercio)return;const act=f.querySelector(".actions"),bt=act&&act.querySelector("[type=submit]");if(!act||!bt)return;
+  act.insertAdjacentHTML("beforebegin",`<label class="full check rec r74-rec"><input type="checkbox" id="r74Rec" checked><span style="flex:1;min-width:0">${tx("Hacer lo mismo con las próximas de {a}",{a:esc(nomCom(x))})}</span></label>`);
+  const cb=f.querySelector("#r74Rec");let orig=bt.textContent;const txt=tx("Agregar y recordar");
+  const pon=()=>{const t=cb.checked?txt:orig;if(bt.textContent!==t)bt.textContent=t};
+  new MutationObserver(()=>{if(bt.textContent!==txt&&bt.textContent!==orig){orig=bt.textContent;pon()}}).observe(bt,{childList:true,characterData:true,subtree:true});
+  cb.addEventListener("change",pon);pon();
+  f.addEventListener("submit",()=>{if(!cb.checked)return;const antes=new Set(historialVars().map(z=>z.id));
+    setTimeout(()=>{const v=historialVars().find(z=>!antes.has(z.id));if(!v)return;crearReglaCom(x,{a:"gasto",cat:v.categoria,sub:v.sub||"",desc:v.descripcion||nomCom(x)})},0)},{capture:true})};
+
+/* ---------- 17: tarjeta de aviso (sin internet, Dropbox, valor de una moneda) ----------
+   Texto y botón en dos columnas (con letra grande, el botón abajo si no cabe). Al tocar «Reintentar», el botón se bloquea y muestra un
+   ícono que gira con «Sincronizando…» (o «Actualizando…» para el valor de una moneda); si falla, la tarjeta se queda; si funciona, se va. */
+const btReint74=(k,ocup)=>{const lb=k==="rates"?tx("Actualizando…"):tx("Sincronizando…");
+  return `<button type="button" class="b74-bt" data-reint74="${k}"${ocup?' disabled aria-busy="true"':""}><span class="b74-a"${ocup?' aria-hidden="true"':""}>${tx("Reintentar")}</span><span class="b74-b"${ocup?"":' aria-hidden="true"'}><i class="mini-spin" aria-hidden="true"></i>${lb}</span></button>`};
+renderBanner=function(){const el=$("#banner");if(!el)return;const hay=state.gastos.length||Object.keys(state.vars).length;let html="";const oc=ui.reint74;
+  const faltan=[...new Set([...state.gastos.map(g=>g.moneda),...Object.values(state.vars).flat().map(v=>v.moneda)].filter(m=>m&&!tasaOK(m)))];
+  if(faltan.length||oc==="rates")html=`<div class="banner b74" role="status"><span class="b74-t">${tx("Falta el valor de {a}. Esos montos se muestran en cero hasta obtenerlo; conéctate a internet.",{a:(faltan.length?faltan:["…"]).join(", ")})}</span>${btReint74("rates",oc==="rates")}</div>`;
+  if(!html&&(meta.dbxError||oc==="dbx")&&ui.tab!=="ajustes")html=`<div class="banner b74" role="status"><span class="b74-t">${esc(meta.dbxError||ui.reint74t||"")}</span>${meta.dbxRefresh?btReint74("dbx",oc==="dbx"):`<button type="button" data-tab="ajustes">${tx("Ir a Ajustes")}</button>`}</div>`;
+  else if(!html&&hay&&ui.tab!=="ajustes"&&!meta.dbxRefresh&&excelOn()){const d=meta.ultimoRespaldo?Math.floor((today-parseD(meta.ultimoRespaldo))/864e5):null;
+    if(d===null||d>=14)html=`<div class="banner b74"><span class="b74-t">${d===null?tx("Aún no respaldas tus gastos en Excel."):`${tx("Tu último respaldo fue hace {a} días.",{a:d})}`}</span><button type="button" data-backup>${tx("Respaldar")}</button></div>`}
+  el.innerHTML=html};
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#banner [data-reint74]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(ui.reint74)return;
+  const k=b.dataset.reint74;ui.reint74=k;ui.reint74t=meta.dbxError||"";renderBanner();
+  try{if(k==="rates")await actualizarTasas(true);else await dbxBajar(true,true)}catch(err){console.error(err)}
+  ui.reint74=null;ui.reint74t="";renderBanner()},true);
+
+/* ---------- 5: comisiones y descuentos ----------
+   Sin el campo Descuento: los fijos que lo usaban pasan a su valor neto (también sus versiones anteriores). Un fijo que se paga con una
+   cuenta o tarjeta y no aparece en su cartola o estado de cuenta queda ese mes con $0 (no suma) y una nota; los fijos en otra moneda
+   (seguros en UF) toman el monto real del documento. */
+const neto74=(v,d,mon)=>{const x=(Number(v)||0)*(1-(Number(d)||0));return (mon||"CLP")==="CLP"?Math.round(x):Math.round(x*1e4)/1e4};
+function migrarDesc74(){let n=0;[...state.gastos,...archivados()].forEach(g=>{if(Number(g.descuento)>0){g.valor=neto74(g.valor,g.descuento,g.moneda);g.descuento=0;n++}
+    (g.hist||[]).forEach(s=>{if(Number(s.descuento)>0){s.valor=neto74(s.valor,s.descuento,s.moneda||g.moneda);s.descuento=0;n++}})});
+  if(n)store.saveRegistro();return n}
+const DESC0_74=/(100\s*%|cien).*(dcto|descuento)|(dcto|descuento).*(100\s*%)/i;
+function cobrosDoc74(){let cam=false;
+  Object.values(docs27()).forEach(doc=>{if(doc.ref||!doc.cuentaId)return;const c=cuentas().find(x=>x.id===doc.cuentaId);if(!c)return;const r=comparar27(doc);if(!r)return;
+    const usados=new Map();r.it.forEach(o=>{if(o.gf)usados.set(o.gf.id,o)});const lim=masD27(doc.hasta,-3),tc=doc.t==="tc";
+    /* los que calzan: si el fijo está en otra moneda, el monto real del documento manda ese mes */
+    usados.forEach((o,gid)=>{const g=state.gastos.find(x=>x.id===gid);if(!g||!o.mv||!(o.mv.m>0))return;const k=o.mv.f.slice(0,7),ant=g.cobros&&g.cobros[k];
+      if(ant&&ant.sin&&ant.doc===doc.id){const cc={...g.cobros};delete cc[k];g.cobros=cc;cam=true}
+      if((g.moneda||"CLP")!=="CLP"&&o.g==="c"&&!(g.cobros&&g.cobros[k])){g.cobros={...(g.cobros||{}),[k]:{f:o.mv.f,m:o.mv.m,mon:"CLP",id:"d7:"+doc.id+":"+o.id,doc:doc.id}};cam=true}});
+    /* los que no aparecen: ese mes sin cobro */
+    fijosEn27(c.id,doc.desde,lim).forEach(x=>{if(x.f<doc.desde||x.f>lim||usados.has(x.g.id))return;const g=state.gastos.find(z=>z.id===x.g.id);if(!g)return;const k=x.f.slice(0,7),ant=g.cobros&&g.cobros[k];
+      if(ant&&!(ant.sin&&ant.doc===doc.id))return;
+      const d0=(doc.d0||[]).some(t=>DESC0_74.test(t)||/dcto|descuento/i.test(t)&&nombreParecido(t,g.nombre));
+      const nota=d0?tx("Sin cobro: el estado de cuenta muestra un descuento del 100 %"):tc?tx("Sin cobro: no aparece en el estado de cuenta de {a}",{a:mesM(parseD(x.f).getMonth())}):tx("Sin cobro: no aparece en la cartola de {a}",{a:mesM(parseD(x.f).getMonth())});
+      if(ant&&ant.nota===nota)return;g.cobros={...(g.cobros||{}),[k]:{f:x.f,m:0,mon:"CLP",sin:1,nota,id:"d7:"+doc.id+":sin",doc:doc.id}};cam=true})});
+  if(cam)store.saveRegistro();return cam}
+const _eeccRevisar74b=eeccRevisar;
+eeccRevisar=async function(...a){const r=await _eeccRevisar74b.apply(this,a);try{if(cobrosDoc74())render()}catch(e){console.error(e)}return r};
+setTimeout(()=>{try{migrarDesc74()}catch(e){console.error(e)}try{if(cobrosDoc74())render()}catch(e){console.error(e)}},0);
+/* un Excel antiguo puede traer descuentos: se pasan a neto al cargarlo */
+const _render74b=render;
+render=function(...a){try{if(state.gastos.some(g=>Number(g.descuento)>0||(g.hist||[]).some(s=>Number(s.descuento)>0)))migrarDesc74()}catch(e){}return _render74b.apply(this,a)};
+
+/* ---------- 11: Por confirmar al actualizar ----------
+   Mientras Luka revisa el correo y lee los documentos, la sección queda como estaba (con «Actualizando…»); al terminar se aplica una sola
+   vez: las tarjetas que salen se desvanecen, las que entran aparecen con un fundido y, si no se está tocando el carrusel, vuelve a la
+   primera deslizándose suave (si se está tocando, no se mueve). */
+let act74=0,eeccP74=null,dedoPend74=false;
+const _eeccRevisar74=eeccRevisar;
+eeccRevisar=function(...a){const p=_eeccRevisar74.apply(this,a);eeccP74=p;return p};
+const clavesPend74=s=>[...(s||document).querySelectorAll("#secPend .carril[data-pendc]>*")].map(cl74);
+const cl74=e=>{const b=e.querySelector("[data-pend],[data-d7rev],[data-pendver],button");return b?(b.dataset.pend||b.dataset.d7rev||b.dataset.pendver||b.textContent.trim()):e.textContent.trim()};
+document.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest("#secPend .carril"))dedoPend74=true},{passive:true,capture:true});
+["touchend","touchcancel"].forEach(t=>document.addEventListener(t,()=>{dedoPend74=false},{passive:true,capture:true}));
+const _gmailRevisar74=gmailRevisar;
+gmailRevisar=async function(...a){act74++;let r;try{r=await _gmailRevisar74.apply(this,a);try{if(eeccP74)await eeccP74}catch(_){}}finally{act74--;if(!act74)await aplicarPend74()}return r};
+/* durante la revisión, un render deja la sección como estaba */
+const _render74=render;
+render=function(...a){const vieja=act74&&ui.tab==="inicio"?document.getElementById("secPend"):null,sx=vieja?(vieja.querySelector(".carril[data-pendc]")||{}).scrollLeft:0;
+  const r=_render74.apply(this,a);
+  if(vieja&&!render.libre74){const nueva=document.getElementById("secPend");if(nueva&&nueva!==vieja){nueva.replaceWith(vieja);const c=vieja.querySelector(".carril[data-pendc]");if(c)c.scrollLeft=sx;
+      const sb=vieja.querySelector(".card-head .sub");if(sb&&vieja.querySelector(".carril[data-pendc]")){sb.textContent=tx("Actualizando…");sb.setAttribute("aria-busy","true")}}}
+  return r};
+const _pintarPend74=pintarPend;
+pintarPend=function(){if(act74&&document.querySelector("#secPend .carril[data-pendc]")){const sb=document.querySelector("#secPend .card-head .sub");if(sb){sb.textContent=tx("Actualizando…");sb.setAttribute("aria-busy","true")}return}return _pintarPend74()};
+async function aplicarPend74(){if(ui.tab!=="inicio")return;if(sheetAbierta()){pendRender=true;return}
+  const vieja=document.getElementById("secPend"),antes=vieja?clavesPend74():[],D=sinMov()?0:220*(window.lukaLento||1);
+  /* las que salen se desvanecen antes */
+  if(vieja&&D){const t0=document.createElement("div");t0.innerHTML=carrilPend();const nuevas=new Set(clavesPend74(t0));
+    const salen=[...vieja.querySelectorAll(".carril[data-pendc]>*")].filter(e=>!nuevas.has(cl74(e)));
+    if(salen.length)await Promise.all(salen.map(e=>e.animate([{opacity:1},{opacity:0}],{duration:D,fill:"forwards"}).finished.catch(()=>{})))}
+  const c0=vieja&&vieja.querySelector(".carril[data-pendc]"),sx=c0?c0.scrollLeft:0;
+  render.libre74=true;try{render()}finally{render.libre74=false}
+  const c=document.querySelector("#secPend .carril[data-pendc]");if(!c)return;c.scrollLeft=sx;
+  const ent=[...c.children].filter(e=>!antes.includes(cl74(e)));const cambio=ent.length||antes.length!==c.children.length;
+  if(D)ent.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:D*1.3,easing:"ease-out"}));
+  if(cambio&&!dedoPend74&&c.scrollLeft>0)c.scrollTo({left:0,behavior:sinMov()?"auto":"smooth"})}
+
+
+/* ---------- 9: Historial de detecciones: «Correos | Documentos», con la lupa de Buscar y Filtros (16) ----------
+   En Documentos, cada cartola y estado de cuenta (banco, período, «N cuadran · N sin registrar») y «Revisar ›», que lo vuelve a abrir
+   aunque ya esté revisado (encima del Historial: al cerrarlo se vuelve aquí). Los estados anteriores leídos solo como referencia no se listan. */
+ui.gh74={t:"c",q:"",abierta:false,fOpen:false,f:{est:"",tipo:"",banco:""}};
+LUPA74.h={abierta:()=>ui.gh74.abierta,poner:x=>{ui.gh74.abierta=x},campo:"ghq",cerrar:()=>{ui.gh74.q="";ui.gh74.fOpen=false},pintar:()=>pintarHist74(true)};
+const nFiltrosH74=()=>{const g=ui.gh74,f=g.f;return [g.t==="c"?f.est:f.tipo,f.banco].filter(Boolean).length};
+const docsH74=()=>Object.values(docs27()).filter(d=>!d.ref).sort((a,b)=>String(b.hasta).localeCompare(String(a.hasta)));
+function listaH74(){const g=ui.gh74,q=sinAcento(g.q.trim()),f=g.f;
+  if(g.t==="d")return docsH74().filter(d=>(!f.tipo||d.t===f.tipo)&&(!f.banco||d.banco===f.banco)&&(!q||sinAcento([tipoDoc27(d),nomDoc27(d),d.banco,mesM(parseD(d.hasta).getMonth())].join(" ")).includes(q)));
+  return gmOrden().filter(x=>{const v=gmEstadoDe(x);if(f.est==="p"&&v)return false;if(f.est==="d"&&!v)return false;if(f.banco&&x.banco!==f.banco)return false;
+    return !q||sinAcento([gmTitulo(x),x.comercio||"",x.persona||"",x.banco||"",gmLabel(v)].join(" ")).includes(q)})}
+function filaCorreoH74(x){const v=gmEstadoDe(x),d=parseD(x.fecha),vv=gmVistos()[x.id],et=gmLabel(v)+(vv&&vv.solo?" · "+tx("decidido solo"):"");
+  return `<li><button class="row btn" data-gmh="${esc(x.id)}"><div class="av av-mail">${ICO_MAIL}</div><div class="mid"><div class="t">${esc(gmTitulo(x))}</div><div class="s">${d.getDate()} ${mes3(d.getMonth())}${x.hora?" "+esc(x.hora):""} · <span class="${v?"":"gmh-pend"}">${esc(et)}</span></div></div><div class="amt ${x.tipo==="entrada"?"saldo-pos":""}">${gmMonto(x)}</div></button></li>`}
+function filaDocH74(d){let s3;if(d.cuentaId&&cuentas().some(c=>c.id===d.cuentaId)){const n=n27(comparar27(d));
+    s3=[txn(n.c,"1 cuadra","{n} cuadran"),n.f?txn(n.f,"1 sin registrar","{n} sin registrar"):"",n.r?txn(n.r,"1 para revisar","{n} para revisar"):""].filter(Boolean).join(" · ")}
+  else s3=tx("Cuenta que no está en Luka");
+  return `<li><button class="row btn h74-doc" data-d7rev="${esc(d.id)}"><div class="av av-mail">${I27.doc}</div><div class="mid"><div class="t">${esc(tipoDoc27(d))} · ${esc(nomDoc27(d))}</div><div class="s">${esc([d.banco,fC27(d.desde)+" – "+fC27(d.hasta)].filter(Boolean).join(" · "))}</div><div class="s h74-n">${esc(s3)}</div></div><span class="h74-rev">${tx("Revisar")} ›</span></button></li>`}
+function barraH74(){const g=ui.gh74,f=g.f,n=nFiltrosH74();
+  const bancos=[...new Set((g.t==="d"?docsH74().map(d=>d.banco):gmPend.map(x=>x.banco)).filter(Boolean))].sort();
+  return `<div class="toolbar" style="margin-bottom:0">${campoBus74(`<input class="search" id="ghq" type="search" placeholder="${tx("Buscar")}" value="${esc(g.q)}" aria-label="${g.t==="d"?tx("Buscar documentos"):tx("Buscar correos")}">`)}<button type="button" class="chip" data-h74f aria-pressed="${g.fOpen||n>0}">${tx("Filtros{a}",{a:n?` (${n})`:""})}</button></div>
+  ${g.fOpen?`<form class="f vfiltros" onsubmit="return false">
+    ${g.t==="d"?`<label>${tx("Tipo")}<select id="h74Tipo"><option value="">${tx("Todos")}</option><option value="cta" ${f.tipo==="cta"?"selected":""}>${tx("Cartolas")}</option><option value="tc" ${f.tipo==="tc"?"selected":""}>${tx("Estados de cuenta")}</option></select></label>`
+      :`<label>${tx("Estado")}<select id="h74Est"><option value="">${tx("Todos")}</option><option value="p" ${f.est==="p"?"selected":""}>${tx("Por confirmar")}</option><option value="d" ${f.est==="d"?"selected":""}>${tx("Decididos")}</option></select></label>`}
+    ${bancos.length>1?`<label>${tx("Banco")}<select id="h74Banco"><option value="">${tx("Todos")}</option>${bancos.map(b=>`<option value="${esc(b)}" ${b===f.banco?"selected":""}>${esc(b)}</option>`).join("")}</select></label>`:""}
+    ${n?`<div class="full"><button class="linkbtn" type="button" data-h74clear>${tx("Limpiar filtros")}</button></div>`:""}</form>`:""}`}
+function cuerpoH74(){const g=ui.gh74,l=listaH74();
+  if(g.t==="d")return l.length?`<ul class="list">${l.map(filaDocH74).join("")}</ul>`:`<div class="empty"><b>${docsH74().length?tx("Sin resultados"):tx("Sin documentos")}</b>${docsH74().length?tx("Prueba con otra palabra o cambia los filtros."):tx("Aquí verás las cartolas y estados de cuenta que Luka lea de tu correo.")}</div>`;
+  if(!gmPend.length)return gmEstado==="cargando"?`<div class="empty"><b>${tx("Revisando tu correo…")}</b></div>`:`<div class="empty"><b>${tx("Sin detecciones")}</b>${tx("No hay avisos de pagos reconocidos en los últimos 30 días.")}</div>`;
+  return l.length?`<ul class="list">${l.map(filaCorreoH74).join("")}</ul>`:`<div class="empty"><b>${tx("Sin resultados")}</b>${tx("Prueba con otra palabra o cambia los filtros.")}</div>`}
+function detH74(){const g=ui.gh74,n=listaH74().length,fil=g.q.trim()||nFiltrosH74();
+  return g.t==="d"?(fil?txn(n,"1 resultado","{n} resultados"):txn(n,"1 documento","{n} documentos")):(fil?txn(n,"1 resultado","{n} resultados"):txn(n,"1 correo en los últimos 30 días","{n} correos en los últimos 30 días"))}
+function htmlH74(){const g=ui.gh74,docs=eeccOn()||docsH74().length;if(!docs)g.t="c";
+  return `<div id="gmHist"><h3 style="margin:0 0 4px;font-size:calc(20px * var(--ts,1))">${tx("Historial de detecciones")}</h3><p class="sub" style="margin:0 0 10px">${g.t==="d"?tx("Las cartolas y estados de cuenta que Luka leyó de tu correo. Toca uno para volver a revisarlo."):tx("Lo que Luka encontró en tu correo en los últimos 30 días. Toca uno para ver el detalle o cambiar tu decisión.")}</p>
+    ${docs?`<div class="seg2 h74-seg" role="group" aria-label="${tx("Qué mostrar")}"><button type="button" data-h74t="c" aria-pressed="${g.t==="c"}">${tx("Correos")}</button><button type="button" data-h74t="d" aria-pressed="${g.t==="d"}">${tx("Documentos")}</button></div>`:""}
+    ${g.t==="c"&&meta.gmailDiag?`<p class="sub" style="margin:8px 0 0;padding:10px 12px;background:var(--surface-2);border-radius:12px">${esc(gmDiagTxt())}</p>`:""}
+    <div class="det74 h74-det"><span class="det74-t">${esc(detH74())}</span>${btLupa74("h",g.abierta,!g.abierta&&nFiltrosH74()>0)}</div>
+    ${g.abierta?`<div class="herr" data-herr74="h">${barraH74()}</div>`:""}
+    <div id="h74L">${cuerpoH74()}</div></div>`}
+/* repinta en el lugar (sin abrir otra hoja); con todo=false, solo la lista y el conteo (para no perder el foco del campo) */
+function pintarHist74(todo){const w=$("#gmHist");if(!w)return;
+  if(!todo){const L=$("#h74L"),t=w.querySelector(".h74-det .det74-t");if(L)L.innerHTML=cuerpoH74();if(t)t.textContent=detH74();const lp=w.querySelector('[data-lupa74="h"]');if(lp)lp.classList.toggle("con",!ui.gh74.abierta&&nFiltrosH74()>0);return}
+  const sh=$(".sheet"),y=sh?sh.scrollTop:0;w.outerHTML=htmlH74();if(sh)sh.scrollTop=y;mejorarSelects($("#gmHist"))}
+openGmHist_=function(){openSheet(htmlH74());mejorarSelects($("#gmHist"));
+  if(!gmPend.length&&gmEstado!=="cargando"&&gmCfg().url){gmailRevisar(true).then(()=>{if($("#gmHist")&&gmPend.length)pintarHist74(true)})}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#gmHist [data-h74t],#gmHist [data-h74f],#gmHist [data-h74clear]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();const g=ui.gh74;
+  if(b.dataset.h74t){if(g.t!==b.dataset.h74t){g.t=b.dataset.h74t;g.f={est:"",tipo:"",banco:""};g.q="";g.fOpen=false;g.abierta=false;pintarHist74(true)}return}
+  if(b.hasAttribute("data-h74f")){g.fOpen=!g.fOpen;pintarHist74(true);return}
+  if(b.hasAttribute("data-h74clear")){g.f={est:"",tipo:"",banco:""};pintarHist74(true)}},true);
+document.addEventListener("input",e=>{if(e.target.id==="ghq"){ui.gh74.q=e.target.value;pintarHist74(false)}});
+document.addEventListener("change",e=>{const m={h74Tipo:"tipo",h74Est:"est",h74Banco:"banco"}[e.target.id];if(!m)return;ui.gh74.f={...ui.gh74.f,[m]:e.target.value};pintarHist74(true)});
+document.head.insertAdjacentHTML("beforeend",`<style id="css274">
+/* 1: título del recuadro y el ícono junto al número grande de las tarjetas de documento */
+.hero .label{font-size:calc(18px * var(--ts,1));font-weight:700;color:var(--hero-ink);opacity:1}
+.d7-doc .d7-big{display:flex;align-items:center;gap:7px}
+.d7-doc .d7-big .d7-i{width:.95em;height:.95em;vertical-align:0;stroke-width:2.4}
+/* 2: Por categoría: 4 filas junto al anillo (centrado respecto de ellas) y el resto en dos columnas; cada nombre en una línea */
+.fcat-cuerpo{align-items:center;row-gap:0;grid-template-columns:minmax(min-content,calc(112px * var(--ts,1))) minmax(0,1fr)}
+.fcat-ley{gap:0;grid-template-columns:minmax(0,1fr)}
+.fcat-ley button{min-height:46px}
+.fcat-ley .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcat-ley2{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}
+.fcat-ley2 .ch{display:none}
+:root[data-ts="mg"] .fcat-ley2,.fcat-cuerpo.apilada .fcat-ley2{grid-template-columns:minmax(0,1fr)}
+:root[data-ts="mg"] .fcat-ley:not(.fcat-ley2),.fcat-cuerpo.apilada .fcat-ley:not(.fcat-ley2){margin-top:8px}
+:root[data-ts="mg"] .fcat-ley2 .ch,.fcat-cuerpo.apilada .fcat-ley2 .ch{display:inline}
+/* 3: traspasos entre tus cuentas */
+.av.av-tr74{background:var(--surface-2);color:var(--ink-2)}
+.av-tr74 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.row.tr74 .amt{color:var(--ink-2);font-weight:600}
+/* 7: línea entre los movimientos con botones, desde donde empieza el texto */
+.d74-sep>li+li{position:relative;padding-top:10px;margin-top:10px}
+.d74-sep>li+li::before{content:"";position:absolute;top:0;inset-inline-start:var(--d74-off,54px);inset-inline-end:0;height:1px;background:var(--line)}
+/* 8: filas de la ficha; las que no caben en una línea, apiladas */
+.r73-fic .kv{display:block}
+.kv74r{display:flex;align-items:baseline;gap:0 12px;border-top:1px solid var(--line)}
+.kv74r>dt,.kv74r>dd{border-top:0}
+.kv74r>dt{flex:none}
+.kv74r>dd{flex:1 1 auto;min-width:0;text-align:right}
+.kv74r.mide74>dd{white-space:nowrap;flex:none}
+.kv74-np>dd{white-space:nowrap}
+.kv74r.ap74{display:block}
+.kv74r.ap74>dt{padding-bottom:0}
+.kv74r.ap74>dd{text-align:left;padding-top:2px}
+/* 10: los avisos flotantes con el mismo ancho que los avisos con Deshacer, abajo, sobre la barra de pestañas */
+.toast:not(.undo){left:16px;right:16px;transform:none;max-width:none;width:auto;min-height:52px;box-sizing:border-box;display:flex;align-items:center;padding:6px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ts] .toast:not(.undo){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;padding-top:9px;padding-bottom:9px}
+/* 14: «Seguir después» en dos líneas junto al título, con letra grande */
+:root[data-ts] .d72-cab{flex-wrap:nowrap}
+:root[data-ts] .d72-cab .tit-f{flex-basis:0}
+:root[data-ts] .d72-seg{white-space:normal;width:min-content;line-height:1.15;text-align:center;padding:4px 12px}
+/* 18: el + con texto en dos líneas */
+#fab .f72-t{line-height:1.15}
+#fab .f72-t .f74-a{display:block;font-weight:700;font-size:calc(16px * var(--ts,1))}
+#fab .f72-t .f74-b{display:block;font-weight:500;font-size:calc(13.5px * var(--ts,1))}
+/* 20: el ícono del calendario cede espacio a la fecha; y «Entretención» no se parte en el campo Categoría */
+.fecha-w .fecha-txt{inset-inline-start:12px;inset-inline-end:30px}
+.fecha-w .fecha-ico{inset-inline-end:8px}
+.fecha-w .fecha-ico svg{width:17px;height:17px}
+:root[data-ts] .sheet .picker span{overflow-wrap:normal;word-break:normal}
+/* 16: la lupa */
+.suelto .det.det74{flex-wrap:nowrap;align-items:center;min-height:40px;margin-bottom:-6px}
+.det74-t{flex:1 1 auto;min-width:0}
+.lupa74{flex:none;position:relative;margin:-6px -4px -6px auto;width:48px;height:48px;display:grid;place-items:center;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lupa74>span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface-2);box-sizing:border-box}
+.lupa74 svg,.bus74>i svg,.lupa74-g svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.lupa74[aria-expanded="true"]>span{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:inset 0 0 0 2px var(--sel73-bd),0 1px 3px rgba(0,0,0,.18)}
+.lupa74.con::after{content:"";position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2.5px var(--bg)}
+.lupa74:focus-visible{outline:none}.lupa74:focus-visible>span{outline:3px solid var(--primary);outline-offset:2px}
+.bus74{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.bus74>i{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);display:grid;place-items:center;color:var(--ink-2);pointer-events:none}
+.bus74 .search{flex:1 1 auto;width:100%;padding-inline-start:42px}
+.lupa74-g{position:fixed;inset:0;z-index:300;pointer-events:none}
+.lupa74-g>div{position:fixed;box-sizing:border-box;border-style:solid;overflow:hidden;white-space:nowrap}
+.lupa74-g .lg-f>i{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center}
+.lupa74-g .lg-f>span{position:absolute;top:50%;transform:translateY(-50%)}
+.lupa74-g .lg-p{display:flex;align-items:center;justify-content:center}
+.res74{margin-top:12px}
+/* 9: Historial de detecciones */
+.h74-seg{margin:4px 0 6px}
+.h74-det{display:flex;align-items:center;gap:8px;min-height:48px;margin:2px 0 0;color:var(--ink-2);font-size:calc(14px * var(--ts,1))}
+#gmHist .herr{margin:8px 0 4px}
+.row.h74-doc{align-items:center}
+.h74-doc .h74-n{color:var(--ink-2)}
+.h74-rev{flex:none;color:var(--primary-txt);font-weight:700;font-size:calc(14px * var(--ts,1));white-space:nowrap}
+/* 17: tarjeta de aviso: texto y botón en dos columnas (el botón abajo si no cabe) */
+.banner.b74{flex-wrap:wrap;align-items:center}
+.banner.b74 .b74-t{flex:1 1 8em;min-width:0}
+.banner.b74>button{flex:none;min-height:48px}
+.b74-bt{display:inline-grid;align-items:center;justify-items:center}
+.b74-bt>span{grid-area:1/1;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b74-bt>.b74-b{visibility:hidden}
+.b74-bt[aria-busy="true"]>.b74-a{visibility:hidden}.b74-bt[aria-busy="true"]>.b74-b{visibility:visible}
+.b74-bt[disabled]{opacity:1;cursor:default}
+/* 19: la casilla de la regla en el formulario */
+.r74-rec{margin:4px 0 12px;min-height:48px}
+.tr74-f{min-height:48px}
+.herr .toolbar .chip{flex:none;white-space:nowrap}
+</style>`);
+/* ===================== fin 2.74 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
