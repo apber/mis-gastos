@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Luka</title>
 <script>
 /* 2.4: idioma. Se decide aquí, antes de cargar la app: el elegido en Ajustes, o el del teléfono si Luka lo tiene, o inglés */
@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.76";
+const APP_VERSION="2.77";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -3062,7 +3062,7 @@ function animarCat(f,a,abrir,it){const b=geomCat(f),bar=abrir?a.bar:b.bar,ring=a
       /* 2.58, punto 2: se monta 1 px hacia dentro sobre el segmento (sin la línea fina entre el extremo y la barra) */
       P.push([q[0]+ox+(-ty)*h-tx*MO,q[1]+oy+tx*h-ty*MO],[q[0]+ox+ty*h-tx*MO,q[1]+oy-tx*h-ty*MO]);
       c.setAttribute("d","M"+P.map(c=>c[0].toFixed(2)+","+c[1].toFixed(2)).join("L")+"Z")});
-    f.style.height=Math.max(a.H+(b.H-a.H)*(abrir?e:1-e),Math.min(HH,my1+oy+sw/2+2))+"px";if(cv)altoSecVar(cv);
+    f.style.height=altoCat77(a.H,b.H,abrir?e:1-e)+"px";if(cv)altoSecVar(cv);
     const op=Math.max(0,Math.min(1,(e-.6)/.4));if(abrir){f.querySelectorAll(".fcat-ley").forEach(u=>u.style.opacity=op);if(vm)vm.style.opacity=op}if(fan)fan.style.opacity=op;if(lab)lab.style.opacity=Math.max(0,Math.min(1,(e-.8)/.2))};
   const t0=performance.now(),paso=()=>{if(!f.isConnected)return;const now=performance.now(),p=Math.min(1,(now-t0)/CAT_MS);pinta(abrir?p:1-p);if(p<1)requestAnimationFrame(paso);else{
     sv.remove();if(fan)fan.remove();f.style.height="";f.style.position="";if(cv){cv._anim=0;altoSecVar(cv)}if(dn)dn.style.visibility="";if(br)br.style.visibility="";f.querySelectorAll(".fcat-ley").forEach(u=>u.style.opacity="");if(vm)vm.style.opacity="";if(lab)lab.style.opacity=""}};
@@ -3645,12 +3645,12 @@ function openTarjeta_(id,per){const c=cuentas().find(x=>x.id===id);if(!c)return;
     ${r.out.length?`<ul class="list">${r.out.map(y=>y.t==="carga"?`<li><div class="row"><div class="av b61-av">${I('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>')}</div><div class="mid"><div class="t">${esc(y.tr.nota||tx("Carga"))}</div><div class="s">${esc(tx("{a} · no es un gasto",{a:fmtD(y.fecha)}))}</div></div><div class="amt">${clp(y.m)}</div></div></li>`:y.t==="var"?rowMov(y.x).replace('<div class="s">',`<div class="s">${fmtD(y.fecha)} · `):`<li><button class="row btn" data-open="${y.g.id}">${avG(y.g)}<div class="mid"><div class="t">${esc(y.g.nombre)}</div><div class="s">${tx("{a} · Gasto fijo",{a:fmtD(y.fecha)})}</div></div><div class="amt">${clp(y.m)}</div></button></li>`).join("")}</ul>`:`<div class="empty"><b>${tx("Sin cargos")}</b>${tx("No hay gastos registrados con esta tarjeta en el período.")}</div>`}
     <p class="sub" style="margin:10px 0 0">${tx("Incluye solo lo registrado en la app con esta tarjeta.")}</p>
     ${(()=>{const l=(state.pagosTc||[]).filter(p=>p.cuentaId===c.id).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora)).slice(0,12);if(!l.length&&!fOn("fGmail"))return "";
-      return `<div class="tc-sec"><span>${tx("Pagos detectados")}</span><span>${l.length?l.length:""}</span></div>${l.length?`<ul class="list">${l.map(p=>`<li><button class="row btn" data-pagotc="${p.id}">${icCuenta("credito","av-sm")}<div class="mid"><div class="t">${clp(p.monto)}</div><div class="s">${fmtD(p.fecha)}${p.hora?" · "+esc(p.hora):""}${p.origen?tx(" · desde ")+esc(p.origen):""}</div></div><span class="tj-ch" aria-hidden="true">›</span></button></li>`).join("")}</ul>`:`<p class="sub" style="margin:0">${tx("Aún no hay pagos detectados en tu correo para esta tarjeta.")}</p>`}`})()}`)}
+      return `<div class="tc-sec"><span>${tx("Pagos detectados")}</span><span>${l.length?l.length:""}</span></div>${l.length?`<ul class="list">${l.map(p=>`<li><button class="row btn" data-pagotc="${p.id}"><div class="av av-pago77" aria-hidden="true">${PAGO77_SVG}</div><div class="mid"><div class="t">${clp(p.monto)}</div><div class="s">${fmtD(p.fecha)}${p.hora?" · "+esc(p.hora):""}${p.origen?tx(" · desde ")+esc(origen77(p.origen).cta):""}</div></div><span class="tj-ch" aria-hidden="true">›</span></button></li>`).join("")}</ul>`:`<p class="sub" style="margin:0">${tx("Aún no hay pagos detectados en tu correo para esta tarjeta.")}</p>`}`})()}`)}
 function openPagoTc(...a){openPagoTc_(...a);hojaFn=()=>openPagoTc(...a)}
 function openPagoTc_(pid){const p=(state.pagosTc||[]).find(x=>x.id===pid);if(!p)return;const c=cuentas().find(x=>x.id===p.cuentaId),nc=(p.correos||[]).length;
   const cs=[...new Set((p.correos||[]).map(i=>gmPend.find(x=>gmIds(x).includes(i))).filter(Boolean))];
-  const filas=[[tx("Tarjeta"),(c?c.nombre:p.tarjeta||tx("Sin especificar"))+(p.dig?" ····"+p.dig:"")],[tx("Fecha"),fechaLarga(p.fecha,p.hora)],[tx("Desde"),p.origen||tx("No se sabe")],[tx("Correos"),(cs.length?cs.map(x=>gmTitulo(x)).join(" · ")+" · ":"")+txn(Math.max(nc,cs.length),"{n} correo","{n} correos")]];
-  openSheet(`<h3 class="tit-f">${tx("Pago de tarjeta detectado")}</h3><p class="tit-sub">${tx("Luka lo encontró en tu correo y lo asoció a esta tarjeta.")}</p>
+  const og=origen77(p.origen),filas=[[tx("Tarjeta"),(c?c.nombre:p.tarjeta||tx("Sin especificar"))+(p.dig?" ····"+p.dig:"")],[tx("Fecha"),fechaLarga(p.fecha,p.hora)],[tx("Desde"),og.cta||tx("No se sabe")],...(og.nota?[[tx("Notas"),og.nota]]:[]),...(nc||cs.length?[[tx("Correos"),(cs.length?cs.map(x=>gmTitulo(x)).join(" · ")+" · ":"")+txn(Math.max(nc,cs.length),"{n} correo","{n} correos")]]:[])];
+  openSheet(`<h3 class="tit-f">${tx("Pago de tarjeta")}</h3>${nc?`<p class="tit-sub">${tx("Luka lo encontró en tu correo y lo asoció a esta tarjeta.")}</p>`:""}
     <div class="pc-card"><b class="n pc-monto">${clp(p.monto)}</b><dl class="kv">${filas.map(f=>`<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl></div>
     <div class="pc-acc dos"><button class="btn-s" data-tcmover="${p.id}">${tx("No corresponde")}</button><button class="btn-p" data-close>${tx("Cerrar")}</button></div>`)}
 function moverPagoTc(pid){const p=(state.pagosTc||[]).find(x=>x.id===pid);if(!p)return;const otras=cuentas().filter(c=>c.tipo==="credito"&&c.id!==p.cuentaId);
@@ -4055,7 +4055,7 @@ function openCuentaDet(...a){openCuentaDet_(...a);hojaFn=()=>openCuentaDet(...a)
 function openCuentaDet_(id){const c=cuentas().find(x=>x.id===id);if(!c)return;
   const vs=Object.values(state.vars).flat().filter(v=>idDe(v)===id).map(v=>({f:v.fecha,html:rowMov({v,m:vParte(v)}).replace('<div class="s">',`<div class="s">${fmtD(v.fecha)} · `)}));
   const tr=traspasos().filter(t=>t.desde===id||t.hacia===id).map(t=>({f:t.fecha,html:rowTr74(t,{cuenta:id,fecha:1})}));
-  const pg=(state.pagosTc||[]).filter(p=>p.cuentaId===id).map(p=>({f:p.fecha,html:`<li><div class="row"><div class="mid"><div class="t">${tx("Pago de la tarjeta")}</div><div class="s">${fmtD(p.fecha)}${p.origen?tx(" · desde ")+esc(p.origen):""}</div></div><div class="amt">${clp(p.monto)}</div></div></li>`}));
+  const pg=(state.pagosTc||[]).filter(p=>p.cuentaId===id).map(p=>({f:p.fecha,html:`<li><button class="row btn" data-pagotc="${p.id}"><div class="av av-pago77" aria-hidden="true">${PAGO77_SVG}</div><div class="mid"><div class="t">${tx("Pago de la tarjeta")}</div><div class="s">${fmtD(p.fecha)}${p.origen?tx(" · desde ")+esc(origen77(p.origen).cta):""}</div></div><div class="amt">${clp(p.monto)}</div></button></li>`}));
   const movs=[...vs,...tr,...pg].sort((a,b)=>b.f.localeCompare(a.f)).slice(0,40),fj=state.gastos.filter(g=>idDe(g)===id);
   openSheet(`<div class="card-head" style="margin:0 0 2px;gap:10px"><h3 style="margin:0;font-size:calc(20px * var(--ts,1));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.nombre)}</h3><button class="btn-s" data-cuenta-edit="${id}" style="padding:6px 12px;font-size:calc(13px * var(--ts,1));flex:none">${tx("Editar")}</button></div><p class="sub" style="margin:0 0 10px;font-size:calc(13px * var(--ts,1))">${esc(dt(TIPOS_CTA[c.tipo]||"Otro"))}${c.dig?" ····"+esc(c.dig):""}${c.tipo==="credito"&&c.diaFact?` ${tx("· factura el {a}{b}",{a:c.diaFact,b:c.diaVenc?` ${tx("· vence el {a}",{a:c.diaVenc})}`:""})}`:""}</p>
     ${c.tipo==="credito"&&c.diaFact?tjCols(c):""}
@@ -6201,7 +6201,7 @@ function catDeCompra(x){const p=propuestaRegla(x);if(p)return p;const c=categori
 /* la hoja «Compra detectada» suma la casilla */
 const _tarjetaCompra26=tarjetaCompra;
 tarjetaCompra=function(x){_tarjetaCompra26(x);const w=$("#pendCard");if(!w||!x.comercio||x.giro)return;const acc=w.querySelector(".pc-acc");if(!acc)return;
-  acc.insertAdjacentHTML("beforebegin",`<label class="check rec r4-rec"><input type="checkbox" id="r4Rec"><span style="flex:1;min-width:0">${tx("Hacer lo mismo con las próximas de {a}",{a:esc(nomCom(x))})}</span></label>`)};
+  acc.insertAdjacentHTML("beforebegin",`<label class="check rec r4-rec"><input type="checkbox" id="r4Rec"><span style="flex:1;min-width:0">${tx("Hacer lo mismo con los próximos")}</span></label>`)};
 /* ---------- hoja «Decididos solos» ---------- */
 let nuevosSolos=new Set();
 const fCortaD=f=>{const d=parseD(f);return d.getDate()+" "+mes3(d.getMonth())};
@@ -6235,7 +6235,7 @@ function openReglas(){openReglas_();hojaFn=()=>openReglas()}
 function openReglas_(){const l=filasReglas();
   openSheet(`<div id="r4Reglas"><h3 class="tit-f">${tx("Reglas")}</h3><p class="tit-sub">${tx("Con estos comercios y personas, Luka decide sola. Quita una regla para que vuelva a preguntarte.")}</p>
     ${l.length?`<ul class="list r4-reglas">${l.map(f=>`<li class="r4-rg"><div class="mid"><div class="t">${esc(f.t)}</div><div class="s">${esc(f.s)}</div></div><button type="button" class="r4-x" data-r4quitar="${esc(f.id)}" aria-label="${esc(tx("Quitar la regla de {a}",{a:f.t}))}">×</button></li>`).join("")}</ul>`:`<div class="empty"><b>${tx("Sin reglas")}</b></div>`}
-    <p class="sub r4-nota">${tx("Para crear una, marca «Hacer lo mismo con las próximas…» al decidir un movimiento.")}</p>
+    <p class="sub r4-nota">${tx("Para crear una, marca «Hacer lo mismo con los próximos» al decidir un movimiento.")}</p>
     <div class="actions" style="margin-top:10px"><button class="btn-s grow" data-close>${tx("Cerrar")}</button></div></div>`)}
 function quitarRegla(id){const [t,...k]=id.split("|"),key=k.join("|"),o=t==="com"?{...reglasCom()}:{...reglasTr()},antes=o[key];if(!antes)return;delete o[key];
   if(t==="com")cfgD().gmReglasCom=o;else cfgD().gmailReglas=o;store.saveRegistro();if($("#r4Reglas"))openReglas();else if($("#gmDet"))closeSheet();render();
@@ -6475,7 +6475,7 @@ function salidas(k){const d=keyToDate(k),act=k===hoyKE(),hoyD=today.getDate(),it
     const cu=g0.cuentaId&&cuentas().find(x=>x.id===g0.cuentaId),deb=cu?cu.tipo!=="credito":(g0.medio==="Débito"||g0.medio==="Transferencia");if(!deb)continue;
     const dia=Math.min(Number(g.dia)||1,eom(d).getDate());if(act&&dia>hoyD)continue;const m=calc(g,d).pp;if(m<1)continue;
     it.push({g:"fij",t:g0.nombre,s:tx("Gasto fijo"),f:iso(new Date(d.getFullYear(),d.getMonth(),dia)),m})}
-  (state.pagosTc||[]).filter(p=>(p.fecha||"").startsWith(k)).forEach(p=>{const c=cuentas().find(x=>x.id===p.cuentaId);it.push({g:"tc",t:tx("Pago de {a}",{a:c?c.nombre:p.tarjeta||tx("tarjeta")}),s:p.origen?tx("desde {a}",{a:p.origen}):"",f:p.fecha,m:p.monto})});
+  (state.pagosTc||[]).filter(p=>(p.fecha||"").startsWith(k)).forEach(p=>{const c=cuentas().find(x=>x.id===p.cuentaId);it.push({g:"tc",t:tx("Pago de {a}",{a:c?c.nombre:p.tarjeta||tx("tarjeta")}),s:p.origen?tx("desde {a}",{a:origen77(p.origen).cta}):"",f:p.fecha,m:p.monto})});
   giros().filter(x=>(x.fecha||"").startsWith(k)).forEach(x=>it.push({g:"giro",t:x.desc||tx("Giro"),s:tx("Efectivo"),f:x.fecha,m:toBaseEn(x.monto,x.moneda||"CLP",x.fecha)}));
   compPagos().filter(x=>x.dir==="pague"&&(x.fecha||"").startsWith(k)).forEach(x=>it.push({g:"otros",t:x.k==="prest"?tx("Le prestaste a {a}",{a:x.persona}):tx("Le pagaste a {a}",{a:x.persona}),s:x.nota||"",f:x.fecha,m:x.monto}));
   const tr=traspasos().filter(t=>(t.fecha||"").startsWith(k));
@@ -8572,7 +8572,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[da
   const plantilla=()=>({_cambio:true,descripcion:nomMov27(mv.d)||mv.d,monto:Math.abs(mv.m),moneda:mv.usd?"USD":"CLP",fecha:mv.f,medio:doc.t==="tc"?"Crédito":acc==="cat"&&o.s==="tr"?"Transferencia":"Débito",cuenta:c.nombre,cuentaId:c.id,categoria:o.cat||undefined,notas:doc.t==="tc"?tx("Del estado de cuenta"):tx("De la cartola")});
   const abrirForm=(fn,l)=>{esperar27(doc,o.id,l,o.g);if(hojaFn)pendHija={f:hojaFn,id:hojaId};fn()};
   const hecho=(e2,l)=>{marcar27(doc,o.id,e2,l,o.g);store.saveRegistro();abrirDoc27(doc.id,1);render()};
-  if(acc==="editar"||acc==="cat"){abrirForm(()=>openVarForm(null,null,plantilla()),tx("Agregada"));return}
+  if(acc==="editar"||acc==="cat"){abrirForm(()=>{if(!o.s&&o.g==="f")recDoc77=mv.d;openVarForm(null,null,plantilla())},tx("Agregada"));return}
   if(acc==="no"||acc==="ignorar"){hecho(acc,o.s==="ing"?"No es un ingreso":acc==="ignorar"?"Ignorado":"No es un gasto");return}
   if(acc==="dejar"){hecho("dejar",tx("Quedó en {a}",{a:clp(o.luka)}));return}
   if(acc==="bien"){hecho("bien","Queda como está");return}
@@ -8807,7 +8807,7 @@ deshacerVars27=function(vs){_deshacerVars72(vs);const ids=new Set(vs.map(v=>v.id
 
 /* ---------- 2c: fila del documento y su ficha ---------- */
 const monDoc72=mv=>{const n=Math.abs(mv.m),s=mv.m<0?"+":"";return mv.usd?`${s}US$ ${n.toFixed(2).replace(".",LANG==="es"?",":".")}`:s+clp(n)};
-const nomDoc72=d=>plat75(nomLimpio72(nomMov27(d)))||d||tx("Sin descripción");
+const nomDoc72=d=>nomRegla77(d)||plat75(nomLimpio72(nomMov27(d)))||d||tx("Sin descripción");
 /* posible coincidencia de un movimiento: un pago de tarjeta con el mismo monto, la compra o el fijo con monto distinto, la compra devuelta */
 function coincide72(doc,o){const mv=o.mv;
   if(!mv){return null}
@@ -8891,7 +8891,7 @@ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-d
   if(b.dataset.d7ed!==undefined||b.dataset.d7a==="cat"||b.dataset.d7a==="editar"){const mv=o.mv,c=r.c;if(!mv)return;
     const n=notasMov73(doc,mv);
     const pl={_cambio:true,descripcion:nomDoc72(mv.d),monto:Math.abs(mv.m),moneda:mv.usd?"USD":"CLP",fecha:mv.f,medio:doc.t==="tc"?"Crédito":b.dataset.d7a==="cat"&&o.s==="tr"?"Transferencia":"Débito",cuenta:c.nombre,cuentaId:c.id,categoria:o.cat||undefined,notas:n,...(mv.gm?{_gmail:mv.gm}:{}),...(mv.gm&&mv.h?{hora:mv.h}:{})};
-    esperar27(doc,o.id,tx("Agregada"),o.g);if(hojaFn)pendHija={f:hojaFn,id:hojaId};openVarForm(null,null,pl);return}
+    esperar27(doc,o.id,tx("Agregada"),o.g);if(hojaFn)pendHija={f:hojaFn,id:hojaId};if(!o.s&&o.g==="f")recDoc77=mv.d;openVarForm(null,null,pl);return}
   if(b.dataset.d7a==="dev"){const mv=o.mv;if(!mv)return;const sg=/pasaje|\bqr\b|\bbus\b|metro|recorrido/i.test(sinAcento(mv.d||""))?{cat:"Transporte"}:catSug27(mv.d)||{cat:"Otro"};
     const v=varDeMov27(doc,mv,sg.cat,sg.sub);v.monto=-Math.abs(mv.m);v.descripcion=tx("Devolución {a}",{a:nomDoc72(mv.d)});const k=v.fecha.slice(0,7);state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k);
     marcar27(doc,o.id,"agr","Devolución anotada","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
@@ -9409,10 +9409,10 @@ function lupaAnim74(k,abrir,fin){const Ls=document.querySelector(`[data-lupa74="
   const op={duration:D,easing:"linear",fill:"both"},E1=abrir?LUPA74_EASE:"cubic-bezier(.45,0,.2,1)",E2="cubic-bezier(.4,0,.2,1)";
   const rev=x=>{const l=abrir?x.map(f=>({...f})):[...x].reverse().map(f=>{const o={...f};if("offset" in f)o.offset=1-f.offset;return o});
     if(abrir){l[0].easing=E1;l[1].easing=E2}else{l[0].easing=E2;l[1].easing=E1}return l};
-  H.style.overflow="hidden";tb.style.visibility="hidden";
+  H.style.overflow="hidden";tb.style.opacity="0";tb.style.pointerEvents="none";
   const a=[gF.animate(rev(kF),op),gP.animate(rev(kP),op),gP.animate(abrir?[{opacity:0},{opacity:0,offset:.1},{opacity:1,offset:.4},{opacity:1}]:[{opacity:1},{opacity:1,offset:.6},{opacity:0,offset:.9},{opacity:0}],op),gi.animate(rev(kI),op),
     H.animate(abrir?[{height:"0px",marginTop:"0px",easing:E1},{height:alto+"px",marginTop:mt+"px",offset:SP},{height:alto+"px",marginTop:mt+"px"}]:[{height:alto+"px",marginTop:mt+"px"},{height:alto+"px",marginTop:mt+"px",offset:1-SP,easing:E1},{height:"0px",marginTop:"0px"}],op)];
-  Promise.all(a.map(x=>x.finished)).catch(()=>{}).then(()=>{g.remove();if(abrir){a.forEach(x=>x.cancel());H.style.overflow="";tb.style.visibility=""}listo()})}
+  Promise.all(a.map(x=>x.finished)).catch(()=>{}).then(()=>{g.remove();if(abrir){a.forEach(x=>x.cancel());H.style.overflow="";tb.style.opacity="";tb.style.pointerEvents=""}listo()})}
 function lupaToca74(k){const c=LUPA74[k];if(!c||lupaOcupada74)return;
   const pinta=()=>c.pintar?c.pintar():render();
   if(c.abierta()){c.cerrar();const b=document.querySelector(`[data-lupa74="${k}"]`);if(b)b.setAttribute("aria-expanded","false");lupaAnim74(k,false,()=>{c.poner(false);pinta()});return}
@@ -9445,9 +9445,9 @@ const rec74={};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#pendCard [data-pendacc='gasto']");if(!b)return;const cb=$("#r4Rec"),id=b.dataset.id;
   if(id)rec74[id]=!!(cb&&cb.checked)},true);
 const _openVarForm74=openVarForm;
-openVarForm=function(id,mes,pl){_openVarForm74(id,mes,pl);const f=document.getElementById("vForm");const gid=pl&&pl._gmail;if(!f||id||!gid||!rec74[gid])return;delete rec74[gid];
+openVarForm=function(id,mes,pl){_openVarForm74(id,mes,pl);const f=document.getElementById("vForm");const gid=pl&&pl._gmail;if(!f||id||!gid)return;delete rec74[gid];
   const x=gmPend.find(y=>gmIds(y).includes(gid)||y.id===gid);if(!x||!x.comercio)return;const act=f.querySelector(".actions"),bt=act&&act.querySelector("[type=submit]");if(!act||!bt)return;
-  act.insertAdjacentHTML("beforebegin",`<label class="full check rec r74-rec"><input type="checkbox" id="r74Rec" checked><span style="flex:1;min-width:0">${tx("Hacer lo mismo con las próximas de {a}",{a:esc(nomCom(x))})}</span></label>`);
+  act.insertAdjacentHTML("beforebegin",`<label class="full check rec r74-rec"><input type="checkbox" id="r74Rec" checked><span style="flex:1;min-width:0">${tx("Hacer lo mismo con los próximos")}</span></label>`);
   const cb=f.querySelector("#r74Rec");let orig=bt.textContent;const txt=tx("Agregar y recordar");
   const pon=()=>{const t=cb.checked?txt:orig;if(bt.textContent!==t)bt.textContent=t};
   new MutationObserver(()=>{if(bt.textContent!==txt&&bt.textContent!==orig){orig=bt.textContent;pon()}}).observe(bt,{childList:true,characterData:true,subtree:true});
@@ -10308,6 +10308,250 @@ form.p76-cat fieldset[data-p76]{grid-column:auto}
 .pres76 .hbars{margin-top:4px}
 </style>`);
 /* ===================== fin 2.76 ===================== */
+/* ===================== Luka 2.77 ===================== */
+/* ---------- 2, 5 y 10: el carrusel (Por categoría, Presupuestos, Cobros del mes) ya está en su página y con su alto antes del primer cuadro ----------
+   Antes, al volver a dibujar la pestaña, el carrusel nuevo esperaba un instante (setTimeout) para ir a su página y tomar su alto: por uno o dos
+   cuadros se veía la primera página o el alto de la más alta. Además, el anillo de Por categoría (2.76) se ajustaba después, la pestaña quedaba
+   un momento más baja y Chrome corría la pantalla para «mantener» lo que se veía (el salto de la lista). Ahora, en el mismo render: el anillo se
+   ajusta, el carrusel va a su página y toma su alto, y la pantalla queda donde estaba (sin el ajuste automático de Chrome mientras se dibuja). */
+function fijarCarril77(){try{ajustarCat()}catch(e){console.error(e)}
+  const c=document.querySelector("#view .cs-var");if(c&&!c._ini){const n=c.children.length;iniciarSecVar(Math.min(n-1,Math.max(0,ui.csVar||0)))}}
+let tab77=null;
+const _render77=render;
+render=function(...a){const de=document.documentElement,sy=window.scrollY,misma=tab77!==null&&tab77===ui.tab;de.classList.add("r77-ancla");
+  let r;try{r=_render77.apply(this,a)}finally{
+    try{fijarCarril77()}catch(e){console.error(e)}
+    if(misma&&Math.abs(window.scrollY-sy)>.5)window.scrollTo(0,sy);tab77=ui.tab;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>de.classList.remove("r77-ancla")))}
+  return r};
+const _irPestana77=irPestana;irPestana=function(t,...r){tab77=null;return _irPestana77.call(this,t,...r)};
+
+/* ---------- 3: Por categoría se abre y se cierra con una sola animación del alto ----------
+   El alto de la sección (y con él el del carrusel y los puntos) sigue una sola curva y dura lo mismo que el dibujo; antes era el mayor entre
+   una recta y el borde del dibujo, y los puntos frenaban y seguían. */
+const curva77=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const altoCat77=(h0,h1,p)=>h0+(h1-h0)*curva77(Math.max(0,Math.min(1,p)));
+
+/* ---------- 4: Presupuestos se abre y se cierra como Por categoría ----------
+   «Ver ▾» / «Ocultar ▴»: el alto va de uno a otro con la misma curva y duración (CAT_MS); al abrir, las filas nuevas aparecen al final; al
+   cerrar, las que se van se desvanecen al principio. El carrusel no se mueve de página (ver 2). */
+function animarPres77(sec,aH,viejas,abrir){if(!sec||sinMov())return;const cv=sec.closest(".cs-var"),bH=sec.offsetHeight;if(Math.abs(bH-aH)<1)return;
+  const ul=sec.querySelector(".hbars");let fan=null;
+  sec.style.overflow="hidden";sec.style.height=aH+"px";if(cv)cv._anim=1;
+  if(!abrir&&viejas&&ul){fan=viejas;fan.setAttribute("aria-hidden","true");fan.inert=true;const r=ul.getBoundingClientRect(),s=sec.getBoundingClientRect();
+    fan.style.cssText+=`;position:absolute;left:${r.left-s.left}px;top:${r.top-s.top}px;width:${r.width}px;margin:0;pointer-events:none`;sec.style.position="relative";sec.appendChild(fan);ul.style.visibility="hidden"}
+  const nuevas=abrir&&ul?[...ul.children].slice(1):[];
+  const t0=performance.now(),D=CAT_MS*(window.lukaLento||1),paso=()=>{if(!sec.isConnected){if(cv)cv._anim=0;return}const p=Math.min(1,(performance.now()-t0)/D);
+    sec.style.height=altoCat77(aH,bH,p)+"px";if(cv)altoSecVar(cv);
+    if(abrir){const op=Math.max(0,Math.min(1,(p-.6)/.4));nuevas.forEach(x=>x.style.opacity=op)}else if(fan)fan.style.opacity=Math.max(0,Math.min(1,(.4-p)/.4));
+    if(p<1)requestAnimationFrame(paso);else{sec.style.height="";sec.style.overflow="";sec.style.position="";if(fan)fan.remove();if(ul)ul.style.visibility="";nuevas.forEach(x=>x.style.opacity="");if(cv){cv._anim=0;altoSecVar(cv)}}};
+  if(abrir)nuevas.forEach(x=>x.style.opacity=0);if(cv)altoSecVar(cv);requestAnimationFrame(paso)}
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-presver76]");if(!b)return;e.stopImmediatePropagation();e.preventDefault();
+  const s0=b.closest(".pres76"),aH=s0?s0.offsetHeight:0,ul0=s0&&s0.querySelector(".hbars"),viejas=ul0?ul0.cloneNode(true):null;
+  ui.presVer76=!ui.presVer76;try{localStorage.setItem("luka-presver",ui.presVer76?"1":"0")}catch(_){}render();
+  const s1=document.querySelector("#view .pres76");if(s1&&aH)animarPres77(s1,aH,viejas,ui.presVer76)},true);
+
+/* ---------- 10: el ojo solo tapa y destapa los montos ----------
+   Se arma la pestaña con el ojo nuevo y se cambian solo los textos con montos (con números, % o «•••»), sin volver a dibujarla. Si la
+   pestaña nueva no tiene la misma forma (por ejemplo, aparece o desaparece una fila), se dibuja entera, como antes (sin parpadeo: ver 2). */
+const vistaActual77=()=>({inicio:viewInicio,mov:viewMov,gastos:viewGastos,pagos:viewHistTab,ajustes:viewAjustes}[ui.tab]);
+function parcheOjo77(){const v=document.getElementById("view"),fn=vistaActual77();if(!v||!fn||lupaOcupada74)return false;
+  const t=document.createElement("div");t.innerHTML=fn();const nueva=t.querySelector(":scope>.vista"),vieja=v.querySelector(":scope>.vista");
+  const cambios=[];const tiene=s=>/[•\d%]/.test(s||""),vac=s=>!String(s||"").trim();
+  const hijos=(a,b)=>{const ca=[...a.childNodes].filter(n=>n.nodeType!==3||n.nodeValue.trim()),cb=[...b.childNodes].filter(n=>n.nodeType!==3||n.nodeValue.trim());
+    /* lo que Luka dibuja después (el gráfico de Estadísticas) llega vacío en la pestaña nueva: se deja como está */
+    if(a.tagName.toLowerCase()==="svg"&&!cb.length&&ca.length)return true;
+    /* un monto que cambia de forma (con <sup> o «$ •••••»): se cambia ese elemento completo */
+    if(ca.length!==cb.length){if(a!==v&&(tiene(a.textContent)||tiene(b.textContent))){cambios.push(()=>{a.innerHTML=b.innerHTML});return true}return false}
+    for(let i=0;i<ca.length;i++)if(!camina(ca[i],cb[i]))return false;return true};
+  const camina=(a,b)=>{if(a.nodeType!==b.nodeType)return false;if(a.nodeType===3){if(a.nodeValue!==b.nodeValue&&(tiene(a.nodeValue)||tiene(b.nodeValue)||vac(a.nodeValue)||vac(b.nodeValue)))cambios.push(()=>{a.nodeValue=b.nodeValue});return true}
+    if(a.nodeType!==1)return true;if(a.tagName!==b.tagName)return false;
+    for(const at of ["aria-label","title","data-cnt"]){const x=a.getAttribute(at),y=b.getAttribute(at);if(x!==y&&y!=null&&(tiene(x)||tiene(y)||at==="data-cnt"))cambios.push(()=>a.setAttribute(at,y))}
+    return hijos(a,b)};
+  /* lo que Luka agrega a la pestaña después de dibujarla (avisos de arriba) no está en la nueva: si las dos tienen .vista, se compara solo esa parte */
+  const ok=nueva&&vieja?camina(vieja,nueva):(!nueva&&!vieja?hijos(v,t):false);
+  if(!ok)return false;cambios.forEach(f=>f());
+  try{igualarTj();ajustarPartes();ajustarCat();ajustarMedidas()}catch(e){console.error(e)}try{nombresPila()}catch(e){}return true}
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#eyeBtn");if(!b)return;e.stopImmediatePropagation();
+  ui.oculto=!ui.oculto;try{localStorage.setItem("mis-gastos-oculto",ui.oculto?"1":"0")}catch(_){}pintarOjo();
+  let ok=false;if(!sheetAbierta())try{ok=parcheOjo77()}catch(err){console.error(err);ok=false}if(!ok)render()},true);
+/* ---------- 7: subcategorías en Editar categoría ----------
+   Se ven solo las que existen y «+ Agregar subcategoría». Al tocarlo, el botón se va y aparece un campo con ✓ y ✕, y bajo él las sugerencias
+   (de 36 px). ✓ (o Enter) agrega lo escrito y el campo queda abierto y vacío, sin las sugerencias ya usadas; ✕ lo cierra. La explicación pasa
+   a un ⓘ junto a «Subcategorías». Si al guardar queda algo escrito en el campo, también se agrega. */
+const ICO_OK77='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+INFO.subcat77=()=>[tx("Subcategorías"),tx("Luka elige una sola al anotar un gasto de esta categoría; puedes cambiarla en «Más opciones». Si quitas una, sus gastos quedan sin subcategoría.")];
+const filaSub77=(s,i)=>`<li><input class="sb-si" value="${esc(s)}" data-orig="" aria-label="${esc(tx("Subcategoría {a}",{a:i+1}))}" placeholder="${esc(tx("Ej.: Uber"))}" autocomplete="off"><button type="button" class="sb-x" data-sbx aria-label="${esc(tx("Quitar {a}",{a:s||tx("esta subcategoría")}))}">${ICO_X62}</button></li>`;
+const _openCatForm77=openCatForm;
+openCatForm=function(nombre,...r){_openCatForm77(nombre,...r);const f=document.getElementById("catForm"),fs=f&&f.querySelector(".sb-sf");if(!fs||fs._s77)return;fs._s77=1;fs.classList.add("s77");
+  const lg=fs.querySelector("legend"),hint=fs.querySelector(":scope>.hint"),add=fs.querySelector("[data-sbadd]"),sug=fs.querySelector(".sb-sug"),ul=fs.querySelector(".sb-sl");if(!lg||!add||!sug||!ul)return;
+  if(hint)hint.remove();
+  /* el ⓘ va fuera de <legend> (un botón dentro de la leyenda no se puede tocar bien en Android) */
+  const cab=document.createElement("div");cab.className="s77-cab";lg.after(cab);cab.appendChild(lg);cab.insertAdjacentHTML("beforeend",ib("subcat77"));
+  const nv=document.createElement("div");nv.className="s77-nueva";nv.hidden=true;
+  nv.innerHTML=`<input class="s77-in" autocomplete="off" enterkeyhint="done" placeholder="${esc(tx("Nombre de la subcategoría"))}" aria-label="${esc(tx("Nueva subcategoría"))}"><button type="button" class="s77-ok" data-s77ok aria-label="${esc(tx("Agregar"))}">${ICO_OK77}</button><button type="button" class="r62-x s77-x" data-s77x aria-label="${esc(tx("Cerrar"))}">${ICO_X62}</button>`;
+  add.after(nv);nv.after(sug);const inp=nv.querySelector(".s77-in");
+  const abrir=a=>{nv.hidden=!a;add.hidden=a;fs.classList.toggle("s77-ab",a);if(a){inp.value="";try{inp.focus({preventScroll:false})}catch(_){inp.focus()}}else add.focus()};
+  const agregar=s=>{s=String(s||"").trim();if(!s)return false;const ya=[...fs.querySelectorAll(".sb-si")].map(x=>sinAcento(x.value.trim()).toLowerCase());
+    if(ya.includes(sinAcento(s).toLowerCase())){toast(tx("Ya está en la lista"));return false}
+    ul.insertAdjacentHTML("beforeend",filaSub77(s,ul.children.length));marcarSucio(f);ul.lastElementChild.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));return true};
+  const ok=()=>{if(agregar(inp.value)){inp.value="";inp.focus()}};
+  fs.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-sbadd],[data-sbsug],[data-s77ok],[data-s77x]");if(!t)return;e.stopImmediatePropagation();e.preventDefault();
+    if(t.hasAttribute("data-sbadd"))abrir(true);else if(t.hasAttribute("data-s77x"))abrir(false);else if(t.hasAttribute("data-s77ok"))ok();
+    else if(t.dataset.sbsug){agregar(t.dataset.sbsug);inp.focus()}},true);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ok()}});
+  /* la 2.6 vuelve a escribir las sugerencias; las de 36 px son las de este campo */
+  sug.classList.add("s77-sug")};
+/* el submit de la 2.6 se registra antes que el de arriba en el mismo formulario: lo escrito se agrega desde la ventana (antes que todo) */
+window.addEventListener("submit",e=>{const f=e.target;if(!f||f.id!=="catForm")return;const nv=f.querySelector(".s77-nueva"),inp=nv&&nv.querySelector(".s77-in");if(!nv||nv.hidden||!inp||!inp.value.trim())return;
+  const ok=f.querySelector("[data-s77ok]");if(ok)ok.click()},true);
+
+/* ---------- 8: el nombre de la tarjeta (o cuenta) como en Editar categoría ----------
+   Arriba: el logo, el nombre (y el banco debajo, en pequeño) y «✎ Cambiar», que convierte el nombre en un campo ahí mismo (× vuelve atrás).
+   Sin el cuadro «Nombre». «Usada en N gastos. Si la renombras…» pasa a un ⓘ junto a «Cambiar». Al crear una cuenta nueva no cambia. */
+let uso77="";
+INFO.uso77=()=>[tx("Si cambias el nombre"),esc(uso77)];
+const _openCuentaForm77=openCuentaForm;
+openCuentaForm=function(id,...r){_openCuentaForm77(id,...r);if(!id)return;const f=document.getElementById("ctaForm"),c=cuentas().find(x=>x.id===id);if(!f||!c)return;
+  const inp=f.querySelector("[name=nombre]"),L=inp&&inp.closest("label");if(!inp||!L)return;
+  const usoP=f.querySelector('p.sub.full[style="margin:0"]');uso77="";
+  if(usoP){const t=usoP.textContent.trim();if(t!==tx("Sin gastos asociados."))uso77=t;usoP.remove()}
+  let cab=f.querySelector("#r62Bk");const bk=cab&&cab.querySelector(".r62-bkn"),banco=bk?bk.textContent:"";
+  if(!cab){L.insertAdjacentHTML("beforebegin",`<div class="full b61-tit r62-bk" id="r62Bk">${icCuenta(c.tipo,"av-md")}</div>`);cab=f.querySelector("#r62Bk")}
+  if(bk)bk.remove();cab.querySelectorAll("[data-r62bkc]").forEach(x=>x.remove());cab.classList.add("c77");
+  cab.insertAdjacentHTML("beforeend",`<div class="c77-nom"><b class="c77-n">${esc(c.nombre)}</b>${banco&&sinAcento(banco)!==sinAcento(c.nombre)?`<small class="c77-b">${esc(banco)}</small>`:""}</div><div class="c77-acc">${uso77?ib("uso77"):""}<button type="button" class="sb-pill b61-lap" data-c77ren aria-label="${esc(tx("Cambiar nombre"))}">${svg61(ICO61.lapiz)}${tx("Cambiar")}</button></div>`);
+  L.hidden=true;
+  cab.querySelector("[data-c77ren]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const nom=cab.querySelector(".c77-nom"),acc=cab.querySelector(".c77-acc"),orig=inp.value;
+    nom.hidden=true;acc.hidden=true;inp.classList.add("r62-nin","c77-in");inp.setAttribute("aria-label",tx("Nombre"));nom.after(inp);
+    inp.insertAdjacentHTML("afterend",`<button type="button" class="r62-x" data-c77x aria-label="${esc(tx("No cambiar el nombre"))}">${ICO_X62}</button>`);
+    inp.focus();try{inp.select()}catch(_){}
+    cab.querySelector("[data-c77x]").addEventListener("click",()=>{inp.value=orig;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.classList.remove("r62-nin","c77-in");inp.removeAttribute("aria-label");L.appendChild(inp);
+      cab.querySelector("[data-c77x]").remove();nom.hidden=false;acc.hidden=false;cab.querySelector("[data-c77ren]").focus()})})};
+
+/* ---------- 9: los pagos de la tarjeta ----------
+   Con su propio ícono (una tarjeta con una flecha que entra) en el recuadro gris de los traspasos; al tocarlos se abre su ficha (tipo, tarjeta,
+   fecha, cuenta de origen y notas). Lo que el aviso o el documento trae entre paréntesis («(Edwards Citi)») va a las notas; en la línea, solo
+   «desde Banco de Chile». */
+const PAGO77_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="14" height="11" rx="2"/><path d="M2.5 9.5h14"/><path d="M22 15.5h-8"/><path d="M17 12.5l-3 3 3 3"/></svg>';
+const origen77=s=>{s=String(s||"").trim();const m=s.match(/^(.*?)\s*\(([^()]+)\)\s*$/);return m&&m[1]?{cta:m[1].trim(),nota:m[2].trim()}:{cta:s,nota:""}};
+HIJAS.push("data-pagotc");
+/* ---------- 11: los avisos flotantes ----------
+   En modo oscuro: fondo gris azulado un poco más claro que las tarjetas, borde fino, sombra, letra blanca y «Deshacer» dorado (CSS). Los avisos
+   sin Deshacer: de una línea, centrados y del ancho del texto; de dos, a todo el ancho, con el párrafo centrado y sus líneas alineadas a la
+   izquierda (el párrafo mide lo que su línea más larga). */
+function lineasToast77(s){const rg=document.createRange();rg.selectNodeContents(s);const L={};for(const q of rg.getClientRects()){if(q.width<1)continue;const k=Math.round(q.top/4),o=L[k]||(L[k]={l:1e9,r:-1e9});o.l=Math.min(o.l,q.left);o.r=Math.max(o.r,q.right)}
+  const v=Object.values(L).map(o=>o.r-o.l);return {n:v.length,w:v.length?Math.max(...v):0}}
+function formaToast77(t){const s=t&&t.querySelector(":scope>.t76");if(!s)return;t.classList.add("t77");t.classList.remove("dos77");s.style.width="";
+  if(lineasToast77(s).n>1){t.classList.add("dos77");const l=lineasToast77(s);if(l.n>1&&l.w>0)s.style.width=Math.ceil(l.w)+1+"px"}}
+const _toast77=toast;
+toast=function(msg,...r){const x=_toast77.call(this,msg,...r);const t=[...document.querySelectorAll(".toast:not(.undo)")].pop();if(t)try{formaToast77(t);document.fonts&&document.fonts.ready.then(()=>{if(t.isConnected)formaToast77(t)})}catch(e){}return x};
+
+/* ---------- 12: igualar el total del presupuesto ----------
+   Un botón «=» a la derecha del total, solo cuando el total y lo asignado a las categorías no coinciden (en los dos sentidos): deja el total
+   igual a lo asignado, con un aviso y «Deshacer». */
+const IGUAL77='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>';
+const _openPresForm77=openPresForm;
+openPresForm=function(...a){_openPresForm77(...a);const fm=document.getElementById("pForm"),o=fm&&fm.querySelector('output[name="__total"]');if(!o)return;
+  const w=document.createElement("div");w.className="p77-tot";o.before(w);w.appendChild(o);
+  w.insertAdjacentHTML("beforeend",`<button type="button" class="p77-ig" data-p77ig hidden>${IGUAL77}</button>`);const b=w.querySelector("[data-p77ig]");
+  const leer=()=>{let t=0,sc=0;fm.querySelectorAll("output[data-kp]").forEach(x=>{const n=numIn(x.value);if(!(n>0))return;if(x.name==="__total")t=n;else if(VCATS.includes(x.name))sc+=n});return {t,sc}};
+  const pinta=()=>{const {t,sc}=leer(),ver=t>0&&sc>0&&Math.abs(t-sc)>=1;b.hidden=!ver;if(ver){const l=tx("Igualar el total a lo asignado ({a})",{a:clp(sc)});b.setAttribute("aria-label",l);b.title=l}};
+  fm.addEventListener("input",pinta);pinta();
+  const pon=raw=>{o.dataset.raw=raw;o.value=fmtRaw(raw);o.dispatchEvent(new Event("input",{bubbles:true}))};
+  b.addEventListener("click",()=>{const {sc}=leer(),antes=o.dataset.raw||"";pon(aRaw(Math.round(sc)));marcarSucio(fm);
+    toastDeshacer(tx("Total igualado a {a}",{a:clp(Math.round(sc))}),()=>{if(o.isConnected)pon(antes)})})};
+
+/* ---------- 13 y 14: «Hacer lo mismo con los próximos» ----------
+   Un solo texto y una sola regla (la de la 2.6, por comercio, con el nombre, la categoría y la subcategoría guardados). En los avisos por correo
+   decide sola, como antes. En las cartolas y estados de cuenta deja el movimiento en «Con categoría sugerida» con ese nombre (la categoría y
+   la subcategoría ya las tomaba). La casilla aparece marcada en el formulario de «Editar antes de agregar» (de un aviso o de un documento) y en el
+   de «Elegir categoría», sobre los botones. */
+let recDoc77=null;
+function nomRegla77(d){try{const r=reglasCom()[claveCom(nomMov27(d))];return r&&r.a==="gasto"&&r.desc&&VCATS.includes(r.cat)?r.desc:""}catch(e){return ""}}
+const _varDeMov77=varDeMov27;
+varDeMov27=function(doc,mv,cat,sub){const v=_varDeMov77(doc,mv,cat,sub);const n=mv&&nomRegla77(mv.d);if(n){const r=reglasCom()[claveCom(nomMov27(mv.d))];if(r&&r.cat===v.categoria)v.descripcion=n}return v};
+const _openVarForm77=openVarForm;
+openVarForm=function(id,mes,pl){const d=recDoc77;recDoc77=null;_openVarForm77(id,mes,pl);const f=document.getElementById("vForm");if(!f||id||!d)return;
+  const com=nomMov27(d)||d,k=claveCom(com);if(!k)return;
+  /* si la casilla de los avisos (2.74) también se puso, se quita (desmarcada, para que no cree otra regla) */
+  const r74=f.querySelector("#r74Rec");if(r74){r74.checked=false;const l=r74.closest("label");if(l)l.remove()}
+  const act=f.querySelector(".actions"),bt=act&&act.querySelector("[type=submit]");if(!act||!bt)return;
+  act.insertAdjacentHTML("beforebegin",`<label class="full check rec r74-rec r77-rec"><input type="checkbox" id="r77Rec" checked><span style="flex:1;min-width:0">${tx("Hacer lo mismo con los próximos")}</span></label>`);
+  const cb=f.querySelector("#r77Rec");
+  f.addEventListener("submit",()=>{if(!cb.checked)return;const antes=new Set(historialVars().map(z=>z.id));
+    setTimeout(()=>{const v=historialVars().find(z=>!antes.has(z.id));if(!v)return;crearReglaCom({comercio:com},{a:"gasto",cat:v.categoria,sub:v.sub||"",desc:v.descripcion||capi(k)})},0)},{capture:true})};
+
+/* ---------- 15: cartola: «Es un gasto | No es un gasto» lado a lado ----------
+   (y «Es un ingreso | No es un ingreso»), de borde a borde de la tarjeta; «Traspaso entre tus cuentas» abajo, a todo el ancho. Si un texto no
+   cabe, su botón crece a dos líneas (sin partir palabras). Solo en la lista de la revisión (en la ficha del movimiento, el principal sigue arriba). */
+function parCartola77(root){(root||document).querySelectorAll(".d7-list .d7-acc:not(.d77)").forEach(a=>{const bs=[...a.children].filter(x=>x.tagName==="BUTTON");if(bs.length!==3)return;
+  const si=bs.find(b=>["cat","ing"].includes(b.dataset.d7a)),tr=bs.find(b=>b.dataset.d7a==="tr"),no=bs.find(b=>b.dataset.d7a==="no");if(!si||!tr||!no||bs[0]!==si)return;
+  a.classList.add("d77");const par=document.createElement("div");par.className="d77-par";par.append(si,no);a.prepend(par);a.appendChild(tr)})}
+/* en el mismo momento en que la hoja cambia (antes de dibujarse) */
+{const m=document.getElementById("modal");if(m&&window.MutationObserver)new MutationObserver(()=>{try{parCartola77(m)}catch(e){console.error(e)}}).observe(m,{childList:true,subtree:true})}
+/* ---------- cortes con texto grande a 360 px ----------
+   a) La pila: en una franja de atrás, los dígitos («···· 1234») se salían de su espacio y quedaban sobre «Por pagar» (con Grande y Muy grande
+      a 360 px). Antes se miraba solo si el nombre cabía; ahora también si cabe el nombre con los dígitos: si no, los dígitos se ocultan, y si
+      el nombre aún no cabe, «Por pagar» (como antes).
+   b) «Pagos detectados» en la hoja de la tarjeta: con Muy grande, la flecha › pasaba a otra línea; queda a la derecha.
+   c) La moneda en el formulario: si «CLP · Peso chileno» no cabe en media fila, el campo pasa a todo el ancho. */
+nombresPila=function(){document.querySelectorAll(".pila-tj .tj-atras").forEach(t=>{const nm=t.querySelector(".nm"),b=t.querySelector(".nm b"),d=t.querySelector(".nm .dig"),l=t.querySelector(".pp .ppl");if(!b||!nm)return;
+  t.classList.remove("sin-ppl");if(d)d.classList.remove("dig-fuera");const corta=()=>b.scrollWidth>b.clientWidth+1,sale=()=>nm.scrollWidth>nm.clientWidth+1;
+  if(d&&(corta()||sale()))d.classList.add("dig-fuera");if(l&&(corta()||sale()))t.classList.add("sin-ppl")})};
+function monedaAncha77(root){(root||document).querySelectorAll("form label").forEach(L=>{const s=L.querySelector(":scope>select[name=moneda]");if(!s||L.classList.contains("full"))return;const p=L.querySelector(".picker>span");
+  if(p&&p.offsetParent&&p.scrollWidth>p.clientWidth+1){L.classList.add("full","m77-full")}})}
+{const m=document.getElementById("modal");let pend=0;if(m&&window.MutationObserver)new MutationObserver(()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;try{monedaAncha77(m)}catch(e){}})}).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]})}
+document.head.insertAdjacentHTML("beforeend",`<style id="css77">
+/* 2: mientras se dibuja la pestaña, Chrome no corre la pantalla para «mantener» lo que se ve */
+html.r77-ancla,html.r77-ancla body{overflow-anchor:none}
+/* 7: subcategorías */
+.s77-cab{display:flex;align-items:center;gap:2px;margin:0 0 6px}.s77-cab legend{float:left;margin:0}.s77-cab .ibtn{margin:-12px 0}
+.s77 .sb-add[hidden],.s77-nueva[hidden]{display:none}
+.s77-nueva{display:flex;align-items:center;gap:6px;margin:2px 0 0}.s77-nueva .s77-in{flex:1 1 0;min-width:0;width:0}
+.s77-ok{flex:none;width:48px;height:48px;border:0;border-radius:12px;background:var(--seg-on,var(--primary));color:var(--seg-on-ink,#fff);display:grid;place-items:center;cursor:pointer}
+.s77 .s77-x{border-radius:12px}
+.s77:not(.s77-ab) .sb-sug{display:none!important}
+.s77 .sb-sug{margin-top:10px}.s77 .sb-sug .chips{gap:8px 8px}
+.s77 .sb-sug .chip{position:relative;min-height:36px!important;height:auto;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+.s77 .sb-sug .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}
+/* 8: el nombre de la tarjeta arriba */
+.r62-bk.c77{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px}
+.c77-nom{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.c77-n{font-size:calc(17px * var(--ts,1));font-weight:700;overflow-wrap:anywhere}
+.c77-b{font-size:calc(13px * var(--ts,1));color:var(--ink-2);font-weight:500}
+.c77-acc{flex:none;display:flex;align-items:center;gap:2px;margin-left:auto}.c77-acc[hidden]{display:none}
+.c77-nom[hidden]{display:none}
+.r62-bk.c77 .c77-in{flex:1 1 0}
+:root[data-ts="mg"] .c77-acc{margin-left:auto}
+/* 9: el ícono del pago de la tarjeta */
+.av.av-pago77{background:var(--surface-2);color:var(--ink-2)}
+.av-pago77 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* corte b: «Pagos detectados» con Muy grande: la flecha › queda a la derecha */
+:root[data-ts="mg"] .row[data-pagotc]{flex-wrap:nowrap}:root[data-ts="mg"] .row[data-pagotc] .mid{flex:1 1 0;min-width:0}:root[data-ts="mg"] .row[data-pagotc]>.tj-ch{flex:none}
+/* 11: avisos sin Deshacer: de una línea, del ancho del texto; de dos, a todo el ancho con el párrafo centrado y alineado a la izquierda */
+.toast.t77{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px)}
+.toast.t77.dos77{left:16px;right:16px;transform:none;width:auto;max-width:none}
+.toast.t77.dos77 .t76{text-align:left;flex:0 1 auto}
+/* 11: en modo oscuro */
+:root[data-theme="dark"] .toast{background:#2A303C;color:#F4F5F8;border:1px solid #4A5263;box-shadow:0 10px 28px rgba(0,0,0,.7)}
+:root[data-theme="dark"] .toast.undo button{color:var(--placa-acc)}:root[data-theme="dark"] .toast.undo i{background:var(--placa-acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{background:#2A303C;color:#F4F5F8;border:1px solid #4A5263;box-shadow:0 10px 28px rgba(0,0,0,.7)}
+  :root:not([data-theme="light"]) .toast.undo button{color:var(--placa-acc)}:root:not([data-theme="light"]) .toast.undo i{background:var(--placa-acc)}}
+/* 12: «=» junto al total */
+.p77-tot{display:flex;align-items:stretch;gap:8px;margin-top:6px}.p77-tot>output{flex:1 1 0;min-width:0}
+.p77-ig{flex:none;width:48px;min-height:48px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.p77-ig[hidden]{display:none}
+/* 15: cartola */
+.d7-acc.d77{flex-direction:column;flex-wrap:nowrap;padding-left:0}
+.d77-par{display:flex;gap:8px}.d77-par>button{flex:1 1 0!important;min-width:0}
+.d7-acc.d77>button{width:100%}
+/* 16: botones secundarios junto a un título o una fila: 36 px a la vista, 48 px de toque */
+.chip-todos,.et73 .chip-todos,.d72-seg,.btn-s[data-b61agregar],.btn-s[data-cat-nueva],.btn-s[data-cuenta-nueva],.btn-s[data-cfgmeta],.btn-s[data-cfgalzas],.pend-vt,.b74-bt,.banner [data-rates]{position:relative;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
+.btn-s[data-b61agregar],.btn-s[data-cat-nueva],.btn-s[data-cuenta-nueva],.btn-s[data-cfgmeta],.btn-s[data-cfgalzas],.d72-seg,.banner [data-rates]{display:inline-flex;align-items:center;justify-content:center}
+.d72-seg::after,.btn-s[data-b61agregar]::after,.btn-s[data-cat-nueva]::after,.btn-s[data-cuenta-nueva]::after,.btn-s[data-cfgmeta]::after,.btn-s[data-cfgalzas]::after,.pend-vt::after,.b74-bt::after,.banner [data-rates]::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}
+:root[data-ts] .d72-seg{padding-top:3px!important;padding-bottom:3px!important}
+</style>`);
+/* ===================== fin 2.77 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
