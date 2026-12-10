@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.77";
+const APP_VERSION="2.78";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -2158,7 +2158,7 @@ function htmlIngresos(k){const d=keyToDate(k),hoyK=mkey(today);const fij=ingFijo
   const rowF=x=>`<li><button class="row btn" data-ingedit="${x.f.id}">${avI(x.f.nombre)}<div class="mid"><div class="t">${esc(x.f.nombre)}</div><div class="s">${tx("Fijo")} · ${x.f.desde?tx("desde {a}",{a:LANG==="es"?txtDesde(x.f.desde).toLowerCase():txtDesde(x.f.desde)}):tx("todos los meses")}</div></div><div class="amt">${clp(x.m)}${x.x.moneda&&x.x.moneda!==base()?`<div class="s">${montoOrig(x.x.valor,x.x.moneda)}</div>`:""}</div></button></li>`;
   const rowE=v=>`<li><button class="row btn" data-ingedit="${v.id}" data-mes="${k}">${avI(v.nombre)}<div class="mid"><div class="t">${esc(v.nombre)}</div><div class="s">${fmtD(v.fecha)}</div></div><div class="amt">${clp(vBase(v))}${v.moneda&&v.moneda!==base()?`<div class="s">${montoOrig(v.monto,v.moneda)}</div>`:""}</div></button></li>`;
   return `<div id="ingSheet"><h3 style="margin:0 0 10px;font-size:calc(20px * var(--ts,1))">${tx("Ingresos")}</h3>
-    <div class="ing-nav"><div class="monthnav"><button data-ingmes="-1" data-ik="${k}" aria-label="${tx("Mes anterior")}">‹</button><b>${mesAnio(d)}</b><button data-ingmes="1" data-ik="${k}" aria-label="${tx("Mes siguiente")}" ${k>=hoyK?"disabled":""}>›</button></div><b>${clp(tot)}</b></div>
+    <div class="ing-nav"><div class="monthnav"><button data-ingmes="-1" data-ik="${k}" aria-label="${tx("Mes anterior")}">${fl78(-1)}</button><b>${mesAnio(d)}</b><button data-ingmes="1" data-ik="${k}" aria-label="${tx("Mes siguiente")}" ${k>=hoyK?"disabled":""}>${fl78(1)}</button></div><b>${clp(tot)}</b></div>
     <button class="btn-p" data-ingnuevo style="width:100%">${tx("Agregar ingreso")}</button>
     <div class="ing-sec"><span>${tx("Fijos")}</span><span>${clp(fij.reduce((a,x)=>a+x.m,0))}</span></div>
     ${fij.length?`<ul class="list">${fij.map(rowF).join("")}</ul>`:`<p class="sub" style="margin:4px 0">${tx("Sin ingresos fijos este mes.")}</p>`}
@@ -2871,7 +2871,7 @@ function recuperarRef(x,v){const ids=gmIds(x),l=String(v.l||"");let r=null;
 const gmOrden=()=>[...gmPend].sort((a,b)=>(b.fecha+(b.hora||"")).localeCompare(a.fecha+(a.hora||"")));
 /* ‹ › y deslizar: pasar a la detección más reciente o más antigua */
 function gmNavHtml(id){const l=gmOrden(),i=l.findIndex(x=>x.id===id);if(l.length<2||i<0)return "";
-  return `<div class="gm-nav"><button type="button" class="gm-nb" data-gmnav="-1" ${i===0?"disabled":""} aria-label="${tx("Más reciente")}">‹</button><span>${tx("{a} de {b}",{a:i+1,b:l.length})}</span><button type="button" class="gm-nb" data-gmnav="1" ${i===l.length-1?"disabled":""} aria-label="${tx("Más antigua")}">›</button></div>`}
+  return `<div class="gm-nav"><button type="button" class="gm-nb" data-gmnav="-1" ${i===0?"disabled":""} aria-label="${tx("Más reciente")}">${fl78(-1)}</button><span>${tx("{a} de {b}",{a:i+1,b:l.length})}</span><button type="button" class="gm-nb" data-gmnav="1" ${i===l.length-1?"disabled":""} aria-label="${tx("Más antigua")}">${fl78(1)}</button></div>`}
 function gmIr(id,paso){const l=gmOrden(),i=l.findIndex(x=>x.id===id),y=l[i+paso];if(!y)return;swapDir=paso>0?"sw-l":"sw-r";openGmDet(y.id)}
 function gmDeslizar(id){const w=$("#gmDet");if(!w)return;let x0=null,y0=0,t0=0;
   w.addEventListener("click",e=>{const b=e.target.closest("[data-gmnav]");if(b){e.stopPropagation();gmIr(id,Number(b.dataset.gmnav))}});
@@ -2901,7 +2901,7 @@ function quitarRefGm(r){if(!r||!r.k)return;
   if(r.k==="fijop"&&r.antes){const i=state.gastos.findIndex(g=>g.id===r.id);if(i>=0)state.gastos[i]=r.antes}
   if(r.k==="reemb"&&r.antes){const l=(state.vars[r.mes]||[]).filter(v=>v.id!==r.id);state.vars[r.mes]=[...l,r.antes].sort((a,b)=>a.fecha.localeCompare(b.fecha))}}
 function gmDeshacer(id){const x=gmPend.find(y=>y.id===id);if(!x)return;const v=gmEstadoDe(x),r=v&&v.ref;
-  const fin=()=>{quitarRefGm(r);gmIds(x).forEach(i=>delete gmVistos()[i]);gmGuardarPend();store.saveRegistro();closeSheet();render();toast(tx("Volvió a Por confirmar"))};
+  const fin=()=>{fijarCtx78({nom:nomGm78(x)});quitarRefGm(r);gmIds(x).forEach(i=>delete gmVistos()[i]);gmGuardarPend();store.saveRegistro();closeSheet();render();toast(tx("Volvió a Por confirmar"))};
   const txt=r&&{var:tx("el gasto variable"),ing:tx("el ingreso"),tc:tx("el pago de tarjeta"),tr:tx("el traspaso"),cp:tx("el pago registrado")}[r.k];
   if(r&&r.k==="reemb"){dialogo({titulo:tx("¿Volver a Por confirmar?"),texto:tx("La compra volverá a quedar como estaba antes de restar la devolución."),botones:[{t:tx("Volver a Por confirmar"),c:"btn-p",fn:()=>{fin();store.saveMes(r.mes)}},{t:tx("Cancelar"),c:"btn-s"}]});return}
   if(txt)dialogo({titulo:tx("¿Volver a Por confirmar?"),texto:tx("Se eliminará {a} que creaste desde este correo.",{a:txt}),botones:[{t:tx("Volver a Por confirmar"),c:"btn-p",fn:fin},{t:tx("Cancelar"),c:"btn-s"}]});else fin()}
@@ -3037,7 +3037,7 @@ function animarCat(f,a,abrir,it){const b=geomCat(f),bar=abrir?a.bar:b.bar,ring=a
   /* 2.58, punto 2: holgura del anillo dentro del ancho de la barra y cuánto de esa holgura queda a su izquierda */
   const RW=2*R+SW1,HOLG=W0-RW,OFF=Math.max(0,Math.min(HOLG,RC[0]-RW/2-bar.x));
   let acc=0;const fr=it.map((x,i)=>{const sa=acc/tot;acc+=x.v;const sb=acc/tot,fb=sg.length===n?[(sg[i].x-bar.x)/W0,(sg[i].x+sg[i].w-bar.x)/W0]:[sa,sb];return {fb,fa:[sa,Math.max(sa+1e-4,sb-(n>1?.008:0))]}});
-  const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);sv.appendChild(e);return e};
+  const gg=document.createElementNS(NS,"g");sv.appendChild(gg);const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);gg.appendChild(e);return e};
   const fondo=mk("path",{fill:"none",stroke:"var(--surface-2)"});
   const paths=it.map(x=>mk("path",{fill:"none",stroke:x.color})),capA=mk("path",{fill:it[0].color}),capB=mk("path",{fill:it[n-1].color});
   const pinta=e=>{const t=ease(e),m=suave(e),L=W0+(2*Math.PI*R-W0)*t,k=t/R,sw=SW0+(SW1-SW0)*t,rc=sw/2*(1-t),s0=rc/L,s1=1-rc/L;
@@ -3062,7 +3062,11 @@ function animarCat(f,a,abrir,it){const b=geomCat(f),bar=abrir?a.bar:b.bar,ring=a
       /* 2.58, punto 2: se monta 1 px hacia dentro sobre el segmento (sin la línea fina entre el extremo y la barra) */
       P.push([q[0]+ox+(-ty)*h-tx*MO,q[1]+oy+tx*h-ty*MO],[q[0]+ox+ty*h-tx*MO,q[1]+oy-tx*h-ty*MO]);
       c.setAttribute("d","M"+P.map(c=>c[0].toFixed(2)+","+c[1].toFixed(2)).join("L")+"Z")});
-    f.style.height=altoCat77(a.H,b.H,abrir?e:1-e)+"px";if(cv)altoSecVar(cv);
+    const Hc=altoCat77(a.H,b.H,abrir?e:1-e);f.style.height=Hc+"px";if(cv)altoSecVar(cv);
+    /* 2.78, punto 1: el dibujo crece al ritmo del recuadro: si su borde de abajo pasaría el alto que tiene el recuadro en este cuadro, se achica
+       (desde su borde de arriba, centrado) hasta caber; así nunca queda cortado, al abrir ni al cerrar */
+    {let my0=1e9;cf.forEach(c=>{if(c[1]<my0)my0=c[1]});const tp=oy+my0-sw/2,bt=oy+my1+sw/2+1,sc=bt>Hc&&bt-tp>1?Math.max(.05,(Hc-tp)/(bt-tp)):1,cx=ox+(mx0+mx1)/2;
+      gg.setAttribute("transform",sc<.9999?`translate(${cx.toFixed(2)} ${tp.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${(-cx).toFixed(2)} ${(-tp).toFixed(2)})`:"")}
     const op=Math.max(0,Math.min(1,(e-.6)/.4));if(abrir){f.querySelectorAll(".fcat-ley").forEach(u=>u.style.opacity=op);if(vm)vm.style.opacity=op}if(fan)fan.style.opacity=op;if(lab)lab.style.opacity=Math.max(0,Math.min(1,(e-.8)/.2))};
   const t0=performance.now(),paso=()=>{if(!f.isConnected)return;const now=performance.now(),p=Math.min(1,(now-t0)/CAT_MS);pinta(abrir?p:1-p);if(p<1)requestAnimationFrame(paso);else{
     sv.remove();if(fan)fan.remove();f.style.height="";f.style.position="";if(cv){cv._anim=0;altoSecVar(cv)}if(dn)dn.style.visibility="";if(br)br.style.visibility="";f.querySelectorAll(".fcat-ley").forEach(u=>u.style.opacity="");if(vm)vm.style.opacity="";if(lab)lab.style.opacity=""}};
@@ -3175,7 +3179,7 @@ function viewAnio(){
   const s=meses[sel];
   return `<section class="card span2">
     <div class="card-head hist-head"><div class="hist-top">${t2(tx("Historial"),"historial")}${segModoHist()}</div>
-      <div class="hist-ctrl"><div class="monthnav"><button data-anio="-1" aria-label="${tx("Año anterior")}" ${y<=y0?"disabled":""}>‹</button><b>${y}</b><button data-anio="1" aria-label="${tx("Año siguiente")}" ${y>=yA?"disabled":""}>›</button></div></div></div>
+      <div class="hist-ctrl"><div class="monthnav"><button data-anio="-1" aria-label="${tx("Año anterior")}" ${y<=y0?"disabled":""}>${fl78(-1)}</button><b>${y}</b><button data-anio="1" aria-label="${tx("Año siguiente")}" ${y>=yA?"disabled":""}>${fl78(1)}</button></div></div></div>
     <div class="anio-tot"><span class="label">${tx("Gasto total {a}{b}",{a:y,b:enCurso?tx(" (en curso)"):""})}</span><b>${clp(tot)}</b>
       <div class="split2"><span><i style="background:var(--primary)"></i>${tx("Fijos {a}",{a:clp(tf)})}</span><span><i style="background:var(--var-c)"></i>${tx("Variables {a}",{a:clp(tv)})}</span></div></div>
     <div class="hist muchos" role="list">${meses.map((x,i)=>x.nada?`<div class="hcol nada" role="listitem" aria-label="${tx("{a}: sin datos",{a:mesL(i)+" "+y})}"><span class="hval"></span><span class="hbar" style="height:2px"></span><span class="hlbl"><span class="hl3">${mes3(i)}</span><span class="hl1">${mesInicial(i)}</span></span></div>`:`<button class="hcol ${i===sel?"on":""}" data-anisel="${i}" data-tot="${x.t}" data-lbl="${mesL(i)} ${y}" data-selt="${s?s.t:0}" data-sellbl="${s?mesM(sel):""}" role="listitem" aria-label="${mesL(i)} ${y}: ${clp(x.t)}">
@@ -3696,7 +3700,7 @@ function openAsignarGrupo(id){const g=grupos().find(x=>x.id===id);if(!g)return;
   const en=v=>v.id in cambios?cambios[v.id]:(v.grupos||[]).includes(id);
   const meses=Object.keys(state.vars).filter(k=>state.vars[k].length).sort();const minK=meses[0]||mkey(today);
   openSheet(`<h3 style="margin:0 0 2px;font-size:calc(20px * var(--ts,1))">${tx("Agregar gastos")}</h3><p class="sub" style="margin:0 0 12px">${tx("Marca los gastos que pertenecen a «{a}». Desmarca para quitarlos.",{a:esc(g.nombre)})}</p>
-    <div class="ag-mes"><button type="button" class="btn-s" data-ag-mes="-1" aria-label="${tx("Mes anterior")}">‹</button><b id="agMes"></b><button type="button" class="btn-s" data-ag-mes="1" aria-label="${tx("Mes siguiente")}">›</button></div>
+    <div class="ag-mes"><button type="button" class="btn-s" data-ag-mes="-1" aria-label="${tx("Mes anterior")}">${fl78(-1)}</button><b id="agMes"></b><button type="button" class="btn-s" data-ag-mes="1" aria-label="${tx("Mes siguiente")}">${fl78(1)}</button></div>
     <div class="ag-filtros"><input type="search" id="agBusca" placeholder="${tx("Buscar gasto")}" aria-label="${tx("Buscar gasto")}"><select id="agCat" data-compact="1"><option value="">${tx("Todas")}</option>${VCATS.map(c=>`<option value="${esc(c)}">${esc(ct(c))}</option>`).join("")}</select></div>
     <ul class="list ag-lista" id="agLista"></ul>
     <div class="actions"><button class="btn-p grow" type="button" id="agOk">${tx("Guardar")}</button><button class="btn-s" type="button" data-close>${tx("Cancelar")}</button></div>`);
@@ -4146,14 +4150,14 @@ let tras=null;const cerrarConAtras=fn=>{if(history.state&&history.state.dlg){tra
 /* 2.41, punto 25: botón atrás sin ventanas abiertas. En otra pestaña vuelve a Resumen (arriba de todo);
    en Resumen, si bajaste, sube al inicio; si ya está arriba, sale de la app. Para eso hay una marca de historial
    {base:1} solo mientras haga falta (otra pestaña o Resumen desplazado). */
-const necesitaBase=()=>ui.tab!=="inicio"||window.scrollY>40;
+const necesitaBase=()=>true;/* 2.78, punto 7: también en el Resumen arriba */
 /* 2.51, punto 8: al quitar la marca con history.back() Chrome restauraba la posición guardada de esa entrada
    y el Resumen saltaba («vibraba») al llegar arriba. La posición la maneja siempre la app. */
 try{history.scrollRestoration="manual"}catch(e){}
 function ponerBase(){if(volviendo){setTimeout(ponerBase,350);return}const st=history.state||{};if(sheetAbierta()||st.base||st.hoja||!necesitaBase())return;try{history.pushState({base:1},"")}catch(e){}}
 function quitarBase(){const st=history.state||{};if(volviendo||!st.base||st.hoja||sheetAbierta())return;tras=null;atras(1)}
 let subiendo=0;
-{let rafB=0;window.addEventListener("scroll",()=>{if(rafB)return;rafB=requestAnimationFrame(()=>{rafB=0;if(ui.tab!=="inicio"||sheetAbierta())return;if(window.scrollY<=2){subiendo=0;quitarBase()}else if(window.scrollY>40&&!subiendo)ponerBase()})},{passive:true});
+{let rafB=0;window.addEventListener("scroll",()=>{if(rafB)return;rafB=requestAnimationFrame(()=>{rafB=0;if(ui.tab!=="inicio"||sheetAbierta())return;if(window.scrollY<=2){subiendo=0}else if(window.scrollY>40&&!subiendo)ponerBase()})},{passive:true});
   window.addEventListener("pointerup",()=>{if(necesitaBase())setTimeout(ponerBase,0)},{passive:true})}
 window.addEventListener("popstate",()=>{
   if(volviendo>0&&Date.now()-volviendoT>2000)volviendo=0;/* un retroceso que no ocurrió (ya en el inicio del historial) */
@@ -4163,7 +4167,7 @@ window.addEventListener("popstate",()=>{
   if(kpInp&&!st.kp){cerrarKP(true);return}
   const dl=document.querySelector(".dialogo");if(dl&&!st.dlg){dl.remove();return}
   if(sheetAbierta()&&!entradaActual(st)){if($("#confirmar")){$("#confirmar").remove();return}if(formSucio()){pedirCierre();return}cerrarYVolver()}
-  else if(!sheetAbierta()&&!st.base&&!st.hoja){if(ui.tab!=="inicio")irPestana("inicio");else if(window.scrollY>0){subiendo=Date.now();/* después de que el navegador restaure la posición de esa entrada */setTimeout(()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),40);setTimeout(()=>{subiendo=0},1500)}}});
+  else if(!sheetAbierta()&&!st.base&&!st.hoja){if(ui.tab!=="inicio")irPestana("inicio");else if(window.scrollY>0){subiendo=Date.now();/* después de que el navegador restaure la posición de esa entrada */setTimeout(()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),40);setTimeout(()=>{subiendo=0},1500);setTimeout(()=>{if(!sheetAbierta())ponerBase()},700)}else avisoSalir78()}});
 function formSucio(){return !!$("#modal form[data-dirty]")}
 function pedirCierre(){if(!sheetAbierta())return;if($("#confirmar")){$("#confirmar").remove();return}cerrarPaneles();
   if(formSucio()){cerrarKP();const f=$("#modal form[data-dirty]");const nuevo=f.dataset.nuevo==="1"&&["vForm","gForm"].includes(f.id);
@@ -4602,7 +4606,7 @@ const MES3=m=>Mes3(m);
 function txtDesde(k){if(!k)return tx("Siempre");const d=keyToDate(k);return MES3(d.getMonth())+" "+d.getFullYear()}
 function campoDesde(sel){const y=sel?keyToDate(sel).getFullYear():today.getFullYear();
   return `<label>${tx("Lo pago desde")}<div class="dd messel"><input type="hidden" name="desde" value="${esc(sel||"")}"><button type="button" class="picker" data-meses><span>${txtDesde(sel)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
-  <div class="mpanel mgrid" hidden data-ano="${y}"><div class="mg-head"><button type="button" data-mano="-1" aria-label="${tx("Año anterior")}">‹</button><b></b><button type="button" data-mano="1" aria-label="${tx("Año siguiente")}">›</button></div><div class="mg-meses"></div><button type="button" class="mg-siempre" data-mes="">${tx("Siempre")}</button></div></div></label>`}
+  <div class="mpanel mgrid" hidden data-ano="${y}"><div class="mg-head"><button type="button" data-mano="-1" aria-label="${tx("Año anterior")}">${fl78(-1)}</button><b></b><button type="button" data-mano="1" aria-label="${tx("Año siguiente")}">${fl78(1)}</button></div><div class="mg-meses"></div><button type="button" class="mg-siempre" data-mes="">${tx("Siempre")}</button></div></div></label>`}
 function prepararMeses(form){form.querySelectorAll(".messel").forEach(w=>{const hid=w.querySelector("input"),btn=w.querySelector("[data-meses]"),pan=w.querySelector(".mgrid");
   const hoyK=mkey(today),minY=today.getFullYear()-15;
   const pintar=()=>{const y=Number(pan.dataset.ano);pan.querySelector(".mg-head b").textContent=y;
@@ -5273,7 +5277,7 @@ function pintarOjo(){const b=$("#eyeBtn");if(!b)return;
 let posAjustes=null;
 function irPestana(t){if(t!==ui.tab)ui.hbSel=null;const i=TABS.findIndex(x=>x.id===ui.tab),j=TABS.findIndex(x=>x.id===t);if(ui.tab==="ajustes"&&t!=="ajustes")posAjustes={y:window.scrollY,t:Date.now()};ui.tab=t;render();
   if(t==="ajustes"&&posAjustes&&Date.now()-posAjustes.t<=30000)window.scrollTo({top:posAjustes.y});else window.scrollTo({top:0});
-  if(t==="inicio")quitarBase();else ponerBase();
+  ponerBase();
   if(i<0||j<0||i===j)return;const v=$("#view");v.classList.remove("slide-l","slide-r");void v.offsetWidth;v.classList.add(j>i?"slide-l":"slide-r")}
 function renderBanner(){
   const el=$("#banner");if(!el)return;const hay=state.gastos.length||Object.keys(state.vars).length;let html="";
@@ -5916,6 +5920,7 @@ function montarSub(form,t,sub0,abrirYa,excluir){if(!form)return;const sel=form.q
     mejorarSelects(box);box.querySelector("select").addEventListener("change",e=>{manual=true;elegida=e.target.value;pintar();repintarMas();marcarSucio(form)})};
   const sug=()=>{if(manual)return;const s=subAuto(t,sel.value,desc?desc.value:"",excluir)||"";if(s!==elegida){elegida=s;pintar();repintarMas()}};
   sel.addEventListener("change",()=>{if(!manual)elegida="";pintar();setTimeout(()=>{sug();repintarMas()},0)});
+  sel.addEventListener("luka-fijar",()=>{if(!subsDe(t,sel.value).includes(elegida)){elegida="";manual=false}pintar();repintarMas();setTimeout(()=>{sug();repintarMas()},0)});
   if(desc){desc.addEventListener("input",sug);desc.addEventListener("change",sug);desc.addEventListener("blur",()=>setTimeout(sug,50))}
   sug();pintar();repintarMas();
   if(abrirYa&&form._sbHay())setTimeout(()=>{const b=form.querySelector('[data-mf="sub"]');if(b&&b.getAttribute("aria-expanded")!=="true")b.click()},60)}
@@ -6214,7 +6219,7 @@ function openSolos_(marcar){const l=solos();if(marcar!==false){nuevosSolos=new S
     ${l.length?`<ul class="list r4-list">${l.map(filaSolo).join("")}</ul>`:`<div class="empty"><b>${tx("Nada por ahora")}</b>${tx("Cuando Luka decida un movimiento sin preguntarte, aparecerá aquí.")}</div>`}
     ${nR?`<button type="button" class="linkbtn r4-vreg" data-r4reglas>${tx("Ver tus reglas ({a})",{a:nR})} ›</button>`:""}
     <div class="actions" style="margin-top:12px"><button class="btn-s grow" data-close>${tx("Cerrar")}</button></div></div>`)}
-function deshacerSolo(id){const x=gmPend.find(y=>y.id===id);if(!x)return;revertirSolo(x);cfgD().gmNoAuto=[...noAuto().filter(i=>i!==id),id].slice(-300);gmGuardarPend();store.saveRegistro();openSolos(false);render();
+function deshacerSolo(id){const x=gmPend.find(y=>y.id===id);if(!x)return;fijarCtx78({nom:nomGm78(x)});revertirSolo(x);cfgD().gmNoAuto=[...noAuto().filter(i=>i!==id),id].slice(-300);gmGuardarPend();store.saveRegistro();openSolos(false);render();
   toastDeshacer(tx("Volvió a Por confirmar"),()=>{cfgD().gmNoAuto=noAuto().filter(i=>i!==id);aplicarSolo(x,decidirSolo(x));const v=gmVistos()[x.id];if(v)v.rev=1;gmGuardarPend();store.saveRegistro();if($("#r4Rev"))openSolos(false);render()})}
 /* el detalle de un movimiento decidido solo: por qué y «Dejar de hacerlo con…» */
 const _openGmDet26=openGmDet_;
@@ -6301,7 +6306,7 @@ const subRepIng=p=>p===1?tx("Se repite cada mes."):tx("Se repite {a}.",{a:cadaTx
 const ICO_VI=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
 function campoMesI(name,lab,val,o){const y=val?keyToDate(val).getFullYear():today.getFullYear();
   return `<label class="${o.cls||""}"><span>${lab}</span><div class="dd i5mes" data-sin="${esc(o.sin)}"><input type="hidden" name="${name}" value="${esc(val||"")}"><button type="button" class="picker" data-i5mes><span>${val?txtDesde(val):esc(o.sin)}</span>${ICO_VI}</button>
-  <div class="mpanel mgrid" hidden data-ano="${y}"><div class="mg-head"><button type="button" data-mano="-1" aria-label="${tx("Año anterior")}">‹</button><b></b><button type="button" data-mano="1" aria-label="${tx("Año siguiente")}">›</button></div><div class="mg-meses"></div><button type="button" class="mg-siempre" data-mes="">${esc(o.sin)}</button></div></div></label>`}
+  <div class="mpanel mgrid" hidden data-ano="${y}"><div class="mg-head"><button type="button" data-mano="-1" aria-label="${tx("Año anterior")}">${fl78(-1)}</button><b></b><button type="button" data-mano="1" aria-label="${tx("Año siguiente")}">${fl78(1)}</button></div><div class="mg-meses"></div><button type="button" class="mg-siempre" data-mes="">${esc(o.sin)}</button></div></div></label>`}
 function prepMesI(w,ok){const hid=w.querySelector("input"),btn=w.querySelector("[data-i5mes]"),pan=w.querySelector(".mgrid"),hoyK=mkey(today),minY=today.getFullYear()-15,maxY=today.getFullYear()+5,sin=w.dataset.sin;
   const pintar=()=>{const y=+pan.dataset.ano;pan.querySelector(".mg-head b").textContent=y;pan.querySelector("[data-mano='-1']").disabled=y<=minY;pan.querySelector("[data-mano='1']").disabled=y>=maxY;
     pan.querySelector(".mg-meses").innerHTML=Array.from({length:12},(_,m)=>{const k=y+"-"+String(m+1).padStart(2,"0");return `<button type="button" data-mes="${k}" class="${k===hid.value?"on":""}${k===hoyK?" hoy":""}" ${ok&&!ok(k)?"disabled":""}>${MES3(m)}</button>`}).join("");
@@ -6396,7 +6401,7 @@ htmlIngresos=function(k){const d=keyToDate(k),hoyK=mkey(today);const fij=ingFijo
   const rowN=f=>{const nk=proxKIng(f,sumK(k,1));return `<li class="ing-nol"><button class="row btn" data-ingedit="${f.id}">${avI(f.nombre)}<div class="mid"><div class="t">${esc(f.nombre)}</div><div class="s">${esc(nk?tx("No llega este mes · próximo: {a}",{a:mesTxtI(nk)}):tx("No llega este mes"))}</div></div><div class="amt" aria-label="${esc(tx("No suma"))}">—</div></button></li>`};
   const rowE=v=>`<li><button class="row btn" data-ingedit="${v.id}" data-mes="${k}">${avI(v.nombre)}<div class="mid"><div class="t">${esc(v.nombre)}</div><div class="s">${fmtD(v.fecha)}</div></div><div class="amt">${clp(vBase(v))}${v.moneda&&v.moneda!==base()?`<div class="s">${montoOrig(v.monto,v.moneda)}</div>`:""}</div></button></li>`;
   return `<div id="ingSheet"><h3 style="margin:0 0 10px;font-size:calc(20px * var(--ts,1))">${tx("Ingresos")}</h3>
-    <div class="ing-nav"><div class="monthnav"><button data-ingmes="-1" data-ik="${k}" aria-label="${tx("Mes anterior")}">‹</button><b>${mesAnio(d)}</b><button data-ingmes="1" data-ik="${k}" aria-label="${tx("Mes siguiente")}" ${k>=hoyK?"disabled":""}>›</button></div><b>${clp(tot)}</b></div>
+    <div class="ing-nav"><div class="monthnav"><button data-ingmes="-1" data-ik="${k}" aria-label="${tx("Mes anterior")}">${fl78(-1)}</button><b>${mesAnio(d)}</b><button data-ingmes="1" data-ik="${k}" aria-label="${tx("Mes siguiente")}" ${k>=hoyK?"disabled":""}>${fl78(1)}</button></div><b>${clp(tot)}</b></div>
     <button class="btn-p" data-ingnuevo style="width:100%">${tx("Agregar ingreso")}</button>
     <div class="ing-sec"><span>${tx("Fijos")}</span><span>${clp(fij.reduce((a,x)=>a+x.m,0))}</span></div>
     ${fij.length||nol.length?`<ul class="list">${fij.map(rowF).join("")}${nol.map(rowN).join("")}</ul>`:`<p class="sub" style="margin:4px 0">${tx("Sin ingresos fijos este mes.")}</p>`}
@@ -6509,7 +6514,7 @@ function htmlSal(k){const d=keyToDate(k),s=salidas(k);let cuerpo="";
       return `<button type="button" class="e6-grp" data-e6grp="${g}" aria-expanded="${!!ab}" aria-controls="e6g_${g}">${icoGr(g)}<span class="mid"><span class="t" style="display:block">${nomGr(g)}</span><span class="s">${txn(l.length,"1 movimiento","{n} movimientos")}</span></span><span class="n">${clp(tot)}</span><span class="e6-ch">${ICO_VE}</span></button><ul class="list e6-items" id="e6g_${g}" ${ab?"":"hidden"}>${l.map(rowSal).join("")}</ul>`}).join("");
   const no=[tx("compras con tarjeta de crédito (cuentan cuando pagas la tarjeta)")];if(s.propio>=1)no.push(tx("traspasos entre tus cuentas ({a})",{a:clp(s.propio)}));
   return `<div id="e6Sal"><h3 class="e6-h3">${tx("Salió de tus cuentas")}</h3><p class="e6-sub">${tx("Lo que pagaste desde tus cuentas: débito, transferencias, pagos de tarjeta y giros.")}</p>
-    <div class="ing-nav"><div class="monthnav"><button data-e6mes="-1" data-ek="${k}" aria-label="${tx("Mes anterior")}">‹</button><b>${mesAnio(d)}</b><button data-e6mes="1" data-ek="${k}" aria-label="${tx("Mes siguiente")}" ${k>=hoyKE()?"disabled":""}>›</button></div><b>${clp(s.tot)}</b></div>
+    <div class="ing-nav"><div class="monthnav"><button data-e6mes="-1" data-ek="${k}" aria-label="${tx("Mes anterior")}">${fl78(-1)}</button><b>${mesAnio(d)}</b><button data-e6mes="1" data-ek="${k}" aria-label="${tx("Mes siguiente")}" ${k>=hoyKE()?"disabled":""}>${fl78(1)}</button></div><b>${clp(s.tot)}</b></div>
     ${cuerpo}<p class="e6-nota">${tx("No cuenta: {a}.",{a:no.join(tx(" ni "))})}</p></div>`}
 function openSal(k){const h=htmlSal(k);if(sheetAbierta()&&$("#e6Sal")){$("#e6Sal").outerHTML=h;hojaFn=()=>openSal(k);return}openSheet(h);hojaFn=()=>openSal(k)}
 /* ---------- hoja «Deuda de tarjetas» ---------- */
@@ -7340,7 +7345,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-open],[dat
   nav62={l}},true);
 const iNav62=(t,id,mes)=>nav62?nav62.l.findIndex(x=>x.t===t&&x.id===id&&(t==="f"||!x.mes||!mes||x.mes===mes)):-1;
 function pintarNav62(t,id,mes){const i=iNav62(t,id,mes),sh=$("#scrim .sheet");if(i<0||!sh||nav62.l.length<2)return;const n=nav62.l.length;
-  const h=`<div class="gm-nav r62-nav" data-r62i="${i}"><button type="button" class="gm-nb" data-r62nav="-1" ${i===0?"disabled":""} aria-label="${tx("Gasto anterior")}">‹</button><span>${tx("{a} de {b}",{a:i+1,b:n})}</span><button type="button" class="gm-nb" data-r62nav="1" ${i===n-1?"disabled":""} aria-label="${tx("Gasto siguiente")}">›</button></div>`;
+  const h=`<div class="gm-nav r62-nav" data-r62i="${i}"><button type="button" class="gm-nb" data-r62nav="-1" ${i===0?"disabled":""} aria-label="${tx("Gasto anterior")}">${fl78(-1)}</button><span>${tx("{a} de {b}",{a:i+1,b:n})}</span><button type="button" class="gm-nb" data-r62nav="1" ${i===n-1?"disabled":""} aria-label="${tx("Gasto siguiente")}">${fl78(1)}</button></div>`;
   const top=sh.querySelector(".detail-top");if(top)top.insertAdjacentHTML("beforebegin",h)}
 function irNav62(paso){const w=$("#scrim .sheet .r62-nav");if(!w||!nav62)return;const i=Number(w.dataset.r62i),y=nav62.l[i+paso];if(!y)return;
   swapDir=paso>0?"sw-l":"sw-r";if(y.t==="f")openDetail(y.id);else openVarDetail(y.id,y.mes)}
@@ -9436,7 +9441,7 @@ function fin27e74(){const e=ui.esp27;if(!e||$("#vForm"))return;ui.esp27=null;con
   if(cam){marcar27(d,e.id,"agr",e.l,e.g);store.saveRegistro()}
   if(!sheetAbierta()){if(cam)setTimeout(()=>{if(!sheetAbierta())abrirDoc27(d.id,2)},320);return}
   if(!cam)return;const rv=$("#d7rev"),fi=$("#d72fic");
-  if(rv&&rv.dataset.doc===d.id)abrirDoc27(d.id,1);else if(fi&&fi.dataset.doc===d.id){const sh=$(".sheet"),y=sh?sh.scrollTop:0,o=(comparar27(d,true)||{it:[]}).it.find(q=>q.id===fi.dataset.o);if(o&&sh){fi.outerHTML=htmlFicha72(d,o);sh.scrollTop=y}}}
+  if(rv&&rv.dataset.doc===d.id)abrirDoc27(d.id,1);else if(fi&&fi.dataset.doc===d.id){if(sig78(d,fi.dataset.o))return;const sh=$(".sheet"),y=sh?sh.scrollTop:0,o=(comparar27(d,true)||{it:[]}).it.find(q=>q.id===fi.dataset.o);if(o&&sh){fi.outerHTML=htmlFicha72(d,o);sh.scrollTop=y}}}
 
 /* ---------- 19: «Hacer lo mismo con las próximas de…» también con «Editar antes de agregar» ----------
    La casilla sigue marcada en el formulario, sobre los botones, y se puede desmarcar; marcada, el botón dice «Agregar y recordar»;
@@ -10552,6 +10557,192 @@ html.r77-ancla,html.r77-ancla body{overflow-anchor:none}
 :root[data-ts] .d72-seg{padding-top:3px!important;padding-bottom:3px!important}
 </style>`);
 /* ===================== fin 2.77 ===================== */
+/* ===================== Luka 2.78 ===================== */
+/* ---------- 3: las flechas ‹ › de los selectores son íconos dibujados, centrados en su cuadro ----------
+   (antes eran los caracteres ‹ y ›, que quedan corridos según la letra). Es una declaración de función para que exista antes de
+   cualquier render. */
+function fl78(d){return `<svg class="fl78" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d<0?"M15 18l-6-6 6-6":"M9 18l6-6-6-6"}"/></svg>`}
+
+/* ---------- 3: «‹ n de N ›» y deslizar en la ficha de un movimiento de una cartola o un estado de cuenta ----------
+   Recorre la casilla abierta (Sin registrar, Para revisar o Cuadran) en el orden en que aparece en la revisión; lo ya decidido sigue en la
+   lista con su marca, así el «n de N» no salta. Al decidir uno, pasa solo al siguiente que falta (si no queda ninguno, vuelve a la
+   revisión, como antes). Vale también para la revisión abierta desde Historial › Documentos. */
+function sel78(doc){const r=comparar27(doc,true);if(!r)return "c";const n=n27(r);return ui.sel27&&(ui.sel27!=="c"||n.c)?ui.sel27:n.f?"f":n.r?"r":"c"}
+function lista78_(doc,sel){const r=comparar27(doc,true);if(!r)return [];const it=r.it;
+  if(sel==="f"){const fl=it.filter(o=>o.g==="f"),conSug=fl.filter(o=>!o.s&&o.cat&&!pago72(doc,o)),uno=fl.filter(o=>o.s!=="banco"&&!conSug.includes(o)),bco=fl.filter(o=>o.s==="banco");return [...conSug,...uno,...bco]}
+  return it.filter(o=>o.g===sel)}
+/* el orden queda fijo mientras se recorren las fichas: lo decidido baja en la revisión, pero aquí no se mueve (el «n de N» no salta) */
+function lista78(doc){const z=ui.ord78;
+  if(!z||z.doc!==doc.id){const sel=sel78(doc),L=lista78_(doc,sel);ui.ord78={doc:doc.id,sel,ids:L.map(o=>o.id)};return L}
+  const L=lista78_(doc,z.sel);
+  const por=new Map(L.map(o=>[o.id,o])),out=z.ids.filter(i=>por.has(i)).map(i=>por.get(i));L.forEach(o=>{if(!z.ids.includes(o.id)){z.ids.push(o.id);out.push(o)}});return out}
+const pend78=o=>!o.hecho&&(o.g==="f"||o.g==="r");
+function nav78(doc,o){const L=lista78(doc),i=L.findIndex(x=>x.id===o.id),n=L.length;if(i<0||n<2)return "";
+  return `<div class="gm-nav r78-nav" data-r78i="${i}"><button type="button" class="gm-nb" data-r78nav="-1" ${i===0?"disabled":""} aria-label="${esc(tx("Movimiento anterior"))}">${fl78(-1)}</button><span>${tx("{a} de {b}",{a:i+1,b:n})}</span><button type="button" class="gm-nb" data-r78nav="1" ${i===n-1?"disabled":""} aria-label="${esc(tx("Movimiento siguiente"))}">${fl78(1)}</button></div>`}
+const _htmlFicha78=htmlFicha72;
+htmlFicha72=function(doc,o){const h=_htmlFicha78(doc,o);if(!o||!h)return h;const nv=nav78(doc,o);if(!nv)return h;
+  return h.replace(/(<div id="d72fic"[^>]*>)/,"$1"+nv)};
+/* la casilla y el orden quedan fijos mientras se recorren las fichas (si no, al decidir la última que faltaba la casilla cambiaría sola);
+   se vuelven a tomar al abrir una ficha desde la revisión */
+const _abrirFicha78=abrirFicha72;
+abrirFicha72=function(id,oid,...r){const doc=docs27()[id];if(doc&&$("#d7rev"))ui.ord78=null;return _abrirFicha78.call(this,id,oid,...r)};
+/* muestra en la misma hoja la ficha de otro movimiento (con el deslizamiento hacia el lado que corresponde) */
+function verFicha78(doc,o,dir){swapDir=dir;openSheet(htmlFicha72(doc,o));hojaFn=()=>abrirFicha72(doc.id,o.id)}
+function irNav78(paso){const fi=$("#scrim .sheet #d72fic");if(!fi)return;const doc=docs27()[fi.dataset.doc];if(!doc)return;
+  const L=lista78(doc),i=L.findIndex(x=>x.id===fi.dataset.o),y=L[i+paso];if(i<0||!y)return;verFicha78(doc,y,paso>0?"sw-l":"sw-r")}
+/* al decidir: el siguiente que falta, hacia adelante y luego desde el principio */
+function sig78(doc,oid){const L=lista78(doc),i=L.findIndex(x=>x.id===oid);if(i<0)return false;
+  const y=[...L.slice(i+1),...L.slice(0,i)].find(pend78);if(!y)return false;verFicha78(doc,y,"sw-l");return true}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-r78nav]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();irNav78(Number(b.dataset.r78nav))},true);
+{let x0=null,y0=0,t0=0;
+  document.addEventListener("touchstart",e=>{x0=null;if(e.touches.length!==1)return;const sh=e.target.closest&&e.target.closest("#scrim .sheet");if(!sh||!sh.querySelector(".r78-nav"))return;
+    if(e.target.closest("input,textarea,.dd"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  document.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-t0>700)return;irNav78(dx<0?1:-1)},{passive:true})}
+/* una decisión tomada en la ficha (que vuelve a pedir la revisión) pasa a la ficha del siguiente que falta */
+const _abrirDoc78=abrirDoc27;
+abrirDoc27=function(id,mismo,...r){
+  if(!restaurando&&mismo===1&&sheetAbierta()){const fi=$("#scrim .sheet #d72fic"),doc=docs27()[id];if(fi&&doc&&fi.dataset.doc===id&&sig78(doc,fi.dataset.o))return}
+  return _abrirDoc78.call(this,id,mismo,...r)};
+/* ---------- 5: el aviso de un movimiento, en dos líneas ----------
+   Arriba el nombre del comercio (o de la persona) y abajo qué pasó: «Comida · $5.600» al agregar un gasto, o el texto del aviso
+   («No es un gasto», «Aviso ignorado»…). El nombre que no cabe muestra solo lo que cabe, cortado en la última palabra entera y sin «…»
+   (si la primera palabra sola no cabe, se corta la palabra). Siempre dos líneas, así el aviso mide lo mismo que uno de dos líneas; solo si
+   «Categoría · $monto» no cabe (Muy grande a 360 px), el monto baja a una tercera línea, sin el «·». El nombre sale de lo último que se
+   decidió (el formulario, un aviso por confirmar o un movimiento de una cartola o estado de cuenta), si fue hace menos de 1,5 s. */
+let ctx78=null;
+const fijarCtx78=c=>{ctx78={...c,t:Date.now()}};
+/* el formulario de gasto: el nombre que se escribió */
+window.addEventListener("submit",e=>{const f=e.target;if(!f||f.id!=="vForm")return;const d=f.querySelector("[name=descripcion]");fijarCtx78({nom:d?d.value.trim():"",form:1})},true);
+/* un aviso por confirmar */
+const nomGm78=x=>{if(!x)return "";if(x.tipo!=="compra"&&x.persona)return String(x.persona).trim();if(!x.comercio)return "";const r=reglasCom()[claveCom(x.comercio)];return String(r&&r.desc?r.desc:nomLimpio72(comTxt(x.comercio))||"").trim()};
+const _gmMarcar78=gmMarcar;
+gmMarcar=function(id,e,info,...r){const x=gmPend.find(y=>y.id===id||gmIds(y).includes(id));const out=_gmMarcar78.call(this,id,e,info,...r);
+  if(x&&!(ctx78&&ctx78.form&&Date.now()-ctx78.t<1500))fijarCtx78({nom:nomGm78(x),ref:info&&info.ref});return out};
+/* un movimiento de una cartola o un estado de cuenta (el nombre se busca solo si un aviso lo usa) */
+const _marcar78=marcar27;
+marcar27=function(doc,id,e,l,g,...r){const out=_marcar78.call(this,doc,id,e,l,g,...r);
+  if(ctx78&&ctx78.doc===doc&&Date.now()-ctx78.t<300&&ctx78.id!==id)ctx78.varios=1;
+  else if(!(ctx78&&ctx78.form&&Date.now()-ctx78.t<1500))fijarCtx78({doc,id,l});return out};
+function nomCtx78(c){if(c.nom!==undefined)return c.nom;if(c.doc){try{const r=comparar27(c.doc,true),o=r&&r.it.find(z=>z.id===c.id);return o&&o.mv?nomDoc72(o.mv.d):(o&&o.v&&o.v.descripcion)||""}catch(e){return ""}}return ""}
+/* qué dice la segunda línea, según el aviso (null = el aviso no es de un movimiento) */
+let pat78=null,pat78L="";
+function lineas78(msg){if(!pat78||pat78L!==LANG){pat78L=LANG;const re=(p,g)=>{const t=tx(p,{a:"\u0001",b:"\u0002"});return new RegExp("^"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\u0001/g,"(.+?)").replace(/\u0002/g,"(.+)")+"$")};
+    pat78=[[re("{a} en {b}"),m=>({cat:m[2],mon:m[1]})],[re("Agregado: {a}"),m=>({mon:m[1],agr:1})],
+      [re("Marcado: no es un gasto"),()=>({t:tx("No es un gasto")})],[re("Marcado: no es un ingreso"),()=>({t:tx("No es un ingreso")})],[re("Marcado: pago de deuda"),()=>({t:tx("Pago de deuda")})],
+      ...["Aviso ignorado","Volvió a Por confirmar","Anotado como giro","Anotado como ahorro","Anotado como traspaso","Devolución anotada","Restada de la compra","Compra devuelta completa",
+        "Traspaso guardado","Pago de tarjeta registrado","No se agregó: ya estaba en tus fijos","Ingreso agregado: {a}","Anotada en {a} cuotas","Anotado como pago de {a}","Pago de la {a}",
+        "Marcado como tu {a}","Luka lo recordará como el cobro de {a}","Medio de pago cambiado","Agregada","Cambios guardados"].map(p=>[re(p),x=>({t:x[0]})])]}
+  const m=String(msg||"");for(const [r,f] of pat78){const x=m.match(r);if(x)return f(x)}return null}
+/* la categoría de lo recién agregado (para «Agregado: $X») */
+function catCtx78(c){try{if(c.ref&&c.ref.k==="var"){const v=historialVars().find(z=>z.id===c.ref.id);if(v)return ct(v.categoria)+(v.sub?" · "+v.sub:"")}
+  if(c.doc&&c.l){const p=tx("Agregada · {a}",{a:"\u0001"}).split("\u0001");if(p.length===2&&String(c.l).startsWith(p[0])&&String(c.l).endsWith(p[1]))return String(c.l).slice(p[0].length,String(c.l).length-p[1].length)}}catch(e){}return ""}
+function formar78(t){if(!t||t.classList.contains("m78"))return;const c=ctx78;if(!c||Date.now()-c.t>1500||c.varios)return;
+  const sp=t.querySelector(":scope>span");if(!sp)return;const msg=sp.textContent,L=lineas78(msg);if(!L)return;const nom=nomCtx78(c);if(!nom)return;ctx78=null;
+  let cat=L.cat?(VCATS.includes(L.cat)||CATS.includes(L.cat)?ct(L.cat):L.cat):"";if(L.agr){cat=catCtx78(c);if(!cat)L.t=msg}
+  sp.classList.add("m78-s");sp.textContent="";const a=document.createElement("span"),b=document.createElement("span");a.className="m78-n";b.className="m78-l2";
+  a.textContent=nom;sp.append(a,b);t.classList.add("m78");t.setAttribute("aria-label",nom+". "+(L.t||[cat,L.mon].filter(Boolean).join(" · ")));
+  if(L.t)b.textContent=L.t;else{b.innerHTML=`<span class="m78-c">${esc(cat)}</span><span class="m78-p"> · </span><span class="m78-m">${esc(L.mon)}</span>`}
+  ajustar78(t);try{document.fonts&&document.fonts.ready.then(()=>{if(t.isConnected)ajustar78(t)})}catch(e){}}
+/* el nombre: hasta la última palabra entera que cabe (sin «…»); la segunda línea: si no cabe, el monto baja */
+function ajustar78(t){const a=t.querySelector(".m78-n"),b=t.querySelector(".m78-l2");if(!a||!b)return;const nom=a.dataset.n||a.textContent;a.dataset.n=nom;a.textContent=nom;
+  const cabe=()=>a.scrollWidth<=a.clientWidth+1;
+  if(!cabe()){const w=nom.split(/\s+/);let k=w.length-1;for(;k>=1;k--){a.textContent=w.slice(0,k).join(" ");if(cabe())break}
+    if(k<1){let s=w[0];while(s.length>1){s=s.slice(0,-1);a.textContent=s;if(cabe())break}}}
+  b.classList.remove("m78-3");if(b.querySelector(".m78-m")&&b.scrollWidth>b.clientWidth+1)b.classList.add("m78-3")}
+const _toast78=toast;
+toast=function(msg,...r){const x=_toast78.call(this,msg,...r);try{formar78([...document.querySelectorAll(".toast")].pop())}catch(e){}return x};
+const _toastDes78=toastDeshacer;
+toastDeshacer=function(msg,fn,...r){const x=_toastDes78.call(this,msg,fn,...r);try{formar78([...document.querySelectorAll(".toast")].pop())}catch(e){}return x};
+/* ---------- 4 y 6a: la línea fina en la hoja de atrás ----------
+   La hoja de atrás es una copia solo visual (limpiaClon), sin id ni data-…, para que nada la confunda con la de verdad. Las reglas de
+   estilo que dependen de un id o de un data-… no la alcanzaban: por ejemplo «#d7grp>div>.d7-sub:first-child{border-top:0}» dejaba de
+   valer y aparecía la línea entre las casillas y «Para decidir una por una». Ahora la copia guarda el id y los data-… con otro nombre
+   (data-c78-id, data-c78-…) y cada regla de estilo con un id o un data-… tiene una gemela para la copia (con la misma especificidad;
+   un id pasa a «:is([data-c78-id=…],#c78-nunca)»). Las gemelas solo alcanzan a la copia. Se arman una vez, la primera vez que hace falta. */
+let css78=null;
+function gemelas78(){if(css78&&css78.isConnected)return;const out=[];
+  const parte=c=>{if(/:root|^\s*(html|body)\b/.test(c))return c;let x=c.replace(/#(-?[A-Za-z_][\w-]*)/g,(m,id)=>`:is([data-c78-id="${id}"],#c78-nunca)`);
+    x=x.replace(/\[data-(?!c78-)([\w-]+)/g,"[data-c78-$1");return x};
+  /* un selector: cada compuesto (entre combinadores) por separado; las raíces (:root, html, body) quedan igual */
+  const sel1=s=>{const toks=s.split(/(\s*[>+~]\s*|\s+)(?![^(]*\))/);return toks.map((t,i)=>i%2?t:parte(t)).join("")};
+  const sinNot=s=>s.replace(/:not\([^()]*(\([^()]*\)[^()]*)*\)/g,"");
+  const regla=(r,pre,post)=>{const sel=r.selectorText;if(!sel||!/[#]|\[data-/.test(sel))return;
+    const l=[];let d=0,a=0;for(let i=0;i<=sel.length;i++){const ch=sel[i];if(ch==="("||ch==="[")d++;else if(ch===")"||ch==="]")d--;else if((ch===","&&d===0)||i===sel.length){l.push(sel.slice(a,i).trim());a=i+1}}
+    const g=l.map(sel1).filter((x,i)=>x!==l[i]&&/data-c78-/.test(sinNot(x)));if(!g.length)return;out.push(pre+g.join(",")+"{"+r.style.cssText+"}"+post)};
+  const recorre=(rules,pre,post)=>{for(const r of rules){try{if(r.type===1)regla(r,pre,post);else if(r.type===4)recorre(r.cssRules,pre+"@media "+r.conditionText+"{",post+"}");else if(r.type===12)recorre(r.cssRules,pre+"@supports "+r.conditionText+"{",post+"}")}catch(e){}}};
+  for(const sh of document.styleSheets){if(sh.ownerNode&&sh.ownerNode.id==="css78c")continue;try{recorre(sh.cssRules,"","")}catch(e){}}
+  css78=document.createElement("style");css78.id="css78c";css78.textContent=out.join("\n");document.head.appendChild(css78)}
+limpiaClon=function(c){gemelas78();c.querySelectorAll("select,datalist,script").forEach(x=>x.remove());
+  [c,...c.querySelectorAll("*")].forEach(el=>{[...el.attributes].forEach(a=>{const n=a.name;
+    if(n==="id"){el.setAttribute("data-c78-id",a.value);el.removeAttribute(n)}
+    else if(n==="name"||n==="for")el.removeAttribute(n);
+    else if(n.startsWith("data-")&&!n.startsWith("data-c78-")){el.setAttribute("data-c78-"+n.slice(5),a.value);el.removeAttribute(n)}})});return c};
+
+/* ---------- 6b: toda la pila de hojas a la vista ----------
+   Al abrir una hoja encima de otra, la de abajo queda atrás como copia. Antes, al volver de la tercera (por ejemplo, el formulario abierto
+   desde la ficha de un movimiento de la revisión), la ficha quedaba sobre el Resumen: la copia de la revisión se perdía. Ahora cada nivel
+   guarda su copia y, al volver, la ficha se abre con la revisión atrás, tal como estaba (y así al deslizar siempre se ve la de justo debajo). */
+let fondos78=[];
+const _openSheet78=openSheet;
+openSheet=function(html,...r){const rest=!!restaurando,sw=!!(swapDir&&$(".sheet"));const x=_openSheet78.call(this,html,...r);
+  try{if(!sw){const m=$("#modal"),pf=m&&m.querySelector(":scope>.pila-fondo");const n=pilaHojas.length;
+    if(pf&&!rest){const s=pf.querySelector(".sheet");if(n)fondos78[n-1]={nodo:s.cloneNode(true),sp:s.scrollTop}}
+    fondos78.length=Math.min(fondos78.length,n);
+    if(!pf&&n&&fondos78[n-1]&&m&&sheetAbierta()){const f=fondos78[n-1],w=document.createElement("div");w.className="pila-fondo quieta78";w.setAttribute("aria-hidden","true");w.inert=true;
+      const s=f.nodo.cloneNode(true);w.appendChild(s);m.appendChild(w);s.scrollTop=f.sp;const sc=$("#scrim");if(sc)sc.classList.add("sobre")}}}catch(e){}
+  return x};
+/* ---------- 7: salir con atrás desde el Resumen ----------
+   La marca de historial {base:1} ahora está también en el Resumen arriba de todo (se pone con el primer toque, como antes). En el Resumen
+   arriba, el primer atrás muestra «Toca atrás de nuevo para salir» por 2 s y un segundo atrás dentro de ese tiempo cierra la app (ya no hay
+   marca); pasado ese tiempo (o con un toque) la marca vuelve. Si se está más abajo, el primer atrás sube (como antes) y la marca vuelve.
+   Ojo: Chrome ignora la marca si no se ha tocado nada desde que se abrió la app; eso queda para la APK. */
+var salir78=0;
+function avisoSalir78(){salir78=Date.now();toast(tx("Toca atrás de nuevo para salir"));const t=[...document.querySelectorAll(".toast")].pop();if(t)setTimeout(()=>{if(t.isConnected)t.remove()},2000);
+  setTimeout(()=>{if(Date.now()-salir78>=1990&&ui.tab==="inicio"&&!sheetAbierta())ponerBase()},2000)}
+/* el aviso lo pone el manejador de «atrás» de la app (ver aplicar278.py) */
+
+/* ---------- 8: la subcategoría sigue a la categoría sugerida ----------
+   Al escribir el nombre, Luka puede cambiar la categoría (sugerida) sin pasar por «change»: la lista de subcategorías quedaba con las de
+   la categoría anterior. Ahora fijarSelect avisa del cambio y montarSub lo trata como un cambio de categoría (si la subcategoría elegida no
+   es de la nueva, se borra). Además, un gasto que llega de un aviso o de una cartola sin categoría sugerida abre con la categoría vacía
+   («Elige una»), sin poner la última usada. */
+const _fijarSelect78=fijarSelect;
+fijarSelect=function(sel,val,...r){const v0=sel&&sel.value;const x=_fijarSelect78.call(this,sel,val,...r);if(sel&&sel.value!==v0)sel.dispatchEvent(new CustomEvent("luka-fijar"));return x};
+const _openVarForm78=openVarForm;
+openVarForm=function(id,mes,pl,...r){const x=_openVarForm78.call(this,id,mes,pl,...r);
+  try{const f=$("#vForm"),sel=f&&f.querySelector("[name=categoria]");if(f&&sel&&!id&&pl&&(pl._gmail||pl._cambio)&&!pl.categoria&&!sel.querySelector('option[value=""]')){
+    sel.insertAdjacentHTML("afterbegin",`<option value="" data-ph78="1">${esc(tx("Elige una"))}</option>`);sel.value="";if(sel._ddSync)sel._ddSync();f.classList.add("cat78");
+    const ph=()=>{const p=sel.nextElementSibling&&sel.nextElementSibling.querySelector(".picker");if(p)p.classList.toggle("ph78",!sel.value)};ph();
+    sel.addEventListener("change",ph);sel.addEventListener("luka-fijar",ph);sel.dispatchEvent(new CustomEvent("luka-fijar"))}}catch(e){}
+  return x};
+/* sin categoría no se agrega: se pide elegir una */
+window.addEventListener("submit",e=>{const f=e.target;if(!f||f.id!=="vForm")return;const sel=f.querySelector("[name=categoria]");if(!sel||sel.value)return;
+  e.preventDefault();e.stopImmediatePropagation();toast(tx("Elige una categoría"));const p=sel.nextElementSibling&&sel.nextElementSibling.querySelector(".picker");if(p){p.focus();p.scrollIntoView({block:"center",behavior:"smooth"})}},true);
+document.head.insertAdjacentHTML("beforeend",`<style id="css78">
+/* 2: «Ver» de Ingresos y ahorro, de Presupuestos del Resumen y de Reglas: 36 px a la vista, 48 px de toque */
+.btn-s[data-ingver],.card-head .btn-s[data-tab="mov"],.sb-pill[data-r4reglas]{position:relative;min-height:36px!important;height:auto;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+.btn-s[data-ingver]::after,.card-head .btn-s[data-tab="mov"]::after,.sb-pill[data-r4reglas]::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}
+:root[data-ts] .btn-s[data-ingver],:root[data-ts] .card-head .btn-s[data-tab="mov"],:root[data-ts] .sb-pill[data-r4reglas]{padding-top:3px!important;padding-bottom:3px!important}
+/* 3: las flechas de los selectores, dibujadas y centradas */
+.fl78{display:block;width:calc(18px * var(--ts,1));height:calc(18px * var(--ts,1));fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+.gm-nb:has(>.fl78),.monthnav button:has(>.fl78),.mg-head button:has(>.fl78),.ag-mes .btn-s:has(>.fl78){display:inline-grid;place-items:center;line-height:0}
+.r78-nav{margin:-2px 0 8px}
+/* 5: el aviso de un movimiento, en dos líneas (el nombre, y «Categoría · $monto» o lo que pasó) */
+.toast.m78>span.m78-s{display:block!important;-webkit-line-clamp:unset!important;-webkit-box-orient:initial!important;overflow:hidden;text-align:center;line-height:1.3;min-width:0;flex:1 1 auto;width:auto!important;white-space:normal!important}
+.toast.m78 .m78-s span{padding:0!important;-webkit-line-clamp:unset!important;-webkit-box-orient:initial!important;line-height:inherit}
+.toast.m78 .m78-n,.toast.m78 .m78-l2{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip;overflow-wrap:normal}
+.toast.m78 .m78-c,.toast.m78 .m78-p,.toast.m78 .m78-m{display:inline!important;white-space:inherit!important}
+.toast.m78 .m78-l2:not(:has(.m78-m)){white-space:normal!important;overflow-wrap:anywhere}
+.toast.m78 .m78-l2.m78-3{white-space:normal!important}.toast.m78 .m78-l2.m78-3 .m78-c,.toast.m78 .m78-l2.m78-3 .m78-m{display:block!important}.toast.m78 .m78-l2.m78-3 .m78-p{display:none!important}
+.toast.t77.m78{left:16px;right:16px;transform:none;width:auto;max-width:none}
+/* 6b: la hoja de atrás que vuelve a ponerse (ya achicada, sin animación) */
+.pila-fondo.quieta78 .sheet{animation:none;transform:scale(.94)}
+/* 8: «Elige una» */
+#vForm .picker.ph78>span{color:var(--ink-2);font-weight:500}
+#vForm .lbl-cat .mopt[data-v=""]{display:none}
+</style>`);
+/* ===================== fin 2.78 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
