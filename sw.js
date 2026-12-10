@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra rápido y funcione sin internet.
-const CACHE = "luka-2.75";
+const CACHE = "luka-2.76";
 const ARCHIVOS = ["./", "index.html", "lang/en.js", "jszip.min.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon.ico", "favicon-32.png", "fonts/lexend-latin.woff2", "fonts/lexend-latin-ext.woff2", "fonts/archivo-latin.woff2", "fonts/syncopate-700-mayus.woff2"];
 
 self.addEventListener("install", e => {
