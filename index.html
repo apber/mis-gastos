@@ -1336,7 +1336,7 @@ body.teclado .aviso-aj{display:none}
 <script src="jszip.min.js"></script>
 <script>
 (function(){
-const APP_VERSION="2.78";
+const APP_VERSION="2.79";
 /* ---------- 2.4: idiomas (el idioma y el diccionario se eligen en <head>) ---------- */
 const IDIOMAS=window.LUKA_IDIOMAS||{es:"Español"};
 const LANG=window.LUKA_LANG||"es";
@@ -3112,7 +3112,7 @@ function cardSeguridad(){const nVar=Object.values(state.vars).reduce((a,l)=>a+l.
   return `<section class="card">${t2(tx("Seguridad y datos"),"seguridad")}
     ${cardBloqueo()}
     <p class="sub datos-n">${esc(lineaDatos(nVar))}</p>
-    <dl class="kv" style="margin-top:4px"><dt>${tx("Versión de la app")}</dt><dd>${APP_VERSION}</dd><dt>${tx("Íconos de categorías")}</dt><dd>Lucide (ISC)</dd><dt>${tx("Lectura de PDF")}</dt><dd>pdf.js (Apache 2.0)</dd></dl>
+    <dl class="kv" style="margin-top:4px"><dt>${tx("Versión de la app")}</dt><dd>${APP_VERSION}</dd></dl>${licencias79()}
   </section>`}
 function cardFunciones(){const m=metaAhorro();const fila=filaF,opc=opcF;
   return `<section class="card">${t2(tx("Funciones"),"funciones")}<p class="sub" style="margin:2px 0 2px">${tx("Activa solo lo que usas")}</p>
@@ -3200,7 +3200,7 @@ function viewInicio(){
   const mesTxt=mesM(today.getMonth());
   const k=mkey(today),nVar=varsMes(k).length;
   const heroVal=modo==="fijos"?t.fijos:modo==="variables"?t.vari:t.real;
-  const heroLbl=modo==="fijos"?`${tx("Gastos fijos de {a}",{a:mesTxt})}`:modo==="variables"?`${tx("Gastos variables de {a}",{a:mesTxt})}`:`${tx("Gasto total de {a}",{a:mesTxt})}`;
+  const heroLbl=modo==="fijos"?`${tx("Gastos fijos de {a}",{a:mesTxt})}`:modo==="variables"?`${tx("Gastos variables de {a}",{a:mesTxt})}`:`${tx("Gasto de {a}",{a:mesTxt})}`;
   const sub=modo==="fijos"?`<div class="partes"><span class="pil f"><i></i>${tx("{a} gastos fijos activos",{a:t.activas})}</span></div>`
     :modo==="variables"?`<div class="partes"><span class="pil v"><i></i>${txn(nVar,"{n} movimiento{c}","{n} movimientos{c}",{c:nVar?` ${tx("· {a} diarios",{a:clp(t.vari/today.getDate())})}`:""})}</span></div>`
     :partesHero(t.fijos,t.vari);
@@ -3945,7 +3945,7 @@ function bindHbarras(){const el=$("#view .hbarras");if(!el||el._b)return;el._b=1
   const orig={l:lab?lab.innerHTML:"",b:big?big.innerHTML:"",p:par?par.innerHTML:""},barras=[...el.querySelectorAll(":scope>div")];
   const muestra=b=>{if(!lab||!big)return;const hoy=!b||b.classList.contains("hoy");
     if(hoy){lab.innerHTML=orig.l;big.innerHTML=orig.b;if(par)par.innerHTML=orig.p}
-    else{lab.textContent=tx("Gasto total de {a}",{a:b.dataset.lbl});big.innerHTML=montoSup(Number(b.dataset.v));
+    else{lab.textContent=tx("Gasto de {a}",{a:b.dataset.lbl});big.innerHTML=montoSup(Number(b.dataset.v));
       if(par)par.innerHTML=partesHero(Number(b.dataset.f),Number(b.dataset.vv)).replace(/^<div class="partes">|<\/div>$/g,"")}
     if(par)ajustarPartes();hero.classList.toggle("viendo",!hoy);barras.forEach(x=>{const on=x===(b||barras[5]);x.classList.toggle("sel",on&&!hoy);x.setAttribute("aria-pressed",String(on))})};
   const elige=b=>{if(!b)return;ui.hbSel=b.classList.contains("hoy")?null:Number(b.dataset.i);muestra(b)};
@@ -10743,6 +10743,324 @@ document.head.insertAdjacentHTML("beforeend",`<style id="css78">
 #vForm .lbl-cat .mopt[data-v=""]{display:none}
 </style>`);
 /* ===================== fin 2.78 ===================== */
+/* ===================== Luka 2.79 ===================== */
+/* Los 10 detalles que el usuario anotó revisando la 2.78 (decididos el 11 dic) y la tercera línea del aviso. */
+
+/* ---------- 0: la segunda línea del aviso con el nombre corto de la categoría ----------
+   Si «Categoría · $monto» no cabe, antes de bajar el monto a una tercera línea se prueba el nombre corto de Por categoría («Super»,
+   «Comida», «Ropa»; con la subcategoría si la hay y cabe), después sin la subcategoría y, en las demás de Luka, el nombre con «…» (si se
+   ven al menos 4 letras); las creadas por la persona usan su primera palabra. Solo si ni así cabe (Muy grande), el monto baja. */
+function ajustar79(t){const b=t&&t.querySelector(".m78-l2"),c=b&&b.querySelector(".m78-c");if(!b||!c||!b.querySelector(".m78-m"))return;
+  if(c.dataset.f79===undefined)c.dataset.f79=c.textContent;const full=c.dataset.f79;
+  const cabe=()=>b.scrollWidth<=b.clientWidth+1;
+  c.textContent=full;b.classList.remove("m78-3","e79","e79t");if(cabe())return;
+  const i=full.indexOf(" · "),cat=i<0?full:full.slice(0,i),sub=i<0?"":full.slice(i+3);
+  const key=[...VCATS,...CATS].find(k=>ct(k)===cat)||cat;
+  const base=[...(typeof VCATS_DEF!=="undefined"?VCATS_DEF:[]),...(typeof CATS_DEF!=="undefined"?CATS_DEF:[])].includes(key);
+  const pal=cat.trim().split(/\s+/),corto=CORTO76[key]?tx(CORTO76[key]):!base&&pal.length>1?pal[0]:"";
+  const cands=[];if(corto){if(sub)cands.push(corto+" · "+sub);cands.push(corto)}if(sub)cands.push(cat);
+  for(const x of cands){c.textContent=x;if(cabe())return}
+  if(base&&!CORTO76[key]){c.textContent=cat;b.classList.add("e79");
+    /* el nombre cortado justo donde cabe, con «…» pegado (sin el espacio que deja el recorte del navegador) */
+    const pr=document.createElement("span");pr.className="e79p";b.appendChild(pr);const w=x=>{pr.textContent=x;return pr.getBoundingClientRect().width};
+    const lib=b.clientWidth-[...b.children].filter(x=>x!==c&&x!==pr).reduce((a,x)=>a+x.getBoundingClientRect().width,0)-1;
+    let k=cat.length;while(k>4&&w(cat.slice(0,k).trimEnd()+"…")>lib)k--;const txt=cat.slice(0,k).trimEnd()+"…",cab=k>4||w(txt)<=lib;pr.remove();
+    if(cab){c.textContent=txt;b.classList.remove("e79");b.classList.add("e79t");if(cabe())return;b.classList.remove("e79t")}else b.classList.remove("e79")}
+  c.textContent=full;b.classList.add("m78-3")}
+const _ajustar79=ajustar78;
+ajustar78=function(t){_ajustar79(t);try{ajustar79(t)}catch(e){console.error(e)}};
+
+/* ---------- 1: el carrusel de Variables y Fijos no vuelve a la primera página ----------
+   La página se anotaba solo cuando el carrusel avisaba que dejó de moverse (scrollend); en el teléfono ese aviso puede llegar con el dedo
+   encima y se descartaba, y al redibujar (por ejemplo al tocar «Ver» de Por categoría) el carrusel volvía a la página anotada. Ahora,
+   antes de cada redibujo se lee la página real por la posición del carrusel, y además se revisa al soltar el dedo (cuando termina de
+   moverse), para que los puntos queden bien. */
+function pagReal79(c){const l=[...c.children];if(!l.length)return 0;const cr=c.getBoundingClientRect();let best=0,bd=1e9;
+  l.forEach((x,i)=>{const d=Math.abs(x.getBoundingClientRect().left-cr.left);if(d<bd){bd=d;best=i}});return best}
+function marcarPag79(c,anim){if(!c||!c.isConnected||!c._ini)return;if(c._dest79!=null&&Date.now()-c._destT79<900)return;const i=pagReal79(c);
+  if((c._tab79||ui.tab)==="gastos")ui._csF75=i;else ui._csV75=i;
+  if(c._csi!==i){c._csi=i;try{altoSecVar(c,anim)}catch(e){}}
+  document.querySelectorAll("#view .cs-puntos [data-csir]").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.csir)===i)))}
+const _render79=render;
+render=function(...a){try{const c=document.querySelector("#view .cs-var");
+    /* solo si nadie cambió la página a propósito (ui.csVar distinto de la que tiene el carrusel, como «Ver en Variables ›») */
+    if(c&&c._ini&&c._tab79===ui.tab&&c.scrollWidth>c.clientWidth+1&&(ui.csVar||0)===(c._csi||0))marcarPag79(c,false)}catch(e){}
+  return _render79.apply(this,a)};
+const _iniciarSecVar79=iniciarSecVar;
+iniciarSecVar=function(i0,...r){const x=_iniciarSecVar79.call(this,i0,...r);const c=$("#view .cs-var");
+  if(c&&c._ini&&!c._t79){c._t79=1;c._tab79=ui.tab;let t=null,suelto=0;
+    const espera=()=>{clearTimeout(t);t=setTimeout(()=>{if(!c._dedo)marcarPag79(c,true)},160)};
+    c.addEventListener("touchstart",()=>{suelto=0;clearTimeout(t)},{passive:true});
+    c.addEventListener("touchend",()=>{suelto=1;espera()},{passive:true});c.addEventListener("touchcancel",()=>{suelto=1;espera()},{passive:true});
+    c.addEventListener("scroll",()=>{if(suelto)espera()},{passive:true})}
+  return x};
+/* tocar un punto: mientras el carrusel viaja a esa página no se lee la posición (se quedaría a mitad de camino) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#view .cs-puntos [data-csir]");if(!b)return;const c=$("#view .cs-var");
+  if(c){c._dest79=Number(b.dataset.csir);c._destT79=Date.now();setTimeout(()=>{if(c._destT79&&Date.now()-c._destT79>=850){c._dest79=null;marcarPag79(c,true)}},900)}},true);
+
+/* ---------- 2: el recuadro del Resumen ----------
+   El título dice «Gasto de {mes}» (cambio en el texto). Cada anillo, con su nombre y su monto, es un solo botón: se toca en cualquier parte
+   de «◔ Fijos $X» o «◔ Variables $X», sin cambiar cómo se ve. */
+function unir79(par){if(!par)return;par.querySelectorAll(":scope>.pt").forEach(pt=>{if(pt.tagName==="BUTTON")return;const an=pt.querySelector(":scope>button.r62-an");if(!an)return;
+  const b=document.createElement("button");b.type="button";b.className=pt.className+" r79-pt";
+  [...an.attributes].forEach(a=>{if(a.name.startsWith("data-"))b.setAttribute(a.name,a.value)});
+  const k=pt.querySelector(".k"),n=pt.querySelector(":scope>b");const lab=[k&&k.textContent.trim(),n&&n.textContent.trim()].filter(Boolean).join(" ");
+  b.setAttribute("aria-label",(lab?lab+". ":"")+(an.getAttribute("aria-label")||""));
+  const s=document.createElement("span");s.className=an.className;s.setAttribute("aria-hidden","true");s.innerHTML=an.innerHTML;an.replaceWith(s);
+  while(pt.firstChild)b.appendChild(pt.firstChild);pt.replaceWith(b)})}
+const _viewInicio79=viewInicio;
+viewInicio=function(){const h=_viewInicio79();if(!/<section class="hero">/.test(h))return h;const w=document.createElement("div");w.innerHTML=h;
+  const par=w.querySelector(".hero .partes");if(!par||!par.querySelector(":scope>.pt>button.r62-an"))return h;unir79(par);return w.innerHTML};
+const _marcasMes79=marcasMes66;
+marcasMes66=function(){_marcasMes79();const par=$("#view .hero .partes");if(par&&par.querySelector(":scope>.pt>button.r62-an")){unir79(par);par._r66=par.innerHTML;try{ajustarPartes()}catch(e){}}};
+
+/* ---------- 3: las filas de la ficha de un movimiento, en dos columnas ----------
+   El título de la fila a la izquierda y el detalle a la derecha, también cuando el detalle no cabe en una línea:
+   (a) categoría con subcategoría: la categoría en la fila del título y la subcategoría debajo, las dos a la derecha (sin «·»). Si la
+       categoría no cabe junto al título, el título pasa a dos líneas («Categoría / sugerida»); si ni así cabe, la categoría se corta por
+       palabras y la subcategoría va junto a la última palabra con «·» (dos líneas, nunca tres si se puede).
+   (b) cualquier otro detalle que no cabe: parte en la fila del título y el bloque va a la derecha, con sus líneas alineadas a la izquierda;
+       su ancho es el de su línea más larga (medida con los rectángulos de las líneas), así toca el borde derecho.
+   Todo con el mismo tono. */
+const _htmlFicha79=htmlFicha72;
+htmlFicha72=function(doc,o){const h=_htmlFicha79(doc,o);if(!h||!o)return h;const w=document.createElement("template");w.innerHTML=h;
+  const dl=w.content.querySelector("#d72fic dl.kv");if(!dl)return h;dl.classList.add("kv79");
+  let cat="",sub="";if(o.g!=="c"&&!o.hecho&&o.cat){cat=ct(o.cat);sub=o.sub||""}else if(o.v){cat=ct(o.v.categoria);sub=o.v.sub||""}
+  const T=[tx("Categoría sugerida"),tx("Categoría")];
+  dl.querySelectorAll(".kv74r").forEach(r=>{const dt=r.querySelector("dt"),dd=r.querySelector("dd");if(!dt||!dd)return;
+    if(T.includes(dt.textContent.trim())&&cat){dd.innerHTML=`<span class="c79">${esc(cat)}</span>`+(sub?`<span class="s79"><span class="p79"> · </span>${esc(sub)}</span>`:"");r.classList.add("cs79")}});
+  return w.innerHTML};
+function lineas79(el){const L={},w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rg=document.createRange();let n;
+  while((n=w.nextNode())){if(!n.textContent.trim())continue;rg.selectNodeContents(n);for(const q of rg.getClientRects()){if(q.width<.5)continue;const k=Math.round((q.top+q.bottom)/2/6),o=L[k]||(L[k]={l:1e9,r:-1e9});o.l=Math.min(o.l,q.left);o.r=Math.max(o.r,q.right)}}
+  const v=Object.values(L).map(o=>o.r-o.l);return {n:v.length,w:v.length?Math.max(...v):0}}
+function aj79(r){const dt=r.querySelector(":scope>dt"),dd=r.querySelector(":scope>dd");if(!dt||!dd)return;
+  r.classList.remove("ap74","mide74","t79","b79","j79");dd.style.width="";dt.style.maxWidth="";
+  const W=r.clientWidth,G=12;if(!W)return;
+  r.classList.add("m79");const ancho=el=>el?el.getBoundingClientRect().width:0;
+  const wDt=ancho(dt),wDd=ancho(dd),c=dd.querySelector(".c79"),s=dd.querySelector(".s79"),wCS=c?Math.max(ancho(c),s?ancho(s):0):0;
+  r.classList.remove("m79");dt.style.whiteSpace="normal";dt.style.width="min-content";const dtMin=ancho(dt);dt.style.whiteSpace="";dt.style.width="";
+  const anchoA=()=>{const l=lineas79(dd);if(l.n>1&&l.w>0)dd.style.width=Math.min(W,Math.ceil(l.w)+1)+"px"};
+  if(c){if(wDt+G+wCS<=W+.5)return;
+    if(dtMin+G+wCS<=W+.5){r.classList.add("t79");dt.style.maxWidth=Math.floor(W-G-wCS)+"px";return}
+    r.classList.add("t79","b79","j79");dt.style.maxWidth=Math.ceil(dtMin)+"px";anchoA();return}
+  if(wDt+G+wDd<=W+.5)return;
+  r.classList.add("b79");
+  /* si el título es largo y deja muy poco para el detalle, el título también parte */
+  if(W-G-wDt<W*.45&&dtMin<wDt){r.classList.add("t79");dt.style.maxWidth=Math.ceil(Math.max(dtMin,W*.4))+"px"}
+  anchoA()}
+const _ajHojas79=ajHojas74;
+ajHojas74=function(){_ajHojas79();document.querySelectorAll("#scrim .kv79 .kv74r").forEach(r=>{try{aj79(r)}catch(e){console.error(e)}})};
+
+/* ---------- 4: la hoja de atrás, con un solo origen y sin salto al volver ----------
+   La hoja de atrás se achica al 94 % y se oscurece para mostrar que hay otra debajo. Antes, la copia se achicaba desde arriba, la hoja que
+   vuelve crecía desde el centro y la de la grilla de color o ícono desde abajo. Ahora las tres usan el borde de arriba (CSS) y la hoja que
+   vuelve parte exactamente donde quedó la copia (su posición y su tamaño se toman antes de quitarla). */
+const _cerrarYVolver79=cerrarYVolver;
+cerrarYVolver=function(...a){let r0=null;try{const s=document.querySelector("#modal>.pila-fondo .sheet");if(s)r0=s.getBoundingClientRect()}catch(e){}
+  const x=_cerrarYVolver79.apply(this,a);
+  try{const sh=document.querySelector("#scrim .sheet.vuelve");if(sh&&r0&&r0.width>0&&!sinMov()&&sh.animate){sh.style.animation="none";sh.classList.remove("vuelve");const r1=sh.getBoundingClientRect();
+    if(r1.width>0){const s=r0.width/r1.width,dy=r0.top-r1.top;sh._r79=sh.animate([{transformOrigin:"50% 0",transform:`translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)})`},{transformOrigin:"50% 0",transform:"none"}],{duration:240,easing:"ease"})}}}catch(e){console.error(e)}
+  return x};
+
+/* ---------- 5: la hoja de la tarjeta de crédito ----------
+   Sin la línea del banco. Arriba: «Tarjeta de crédito Visa ····0003 · facturado el 25 nov ⓘ», con la fecha de facturación del último
+   estado de cuenta (sin «vence», que ya está en «Por pagar»); si todavía no llega ninguno, como antes («· factura el 25 · vence el 5»).
+   El ⓘ explica de dónde salen las fechas. Con cada estado de cuenta, Luka pone en la tarjeta sus días de facturación y vencimiento, y si
+   el estado de cuenta trae el período siguiente («Próximo período de facturación»), el cierre del Período actual es esa fecha (real);
+   si no, una estimación con el día de facturación. Se guarda en el estado de cuenta como `sig` (sin `sig`, el cierre es estimado). */
+/* el último estado de cuenta de la tarjeta: el resumen leído del correo o, si es más nuevo, la revisión de la 2.7 */
+function ultEc79(c){if(!c)return null;let u=null;const s=(state.eecc||{})[c.id];if(s&&s.hasta)u={hasta:s.hasta,vence:s.vence||"",sig:s.sig||""};
+  try{Object.values(docs27()).forEach(d=>{if(d.t==="tc"&&d.cuentaId===c.id&&!d.ref&&d.hasta&&(!u||d.hasta>u.hasta))u={hasta:d.hasta,vence:d.vence||"",sig:d.sig||""}})}catch(e){}
+  return u}
+/* «Próximo período de facturación dd/mm/aaaa dd/mm/aaaa»: el cierre del período siguiente (solo si queda entre 20 y 40 días después) */
+const _leerResumen79=leerResumen;
+leerResumen=function(lineas,...x){const r=_leerResumen79(lineas,...x);try{const L=(lineas||[]).map(y=>String(y||"").replace(/\s+/g," ").trim()).filter(Boolean);
+  const sg=buscarEn(L,/proximo periodo (de )?facturacion/,new RegExp(FEC_RE.source+"[^\\d]{1,12}"+FEC_RE.source),v=>fecIso([0,v[4],v[5],v[6]]));
+  if(sg&&r.hasta){const d=(parseD(sg)-parseD(r.hasta))/864e5;if(d>=20&&d<=40)r.sig=sg}}catch(e){}return r};
+const _docTc79=docTc27;
+docTc27=function(m,pags,r,...x){const d=_docTc79(m,pags,r,...x);if(d&&r&&r.sig)d.sig=r.sig;return d};
+/* los días de la tarjeta, con lo que dice el estado de cuenta (solo fechas leídas del documento y recientes) */
+function dias79(id,hasta,vence){const i=cuentas().findIndex(x=>x.id===id);if(i<0)return false;const cc={...cuentas()[i]};if(cc.tipo!=="credito")return false;let cam=false;
+  const h=hasta?parseD(hasta):null,v=vence?parseD(vence):null;
+  if(h&&(today-h)/864e5<75&&Number(cc.diaFact)!==h.getDate()){cc.diaFact=h.getDate();cam=true}
+  if(v&&(today-v)/864e5<60&&Number(cc.diaVenc)!==v.getDate()){cc.diaVenc=v.getDate();cam=true}
+  if(cam)state.cuentas[i]=cc;return cam}
+const _guardarEecc79=guardarEecc;
+guardarEecc=function(c,r,m,banco,...x){const ok=_guardarEecc79(c,r,m,banco,...x);
+  if(ok)try{const e=(state.eecc||{})[c.id];if(e){if(r&&r.sig)e.sig=r.sig;else delete e.sig}dias79(c.id,r&&r.hasta,r&&r.vence)}catch(err){console.error(err)}
+  return ok};
+/* una vez: los días de las tarjetas con lo que dicen los estados de cuenta ya leídos (si el período se leyó del documento) */
+const _render79d=render;
+render=function(...a){if(!meta.dias79&&ui.loaded&&cuentas().length)try{meta.dias79=1;saveMeta();let cam=false;
+    Object.entries(state.eecc||{}).forEach(([id,e])=>{if(e&&dias79(id,e.desde?e.hasta:"",e.vence))cam=true});if(cam)store.saveRegistro()}catch(e){console.error(e)}
+  return _render79d.apply(this,a)};
+/* el cierre del Período actual: real si el último estado de cuenta trae el período siguiente */
+const _periodo79=periodoTarjeta;
+periodoTarjeta=function(c,ref){const p=_periodo79(c,ref);if(!p||!c)return p;
+  try{const s=(state.eecc||{})[c.id];if(!s||!s.sig||!s.hasta)return p;const h=parseD(s.hasta),g=parseD(s.sig);if(!h||!g)return p;
+    const dd=(g-h)/864e5;if(dd<20||dd>40)return p;const R=ref||today,r0=new Date(R.getFullYear(),R.getMonth(),R.getDate());
+    if(r0>h&&r0<=g){const ini=new Date(h.getFullYear(),h.getMonth(),h.getDate()+1);return {inicio:ini,cierre:new Date(g.getFullYear(),g.getMonth(),g.getDate()),real:true}}}catch(e){}
+  return p};
+/* el texto del ⓘ (el mismo en la hoja de la tarjeta y en la de sus estados de cuenta) */
+function fechasTc79(c){const out=[],u=ultEc79(c);
+  if(!u)out.push(tx("Aún no llega un estado de cuenta de esta tarjeta: las fechas salen de los días de facturación y vencimiento que pusiste para ella."));
+  else out.push(tx("Las fechas salen de tu estado de cuenta de {a}: se facturó el {b}{c}.",{a:mesM(parseD(u.hasta).getMonth()),b:fCortaE(u.hasta),c:u.vence?tx(" y vence el {a}",{a:fCortaE(u.vence)}):""}));
+  const p=c.diaFact?periodoTarjeta(c):null;
+  if(p){const f=fCortaE(iso(p.cierre));out.push(p.real?tx("El cierre del período actual ({a}) también viene en ese estado de cuenta.",{a:f}):tx("El cierre del período actual ({a}) es una estimación con el día de facturación de la tarjeta (día {b}).",{a:f,b:c.diaFact}))}
+  out.push(tx("Con cada estado de cuenta nuevo, Luka actualiza sola los días de facturación y vencimiento de la tarjeta."));return out}
+let tc79="";
+INFO.tc79=()=>{const c=cuentas().find(x=>x.id===tc79);return [tx("Fechas de tu tarjeta"),c?fechasTc79(c).map(esc).join("<br><br>"):""]};
+const _openCuentaDet79=openCuentaDet_;
+openCuentaDet_=function(id,...r){_openCuentaDet79(id,...r);const c=cuentas().find(x=>x.id===id);if(!c||c.tipo!=="credito")return;const sh=$("#modal .sheet");if(!sh)return;
+  const ps=[...sh.querySelectorAll(":scope>p.sub")],p=ps[0];if(!p)return;ps.slice(1).forEach(x=>{if(x.style.marginTop==="-6px")x.remove()});
+  tc79=c.id;let mn="";try{mn=marcaNom75(c)||""}catch(e){}const u=ultEc79(c);
+  let t=dt(TIPOS_CTA.credito||"Tarjeta de crédito")+(mn?" "+mn:"")+(c.dig?" ····"+c.dig:"");
+  if(u)t+=" · "+tx("facturado el {a}",{a:fCortaE(u.hasta)});else if(c.diaFact)t+=" "+tx("· factura el {a}{b}",{a:c.diaFact,b:c.diaVenc?` ${tx("· vence el {a}",{a:c.diaVenc})}`:""});
+  p.classList.add("tc79");p.innerHTML=nw79(t,ib("tc79"))};
+/* la última palabra va pegada a su ⓘ (si no caben, bajan juntas a la línea siguiente) */
+function nw79(t,h){t=String(t).trim();const i=t.lastIndexOf(" ");return `${esc(i<0?"":t.slice(0,i+1))}<span class="nw79">${esc(i<0?t:t.slice(i+1))}${h}</span>`}
+const _notasDoc79=notasDoc76;
+notasDoc76=function(doc,...x){const out=_notasDoc79(doc,...x);try{if(doc&&doc.t==="tc"){const c=cuentas().find(y=>y.id===doc.cuentaId);if(c&&c.tipo==="credito")out.push(...fechasTc79(c))}}catch(e){}return out};
+
+/* ---------- 6: el formulario de la tarjeta ----------
+   El ⓘ de «Usada en…» va junto al título «Editar tarjeta de crédito»; sin «Elige el color…»; los textos bajo «Últimos 4 dígitos»,
+   «Día de facturación» y «Día de vencimiento» pasan a un ⓘ junto al nombre de cada campo. */
+INFO.dig79=()=>[tx("Últimos 4 dígitos"),tx("Así Luka reconoce esta tarjeta en los avisos de tu banco.")];
+INFO.dfact79=()=>[tx("Día de facturación"),tx("El día en que cierra tu estado de cuenta.")+"<br><br>"+tx("Con cada estado de cuenta nuevo, Luka lo actualiza sola.")];
+INFO.dvenc79=()=>[tx("Día de vencimiento"),tx("El último día para pagar tu estado de cuenta.")+"<br><br>"+tx("Con cada estado de cuenta nuevo, Luka lo actualiza sola.")];
+function etq79(lab,k){if(!lab||lab.querySelector(":scope>.l79"))return;const n=[...lab.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(!n)return;
+  const s=document.createElement("span");s.className="l79";s.innerHTML=nw79(n.textContent,ib(k));n.replaceWith(s)}
+const _openCuentaForm79=openCuentaForm;
+openCuentaForm=function(id,...r){_openCuentaForm79(id,...r);const f=$("#ctaForm");if(!f)return;
+  const tit=$("#ctaTit"),u=f.querySelector("[data-info=uso77]");if(tit&&u&&!tit.querySelector(".nw79")){tit.classList.add("t79i");const t=tit.textContent;u.remove();tit.innerHTML=nw79(t,u.outerHTML)}
+  f.querySelectorAll(".r75-hint").forEach(x=>x.remove());f.querySelectorAll("fieldset.tjcol>.hint,fieldset.tjcol>.p76-ops>.hint").forEach(x=>x.remove());
+  const dg=f.querySelector("input[name=digTc]");if(dg)etq79(dg.closest("label"),"dig79");
+  [["diaFact","dfact79"],["diaVenc","dvenc79"]].forEach(([n,k])=>{const i=f.querySelector(`[name=${n}]`),L=i&&i.closest("label");if(!L)return;L.querySelectorAll(".hint").forEach(h=>h.remove());etq79(L,k)})};
+
+/* ---------- 7: cambiar el nombre de una tarjeta o una categoría, con ✓ y ✕ ----------
+   Al tocar «Cambiar», el nombre se vuelve un campo con ✓ y ✕ al lado (como «Agregar subcategoría»). ✓ o Enter dejan el nombre nuevo en la
+   hoja (se guarda con «Guardar», junto con lo demás); ✕, Escape o atrás lo dejan como estaba. Para que atrás cierre solo el campo, al
+   abrirlo se agrega una entrada al historial (marcada como un diálogo, así al cerrar la hoja también se descuenta). */
+let ed79=null,cer79=0;
+function ren79(kind){const f=kind==="c"?$("#ctaForm"):$("#catForm");if(!f)return;const inp=f.querySelector("[name=nombre]");if(!inp)return;
+  const x=f.querySelector(kind==="c"?"[data-c77x]":"[data-r62catx]");if(!x||f.querySelector("[data-r79ok]"))return;
+  x.insertAdjacentHTML("beforebegin",`<button type="button" class="s77-ok r79-ok" data-r79ok aria-label="${esc(tx("Usar este nombre"))}">${ICO_OK77}</button>`);
+  const ok=f.querySelector("[data-r79ok]");ed79={kind,f,inp,x,ok,orig:inp.value};inp.setAttribute("enterkeyhint","done");
+  const st=history.state||{};if(st.hoja&&!st.dlg){try{history.pushState({...st,dlg:1,r79:1},"")}catch(e){}}
+  ok.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();fin79(true)});
+  x.addEventListener("click",()=>{if(ed79&&ed79.x===x)fin79(false,true)},true)}
+function fin79(acepta,desdeX){const e=ed79;if(!e)return;ed79=null;
+  if(history.state&&history.state.r79){cer79++;try{history.back()}catch(_){cer79--}}
+  e.ok.remove();if(desdeX)return;
+  const v=e.inp.value.trim();e.x.click();
+  if(acepta&&v&&v!==e.orig){e.inp.value=v;e.inp.dispatchEvent(new Event("input",{bubbles:true}));
+    const n=e.kind==="c"?e.f.querySelector(".c77-n"):e.f.querySelector("#ccNom");if(n)n.textContent=v;marcarSucio(e.f)}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#ctaForm [data-c77ren],#catForm [data-b61catren]");if(!b)return;
+  const k=b.matches("[data-c77ren]")?"c":"k";setTimeout(()=>ren79(k),0)},true);
+document.addEventListener("keydown",e=>{if(!ed79||e.target!==ed79.inp)return;
+  if(e.key==="Enter"){e.preventDefault();e.stopImmediatePropagation();fin79(true)}else if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();ed79.x.click()}},true);
+window.addEventListener("popstate",e=>{if(cer79){cer79--;e.stopImmediatePropagation();return}
+  if(!ed79)return;if(!ed79.inp.isConnected){ed79=null;return}
+  if(!(history.state&&history.state.r79)){e.stopImmediatePropagation();const x=ed79.x;ed79.ok.remove();ed79=null;x.click()}},true);
+
+/* ---------- 8: la hoja de la grilla de íconos ----------
+   «Sin ícono: se muestra la inicial» va a la derecha de la inicial (y también la elige al tocarlo); sin el texto bajo el campo Ícono. */
+const _openCatForm79=openCatForm;
+openCatForm=function(nombre,...r){_openCatForm79(nombre,...r);const f=$("#catForm"),fs=f&&f.querySelector("fieldset.cc-ics");if(!fs)return;
+  fs.querySelectorAll(":scope>.hint,:scope>.p76-ops>.hint").forEach(h=>h.remove());
+  const g0=fs.querySelector(".cc-g0");if(!g0||g0.querySelector(".ini79"))return;g0.classList.add("g79");
+  g0.insertAdjacentHTML("beforeend",`<span class="ini79" aria-hidden="true">${esc(tx("Sin ícono: se muestra la inicial"))}</span>`);
+  g0.querySelector(".ini79").addEventListener("click",()=>{const i=g0.querySelector("input[type=radio]");if(i)i.click()})};
+
+/* ---------- 9: Ajustes › Categorías en una sola lista ----------
+   Dos secciones, «Gastos variables · N» y «Gastos fijos · N», cada una con su «+ Agregar» (la posición dice el tipo); sin el selector
+   Variables | Fijos. Al tocar una categoría o un «+ Agregar», el tipo sale de su sección. */
+const _listaCategorias79=listaCategorias;
+listaCategorias=function(){const t0=ui.catTab;
+  const sec=t=>{ui.catTab=t;const tp=document.createElement("template");tp.innerHTML=_listaCategorias79();const ul=tp.content.querySelector("ul.list");if(!ul)return "";
+    ul.querySelectorAll("button[data-cat]").forEach(b=>b.setAttribute("data-cat79t",t));const n=ul.children.length,nom=t==="var"?tx("Gastos variables"):tx("Gastos fijos");
+    return `<div class="cat79-h"><h4>${esc(nom)} · ${n}</h4><button type="button" class="btn-s" data-cat-nueva data-cat79t="${t}" aria-label="${esc(t==="var"?tx("Agregar categoría de gastos variables"):tx("Agregar categoría de gastos fijos"))}">${tx("+ Agregar")}</button></div>${ul.outerHTML}`};
+  try{return `<h3 class="cat79-t">${tx("Categorías")}</h3>${sec("var")}${sec("fij")}`}finally{ui.catTab=t0}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cat79t]");if(b)ui.catTab=b.dataset.cat79t},true);
+/* al guardar o eliminar una categoría, la lista que vuelve a la vista se actualiza (antes mostraba la de antes hasta volver a abrirla) */
+function refrescarCats79(){setTimeout(()=>{const sh=$("#scrim .sheet");if(!sh||!sh.querySelector(":scope>.cat79-h"))return;const y=sh.scrollTop;
+  sh.innerHTML='<div class="grab"></div>'+listaCategorias();sh.scrollTop=y},120)}
+window.addEventListener("submit",e=>{if(e.target&&e.target.id==="catForm")refrescarCats79()},true);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#catForm [data-cat-del]"))refrescarCats79()},true);
+
+/* ---------- 10: Ajustes › Seguridad y datos: «Licencias de código abierto» ----------
+   En vez de las filas «Íconos de categorías» y «Lectura de PDF», una fila con «Ver ▾» (el mismo botón de Presupuestos) que despliega la
+   lista debajo y pasa a «Ocultar ▴». Cada licencia abre su texto completo en una hoja (los textos van en el repositorio: licencias/,
+   pdfjs/LICENSE y fonts/; el service worker los guarda para abrirlos sin internet). */
+const LIC79=[{k:"lucide",n:"Lucide",d:"Íconos de las categorías",l:"Licencia ISC",f:["licencias/LICENSE-Lucide.txt"]},
+  {k:"pdfjs",n:"pdf.js (Mozilla)",d:"Abre en tu teléfono los PDF de cartolas y estados de cuenta",l:"Licencia Apache 2.0",f:["pdfjs/LICENSE"]},
+  {k:"letras",n:"Lexend, Archivo y Syncopate",d:"Letras de la app",l:"SIL Open Font License 1.1",f:["fonts/OFL-Lexend.txt","fonts/OFL-Archivo.txt","fonts/LICENSE-Syncopate.txt"]}];
+function licencias79(){const ab=!!ui.lic79;
+  return `<div class="lic79"><div class="lic79-f"><span>${tx("Licencias de código abierto")}</span><button type="button" class="pres76-ver" data-lic79 aria-expanded="${ab}" aria-controls="lic79l">${ab?tx("Ocultar ▴"):tx("Ver ▾")}</button></div>
+    <ul class="lic79-l" id="lic79l"${ab?"":" hidden"}>${LIC79.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(tx(x.d))}</span><button type="button" class="linkbtn lic79-a" data-lic79a="${x.k}">${esc(tx(x.l))} ›</button></li>`).join("")}</ul></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lic79]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const l=document.getElementById("lic79l");if(!l)return;const ab=l.hidden;l.hidden=!ab;ui.lic79=ab;b.setAttribute("aria-expanded",String(ab));b.textContent=ab?tx("Ocultar ▴"):tx("Ver ▾")},true);
+function abrirLic79(k){const x=LIC79.find(y=>y.k===k);if(!x)return;
+  openSheet(`<h3 class="tit-f">${esc(x.n)}</h3><p class="tit-sub">${esc(tx(x.l))}</p><pre class="lic79-t" id="lic79t">${esc(tx("Cargando…"))}</pre><div class="actions"><button type="button" class="btn-s grow" data-close>${tx("Cerrar")}</button></div>`);
+  hojaFn=()=>abrirLic79(k);
+  Promise.all(x.f.map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}))).then(ts=>{const p=document.getElementById("lic79t");if(p)p.textContent=ts.map(s=>s.trim()).join("\n\n————————————\n\n")})
+    .catch(()=>{const p=document.getElementById("lic79t");if(p)p.textContent=tx("No se pudo abrir la licencia. Revisa tu conexión e inténtalo de nuevo.")})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lic79a]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();abrirLic79(b.dataset.lic79a)},true);
+document.head.insertAdjacentHTML("beforeend",`<style id="css79">
+/* 0: el nombre de la categoría con «…» (las demás de Luka), antes de bajar el monto */
+.toast.m78 .m78-l2.e79{display:flex!important;justify-content:center;white-space:nowrap!important}
+.toast.m78 .m78-l2.e79 .m78-c{display:block!important;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+.toast.m78 .m78-l2.e79 .m78-p,.toast.m78 .m78-l2.e79 .m78-m{display:block!important;flex:none;white-space:pre!important}
+.toast.m78 .e79p{position:absolute;visibility:hidden;white-space:nowrap;pointer-events:none}
+.toast.m78 .m78-l2.e79t{white-space:nowrap!important}
+/* 2: cada anillo con su nombre y su monto es un solo botón (se ve igual) */
+.hero .partes button.r79-pt{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;text-align:left;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;border-radius:12px}
+.hero .partes button.r79-pt::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:max(48px,100%);transform:translateY(-50%)}
+.hero .partes button.r79-pt .r62-an{cursor:pointer}
+.hero .partes button.r79-pt:focus-visible{outline:2px solid var(--hero-ink,currentColor);outline-offset:4px}
+/* 3: las filas de la ficha, en dos columnas */
+.kv79 .kv74r{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:baseline}
+.r73-fic .kv79 .kv74r>dt{padding-right:0;white-space:nowrap;min-width:0}
+.kv79 .kv74r>dd{justify-self:end;text-align:right;min-width:0;max-width:100%;padding-top:9px}
+.kv79 .kv74r.t79>dt{white-space:normal}
+.kv79 .kv74r.b79>dd,.kv79 .kv74-np.b79>dd{white-space:normal;text-align:left}
+.kv79 .cs79 .c79,.kv79 .cs79 .s79{display:block}.kv79 .cs79 .p79{display:none}
+.kv79 .cs79.j79 .c79,.kv79 .cs79.j79 .s79,.kv79 .cs79.j79 .p79{display:inline}.kv79 .cs79.j79 .s79{white-space:nowrap}
+.kv79 .kv74r.m79{display:block!important}
+.kv79 .kv74r.m79>dt,.kv79 .kv74r.m79>dd{display:inline-block!important;white-space:nowrap!important;width:auto!important;max-width:none!important}
+.kv79 .kv74r.m79 .c79,.kv79 .kv74r.m79 .s79{display:inline-block!important}.kv79 .kv74r.m79 .p79{display:none!important}
+/* 4: un solo origen para la hoja de atrás (el borde de arriba) */
+#modal .sheet,.pila-fondo .sheet,.sheet.vuelve{transform-origin:50% 0}
+#modal .sheet.p76-atras{transform:scale(.94);transform-origin:50% 0}
+/* 5: la línea de arriba de la hoja de la tarjeta, con su ⓘ */
+.nw79{white-space:nowrap}
+#modal .sheet>p.sub.tc79 .ibtn{position:relative;vertical-align:middle;margin:-6px 0 -4px 2px}
+/* 6: el ⓘ junto al título y junto al nombre de cada campo */
+#ctaTit.t79i .ibtn{position:relative;vertical-align:middle;margin:-6px 0 -4px 6px}
+#ctaForm .l79 .ibtn{position:relative;vertical-align:middle;margin:-6px 0 -4px 2px}
+/* 7: ✓ junto a ✕ al cambiar el nombre */
+#ctaForm .c77 .r79-ok,#catForm .cc-prev .r79-ok{border-radius:12px;margin-left:4px}
+#ctaForm .c77 .r62-x,#catForm .cc-prev .r62-x{border-radius:12px}
+/* 8: «Sin ícono: se muestra la inicial» a la derecha de la inicial */
+.cc-g0.g79{align-items:center}
+.cc-g0.g79 .ini79{grid-column:2/-1;padding-left:6px;color:var(--ink-2);font-size:calc(14.5px * var(--ts,1));line-height:1.3;cursor:pointer;min-width:0}
+/* 9: Categorías en una lista con dos secciones */
+.cat79-t{margin:0 0 4px;font-size:calc(20px * var(--ts,1))}
+.cat79-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 2px}
+.cat79-h h4{margin:0;font-size:calc(14px * var(--ts,1));font-weight:700;color:var(--ink-2);min-width:0}
+.cat79-h .btn-s{flex:none;padding-left:12px;padding-right:12px;font-size:calc(13px * var(--ts,1))}
+/* 10: licencias */
+.lic79-f{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:48px;font-size:calc(14px * var(--ts,1));color:var(--ink-2)}
+.lic79-f>span{min-width:0}
+.lic79-f .pres76-ver{flex:none}
+.lic79-l{list-style:none;margin:0 0 2px;padding:0}
+.lic79-l>li{display:flex;flex-direction:column;align-items:flex-start;padding:6px 0 0}
+.lic79-l>li>b{font-weight:600;font-size:calc(15px * var(--ts,1))}
+.lic79-l>li>span{font-size:calc(13.5px * var(--ts,1));color:var(--ink-2);line-height:1.35}
+.lic79-l .lic79-a{position:relative;min-height:48px;display:inline-flex;align-items:center;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:calc(13.5px * var(--ts,1));padding:0}
+.lic79-t{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(12px * var(--ts,1));line-height:1.45;background:var(--surface-2);color:var(--ink);border-radius:var(--r-sm,10px);padding:12px;margin:4px 0 12px}
+</style>`);
+/* ===================== fin 2.79 ===================== */
 try{const th=localStorage.getItem("gastos-theme");if(th)document.documentElement.dataset.theme=th}catch(_){}
 aplicarTs();
 try{const m=JSON.parse(localStorage.getItem(LSMETA)||"{}");if(m.lock)meta.lock=m.lock}catch(e){}
