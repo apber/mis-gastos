@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Página de prueba, aparte de la app: manda una cuenta inventada con dos fotos inventadas, para ver qué recibe cada app. Se borra al terminar de revisar. -->
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prueba: enviar una cuenta con fotos</title><meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<style>
+@font-face{font-family:Lexend;src:url(../fonts/lexend-latin.woff2) format("woff2");font-weight:100 900}
+:root{--bg:#eef0f3;--ink:#12161e;--campo:#fff;--bd:#7d8494;--line:#d4d8e0;--foco:#2f5dbf;--btn:#8c6a2a;--btn-ink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--ink:#eef0f4;--campo:#161a22;--bd:#646b7b;--line:#272d39;--foco:#8fb4ff;--btn:#d9bc82;--btn-ink:#191308;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 Lexend,system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));display:grid;gap:20px}
+h1,h2,p,ol{margin:0}h1{font-size:1.25rem}h2{font-size:1.05rem;margin-bottom:4px}section{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px}
+.va{display:grid;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--campo)}.va p{white-space:pre-line;overflow-wrap:anywhere;font-size:.94rem}.va div{display:flex;gap:8px}.va img{width:84px;height:112px;object-fit:cover;border-radius:10px;display:block}
+button{width:100%;min-height:48px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--bd);background:none;color:var(--ink);font:600 .94rem/1.45 Lexend,system-ui,sans-serif;cursor:pointer}#junto{border-color:var(--btn);background:var(--btn);color:var(--btn-ink)}:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+#estado{min-height:2.9em;font-weight:600}ol{padding-left:1.4em;display:grid;gap:10px}
+</style></head><body><main>
+<div><h1>Prueba: la cuenta con fotos</h1><p>La cuenta y las fotos son inventadas.</p></div>
+<div class="va"><p id="mensaje"></p><div id="fotos"></div></div>
+<section><h2>A. Todo junto</h2><button type="button" id="junto" data-va="mensaje fotos">Enviar el mensaje con las fotos</button></section>
+<section><h2>B. Primero el mensaje y después las fotos</h2><button type="button" data-va="mensaje">1. Enviar el mensaje</button><button type="button" data-va="fotos">2. Enviar las fotos</button></section>
+<p id="estado" role="status"></p>
+<section><h2>Qué probar</h2><ol>
+<li><b>WhatsApp, con la A:</b> si el mensaje sale una sola vez o se repite en cada foto.</li>
+<li><b>Instagram, con la A:</b> si llegan las fotos y falta el mensaje.</li>
+<li><b>Instagram, con la B:</b> si llegan primero el mensaje y después las fotos.</li>
+<li><b>Gmail, con la A:</b> si van el mensaje completo y las dos fotos adjuntas.</li></ol></section>
+</main><script>
+const $=id=>document.getElementById(id),di=t=>{$("estado").textContent=t},ASUNTO="Nuestra cuenta al 24 de diciembre",FOTOS=["foto-1.jpg","foto-2.jpg"];
+const MENSAJE="Hola, Camila. Te mando la cuenta: quedan $43.425.\n\n• Pizzería Napoli (5 dic): $12.400\n• Cine (12 dic): $6.800\n• Supermercado del Sur (14 dic): $19.225\n• Bencina (18 dic): $5.000\n\nHecho con Luka: https://apber.github.io/mis-gastos/prueba-enviar/";
+$("mensaje").textContent=MENSAJE;$("fotos").innerHTML=FOTOS.map(f=>`<img src="${f}" alt="Foto inventada de un gasto">`).join("");
+// Las fotos se bajan antes: el menú solo se abre si se pide apenas se toca el botón
+let files=null;Promise.all(FOTOS.map(async f=>new File([await (await fetch(f)).blob()],f,{type:"image/jpeg"}))).then(l=>{files=l},()=>di("No cargaron las fotos. Revisa la conexión y vuelve a abrir la página."));
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-va]");if(!b)return;const va=b.dataset.va.split(" ");di("");
+  if(!navigator.share)return di("Este navegador no tiene el menú: ábrela en el teléfono, con Chrome.");
+  const d={title:ASUNTO};if(va.includes("mensaje"))d.text=MENSAJE;
+  if(va.includes("fotos")){if(!files)return di("Las fotos todavía están cargando. Toca de nuevo.");d.files=files;if(navigator.canShare&&!navigator.canShare({files}))return di("Este navegador no deja enviar fotos.")}
+  try{await navigator.share(d);di(b.dataset.va==="mensaje"?"Ahora toca «2. Enviar las fotos» y elige el mismo chat.":"Listo: pasó a la app que elegiste.")}catch(x){di(x.name==="AbortError"?"Cerraste el menú sin elegir una app.":`No se abrió el menú (${x.name}).`)}});
+</script></body></html>
