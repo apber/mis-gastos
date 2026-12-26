@@ -1,6 +1,6 @@
 // Guarda Luka en el teléfono: abre siempre desde la copia guardada, rápido y también con mala señal o sin internet.
 // Una versión nueva se descarga completa aparte; entra cuando la persona toca «Actualizar» o al cerrar y volver a abrir la app.
-const VERSION = "2.81", CACHE = "luka-" + VERSION, PDF = "luka-pdfjs-1";
+const VERSION = "2.9", CACHE = "luka-" + VERSION, PDF = "luka-pdfjs-1";
 const CAMBIAN = ["index.html", "lang/en.js", "manifest.webmanifest"]; // cambian con cada versión
 const FIJOS = ["jszip.min.js", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon.ico", "favicon-32.png", "fonts/lexend-latin.woff2", "fonts/lexend-latin-ext.woff2", "fonts/archivo-latin.woff2", "fonts/syncopate-700-mayus.woff2", "licencias/LICENSE-Lucide.txt", "pdfjs/LICENSE", "fonts/OFL-Lexend.txt", "fonts/OFL-Archivo.txt", "fonts/LICENSE-Syncopate.txt"];
 
