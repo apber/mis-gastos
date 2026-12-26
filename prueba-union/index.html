@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- Página de prueba, aparte de la app: manda una cuenta inventada con dos fotos inventadas, juntas en una sola imagen, para ver qué recibe Instagram y si la letra chica se lee. Se borra al terminar de revisar. -->
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prueba: las fotos en una sola imagen</title><meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<style>
+@font-face{font-family:Lexend;src:url(../fonts/lexend-latin.woff2) format("woff2");font-weight:100 900}
+:root{--bg:#eef0f3;--ink:#12161e;--ink2:#4a5160;--campo:#fff;--line:#d4d8e0;--foco:#2f5dbf;--btn:#8c6a2a;--btn-ink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--ink:#eef0f4;--ink2:#b6bcc9;--campo:#161a22;--line:#272d39;--foco:#8fb4ff;--btn:#d9bc82;--btn-ink:#191308;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 Lexend,system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));display:grid;gap:20px}
+h1,h2,p,ol{margin:0}h1{font-size:1.25rem}h2{font-size:1.05rem}section{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px}
+.va{padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--campo);white-space:pre-line;overflow-wrap:anywhere;font-size:.94rem}
+.im{min-height:210px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--campo);padding:10px;color:var(--ink2);font-size:.94rem}.im img{display:block;max-width:100%;max-height:300px;border-radius:6px}small{color:var(--ink2);font-size:.88rem}
+button{width:100%;min-height:48px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--btn);background:var(--btn);color:var(--btn-ink);font:600 .94rem/1.45 Lexend,system-ui,sans-serif;cursor:pointer}:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+#estado{min-height:2.9em;font-weight:600}ol{padding-left:1.4em;display:grid;gap:10px}
+</style></head><body><main>
+<div><h1>Prueba: las fotos en una sola imagen</h1><p>La cuenta y las boletas son inventadas.</p></div>
+<p class="va" id="mensaje"></p>
+<section><h2>1. Lado a lado</h2><div class="im" id="im-lado">Armando la imagen…</div><small id="da-lado"></small><button type="button" data-va="lado">Enviar el mensaje con esta imagen</button></section>
+<section><h2>2. Una debajo de la otra</h2><div class="im" id="im-abajo">Armando la imagen…</div><small id="da-abajo"></small><button type="button" data-va="abajo">Enviar el mensaje con esta imagen</button></section>
+<p id="estado" role="status"></p>
+<section><h2>Qué probar</h2><ol>
+<li><b>Instagram, con la 1:</b> elige «Messages» y mira si llega también el mensaje.</li>
+<li><b>En ese chat, abre la imagen y agrándala:</b> si se lee la letra chica de la boleta del supermercado.</li>
+<li><b>Instagram, con la 2:</b> si se lee mejor o peor que la 1.</li>
+<li><b>WhatsApp, con la que se lea mejor:</b> si también se lee ahí.</li></ol></section>
+</main><script>
+/* Junta varias fotos en una sola imagen, cada una con su gasto y su fecha debajo (idea del usuario, 25 dic, 21:18). Instagram ofrece «Messages» solo cuando se comparte una imagen: con dos, no aparece en el menú del teléfono.
+   La usan el boceto (r10/enviar.js) y la página de prueba (r12/pagina.html), y sirve tal cual para la app: no depende de nada de Luka.
+     unirFotos(fotos, forma) → Promise<Blob> (JPEG).   fotos: [{src, n: gasto, f: fecha}], de 1 a CABEN[forma].   forma: "lado" (de a dos por fila) o "abajo" (una sobre otra).
+   Prepararla antes de que la persona toque Enviar: el menú del teléfono solo se abre apenas se toca. */
+const CABEN={lado:4,abajo:3};
+const planoFotos=(medidas,forma)=>{
+  /* El lugar de cada foto y el tamaño de la letra. En una fila, las fotos quedan del mismo alto; una que quedó sola en su fila no pasa del alto de la fila más alta. */
+  const M=24,G=24,porFila=forma==="abajo"?1:2,filas=[];medidas.forEach((m,i)=>{if(i%porFila===0)filas.push([]);filas.at(-1).push({i,r:m.w/m.h})});
+  const suma=f=>f.reduce((a,x)=>a+x.r,0),ancho=Math.round(Math.min(porFila*1200,Math.max(...filas.map(f=>f.reduce((a,x)=>a+medidas[x.i].w,0)+G*(f.length-1)))));
+  const llenas=filas.filter(f=>f.length===porFila),alto=f=>(ancho-G*(f.length-1))/suma(f),tope=Math.max(...llenas.map(alto),0)||Infinity;
+  const W=ancho+2*M,altos=filas.map(f=>Math.min(alto(f),tope)),fotosH=altos.reduce((a,x)=>a+x,0);
+  /* La letra se lee sin agrandar cuando la imagen llena la pantalla de un teléfono de 392 × 780 px (unos 14 px) */
+  let letra=0,H=fotosH+2*M;for(let k=0;k<4;k++){letra=Math.round(14*Math.max(W/392,H/780));H=Math.round(fotosH+filas.length*letra*3.1+G*(filas.length-1)+2*M)}
+  const pie=letra*3.1,cajas=[];let y=M;filas.forEach((f,j)=>{const h=altos[j],w=f.map(x=>x.r*h),total=w.reduce((a,x)=>a+x,0)+G*(f.length-1);let x=M+(ancho-total)/2;f.forEach((q,k)=>{cajas[q.i]={x,y,w:w[k],h};x+=w[k]+G});y+=h+pie+G});
+  return {W,H,letra,cajas}};
+const unirFotos=async(fotos,forma="lado")=>{
+  const L='Lexend,system-ui,sans-serif',imgs=await Promise.all(fotos.map(async f=>{const m=new Image();m.src=f.src;await m.decode();return m}));
+  try{await Promise.all([600,400].map(p=>document.fonts.load(`${p} 40px Lexend`)))}catch(e){}
+  const {W,H,letra,cajas}=planoFotos(imgs.map(m=>({w:m.naturalWidth,h:m.naturalHeight})),forma),lienzo=document.createElement("canvas");lienzo.width=W;lienzo.height=H;
+  const c=lienzo.getContext("2d");c.imageSmoothingQuality="high";c.fillStyle="#fff";c.fillRect(0,0,W,H);c.textBaseline="alphabetic";
+  /* un nombre más ancho que su foto termina en «…» (por letras completas: un emoji no se parte) */
+  const cabe=(t,an)=>{if(c.measureText(t).width<=an)return t;const l=[...t];while(l.length&&c.measureText(l.join("").trimEnd()+"…").width>an)l.pop();return l.join("").trimEnd()+"…"};
+  cajas.forEach((q,i)=>{c.drawImage(imgs[i],q.x,q.y,q.w,q.h);c.fillStyle="#16181d";c.font=`600 ${letra}px ${L}`;c.fillText(cabe(fotos[i].n,q.w),q.x,q.y+q.h+letra*1.3);c.fillStyle="#565b66";c.font=`400 ${letra}px ${L}`;c.fillText(cabe(fotos[i].f,q.w),q.x,q.y+q.h+letra*2.55)});
+  const b=await new Promise(r=>lienzo.toBlob(r,"image/jpeg",.86));lienzo.width=lienzo.height=0;if(!b)throw new Error("No se pudo armar la imagen");return b};
+
+const $=id=>document.getElementById(id),di=t=>{$("estado").textContent=t},ASUNTO="Nuestra cuenta al 24 de diciembre",FOTOS=[{src:"foto-1.jpg",n:"Supermercado del Sur",f:"14 dic"},{src:"foto-2.jpg",n:"Cine",f:"12 dic"}],listas={};
+const MENSAJE="Hola, Camila. Te mando la cuenta: quedan $43.425.\n\n• Pizzería Napoli (5 dic): $12.400\n• Cine (12 dic): $6.800\n• Supermercado del Sur (14 dic): $19.225\n• Bencina (18 dic): $5.000\n\nHecho con Luka: https://apber.github.io/mis-gastos/prueba-enviar/";
+$("mensaje").textContent=MENSAJE;
+// Las imágenes se arman al abrir la página, con la misma función que usará Luka: el menú solo se abre si se pide apenas se toca el botón
+(async()=>{for(const f of ["lado","abajo"])try{const t=performance.now(),b=await unirFotos(FOTOS,f),s=(performance.now()-t)/1000,m=new Image();m.src=URL.createObjectURL(b);await m.decode();m.alt="Las dos boletas inventadas, "+(f==="lado"?"lado a lado":"una debajo de la otra");$("im-"+f).replaceChildren(m);$("da-"+f).textContent=`${m.naturalWidth} × ${m.naturalHeight} px, ${Math.round(b.size/1000)} kB. Se armó en ${s.toLocaleString("es-CL",{maximumFractionDigits:1})} s.`;listas[f]=[new File([b],"Fotos de la cuenta.jpg",{type:"image/jpeg"})]}catch(x){$("im-"+f).textContent="No se pudo armar. Revisa la conexión y vuelve a abrir la página."}})();
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-va]");if(!b)return;di("");
+  if(!navigator.share)return di("Este navegador no tiene el menú: ábrela en el teléfono, con Chrome.");
+  const files=listas[b.dataset.va];if(!files)return di("La imagen todavía se está armando. Toca de nuevo en un momento.");if(navigator.canShare&&!navigator.canShare({files}))return di("Este navegador no deja enviar imágenes.");
+  try{await navigator.share({title:ASUNTO,text:MENSAJE,files});di("Listo: pasó a la app que elegiste.")}catch(x){di(x.name==="AbortError"?"Cerraste el menú sin elegir una app.":`No se abrió el menú (${x.name}).`)}});
+</script></body></html>
