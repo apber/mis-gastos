@@ -454,6 +454,7 @@ label.check .hint{flex-basis:100%;margin-left:26px}
 /* 1.90: funciones, ingresos, alzas, resumen anual */
 .pref.pref-sub{border-top:0;padding:0 0 12px;margin-top:-4px}
 .pref.pref-sub span{font-size:calc(13px * var(--ts,1));color:var(--ink-2);font-weight:600}
+.pref.pref-sub b+span{font-size:calc(12.5px * var(--ts,1));color:var(--ink-3);font-weight:400}
 .ia{display:grid;grid-template-columns:1fr auto;margin:8px 0 0}
 .ia dt,.ia dd{margin:0;padding:7px 0;font-size:calc(14.5px * var(--ts,1))}
 .ia dt{color:var(--ink-2)}
@@ -2682,11 +2683,11 @@ svg.px{fill:currentColor;stroke:none;shape-rendering:crispEdges}
 :root[data-px] .detail-top .av.av28:not(.redonda *){--b:-11px;--l:30px}
 :root[data-px] .av.av28d:not(.redonda *){clip-path:none}
 /* los íconos de puntos se ven más chicos que los de línea en la misma caja */
-:root[data-px] .av svg.px{width:28px;height:28px}
+:root[data-px] .av:not(.ap-v *) svg.px{width:28px;height:28px}
 :root[data-px] :is(.av.av-md,.aj-i) svg.px{width:24px;height:24px}
 :root[data-px] .detail-top .av>svg.px{width:36px;height:36px}
 :root[data-px] nav.bottom .ico svg.px{width:22px;height:22px}
-:root[data-px] :is(#eyeBtn,#ajBtn,#fab) svg.px{width:24px;height:24px}
+:root[data-px] :is(#eyeBtn,#ajBtn,#fab:not(.r67-tab)) svg.px{width:24px;height:24px}
 :root[data-px] .r62-an svg.px{width:calc(22px * var(--ts,1));height:calc(22px * var(--ts,1))}
 /* el recuadro: el paisaje detrás, y las barras de los otros meses más oscuras en claro para que se vean sobre él */
 :root[data-px] .hero{position:relative;overflow:hidden;border-width:3px}
@@ -2699,7 +2700,7 @@ svg.px{fill:currentColor;stroke:none;shape-rendering:crispEdges}
 :root[data-px] .hbarras .hoy i{background:repeating-linear-gradient(0deg,var(--hero-acc) 0 10px,transparent 10px 12px)}
 :root[data-px] .hbarras .hoy .va-a{border:0;background:linear-gradient(to top,var(--hero-acc) round(var(--va),12px),color-mix(in srgb,var(--hero-acc) 40%,transparent) 0);mask:repeating-linear-gradient(0deg,#000 0 10px,transparent 10px 12px)}
 :root[data-px] .ig-b i{flex:none;height:max(6px,calc(round(var(--h-barra),8px) - 2px));mask:repeating-linear-gradient(0deg,#000 0 6px,transparent 6px 8px)}
-:root[data-px] :is(.progress,.fcat-bar,.pl-bar,.var-bar){mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
+:root[data-px] :is(.progress,.fcat-bar,.pl-bar,.var-bar,.hbars .bar,.avance .riel,.ig-de i,.cap-barra){mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
 :root[data-px] :is(.curv,.acum-fig svg,.graf-m,.donut svg,.leyenda svg,.pt){shape-rendering:crispEdges}
 :root[data-px] .mas-abre i{mask:linear-gradient(#000 0 0) 50%/calc(100% - 8px) 100% no-repeat,linear-gradient(#000 0 0) 50%/100% calc(100% - 8px) no-repeat}
 </style>
@@ -2722,7 +2723,7 @@ svg.px{fill:currentColor;stroke:none;shape-rendering:crispEdges}
 
 <script>
 (function(){
-const APP_VERSION="2.93";
+const APP_VERSION="2.94";
 /* ===== Índice (cada función está en un solo lugar; para ir a una parte, buscar «===== n.») =====
     1. Idioma, textos y fechas
     2. Utilidades
@@ -11075,8 +11076,8 @@ function grafFijosDia(){const F=fijosDelMes(today),n=eom(today).getDate(),{H,B,W
 /* lo gastado día a día contra el mes anterior completo; con todo, también los fijos */
 function grafAcumMes(todo){const p=addM(today,-1),k=mkey(today),pk=mkey(p),np=eom(p).getDate(),h=today.getDate(),fijos=[fijosDelMes(today),fijosDelMes(p)],va=(k,d,F)=>varsHasta(k,d)+(todo?sumaM(F.filter(q=>q.d<=d&&q.ya)):0),L=(n,k,F)=>Array.from({length:n},(_,i)=>va(k,i+1,F)),ac=L(h,k,fijos[0]),an=L(np,pk,fijos[1]);
   const {H,T,B,X,e,svg,hoy}=lienzo(178,31),mx=Math.max(1,...ac,...an)*1.04,Y=v=>T+(1-v/mx)*(H-T-B),tr=l=>l.map((v,i)=>`${X(i+1).toFixed(1)},${Y(v).toFixed(1)}`).join(" "),ya=Y(ac[h-1]),yb=Y(an[np-1]),izq=h>9,ma=mes3(today.getMonth()),mp=mes3(p.getMonth());
-  /* El monto de cada línea va sobre su último punto. El de este mes va debajo si la otra línea pasa por arriba, y el del mes anterior, si los dos quedan encima uno del otro */
-  const yA=ac[h-1]<an[Math.min(h,np)-1]&&ya+22*e<H-B?ya+18*e:ya-9,yB=h>18&&Math.abs(yb-9-yA)<16*e?yb+18*e:yb-9;
+  /* El monto de cada línea va sobre su último punto. El de este mes va debajo si la otra línea pasa por arriba. El del mes anterior, si lo pisara a él o al punto de hoy, sube sobre los dos: por ahí no pasa ninguna línea */
+  const abajo=ac[h-1]<an[Math.min(h,np)-1]&&ya+22*e<H-B,yA=abajo?ya+18*e:ya-9,yB=h>18&&!abajo&&yb>ya-16*e&&yb<ya+17+12*e?yA-15*e:yb-9;
   return svg((todo?tx("Gasto de {a} acumulado día a día, contra {b}: {c} hasta hoy",{a:mesM(today.getMonth()),b:mesM(p.getMonth()),c:clp(ac[h-1])}):tx("Gastos variables de {a} acumulados día a día, contra {b}: {c} hasta hoy",{a:mesM(today.getMonth()),b:mesM(p.getMonth()),c:clp(ac[h-1])})),
     `<line x1="${X(1)}" x2="${X(31)}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>${hoy(T-8,H-B)}${trazo(tr(an),"var(--ink-3)",2.6)}${trazo(tr(ac),"var(--good)",3.6)}${figura("c",X(h),ya,5.5,'fill="var(--good)" stroke="var(--bg)" stroke-width="2"')}<text class="f" x="${X(h)+(izq?-9:9)}" y="${yA}" text-anchor="${izq?"end":"start"}">${ma}: ${clp(ac[h-1])}</text><text x="${X(np)}" y="${yB}" text-anchor="end">${mp}: ${clp(an[np-1])}</text>`)
     +leyGraf([["li",tx("{a}, hasta hoy",{a:cap(mesM(today.getMonth()))})],["gr",tx("{a} completo",{a:cap(mesM(p.getMonth()))})]])}
