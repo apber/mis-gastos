@@ -1,6 +1,6 @@
 // Guarda Luka en el teléfono: abre siempre desde la copia guardada, rápido y también con mala señal o sin internet.
 // Una versión nueva se descarga completa aparte; entra cuando la persona toca «Actualizar» o al cerrar y volver a abrir la app.
-const VERSION = "2.91", CACHE = "luka-" + VERSION;
+const VERSION = "2.92", CACHE = "luka-" + VERSION;
 // Lo que se baja la primera vez que se usa y queda guardado entre versiones: el lector de PDF y el de capturas
 const APARTE = { "pdfjs/": "luka-pdfjs-1", "lector/": "luka-lector-1" }, COMPARTIDO = "luka-compartido";
 const CAMBIAN = ["index.html", "lang/en.js", "manifest.webmanifest"]; // cambian con cada versión
