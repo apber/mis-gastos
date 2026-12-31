@@ -2557,7 +2557,7 @@ button.pl-f:focus-visible{outline:2px solid var(--primary);outline-offset:2px;bo
 :root[data-ts=mg] .pl-cd p{flex:1 0 100%}
 .pl-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-weight:700}
 .pl-tot b{font-size:calc(18px * var(--ts,1))}
-.pl-ven .amt{color:var(--ink-2)}
+.pl-ven .t,.pl-ven .amt{color:var(--ink-2)}
 .pl-ven .amt .s{font-family:var(--font)}
 /* lo pagado por adelantado a una tarjeta, y su pregunta */
 .tc-ad{margin:-3px 0 7px;color:var(--ink-2);font-size:calc(13.5px * var(--ts,1));line-height:1.4;text-wrap:balance}
@@ -2802,7 +2802,7 @@ svg.px{fill:currentColor;stroke:none;shape-rendering:crispEdges}
 
 <script>
 (function(){
-const APP_VERSION="2.96";
+const APP_VERSION="2.97";
 /* ===== Índice (cada función está en un solo lugar; para ir a una parte, buscar «===== n.») =====
     1. Idioma, textos y fechas
     2. Utilidades
@@ -3459,11 +3459,13 @@ function aprender63(){let n=0;const G=id=>state.gastos.find(y=>y.id===id);
     let gid=v.fijo;if(!gid){const fj=gmFijoDeCompra(x);gid=fj&&fj.g&&fj.g.id}const g=gid&&G(gid);if(!g)return;
     const k=x.fecha.slice(0,7);if(!g.correo||!(g.cobros&&g.cobros[k])){cobroDeCorreo(gid,x);n++}});
   if(n)store.saveRegistro();return n}
+/* de qué mes es el cobro de un fijo que trae un documento: el del fijo con que calza, aunque el banco lo ponga en los primeros días del siguiente */
+const mesCobro=o=>(o.cn&&o.cn.f||o.mv.f).slice(0,7);
 function cobrosDoc74(){let cam=false;
   Object.values(docs27()).forEach(doc=>{if(doc.ref||!doc.cuentaId)return;const c=cuentas().find(x=>x.id===doc.cuentaId);if(!c)return;const r=comparar27(doc);if(!r)return;
     const usados=new Map();r.it.forEach(o=>{if(o.gf)usados.set(o.gf.id,o)});const lim=masD27(doc.hasta,-3),tc=doc.t==="tc";
     /* los que calzan: si el fijo está en otra moneda, el monto real del documento manda ese mes */
-    usados.forEach((o,gid)=>{const g=state.gastos.find(x=>x.id===gid);if(!g||!o.mv||!(o.mv.m>0))return;const k=o.mv.f.slice(0,7),ant=g.cobros&&g.cobros[k];
+    usados.forEach((o,gid)=>{const g=state.gastos.find(x=>x.id===gid);if(!g||!o.mv||!(o.mv.m>0))return;const k=mesCobro(o),ant=g.cobros&&g.cobros[k];
       if(ant&&ant.sin&&ant.doc===doc.id){const cc={...g.cobros};delete cc[k];g.cobros=cc;cam=true}
       if((g.moneda||"CLP")!=="CLP"&&o.g==="c"&&!(g.cobros&&g.cobros[k])){g.cobros={...(g.cobros||{}),[k]:{f:o.mv.f,m:o.mv.m,mon:"CLP",id:"d7:"+doc.id+":"+o.id,doc:doc.id}};cam=true}});
     /* los que no aparecen: ese mes sin cobro (menos en unas capturas, que pueden venir incompletas) */
@@ -3474,12 +3476,15 @@ function cobrosDoc74(){let cam=false;
       if(ant&&ant.nota===nota)return;g.cobros={...(g.cobros||{}),[k]:{f:x.f,m:0,mon:"CLP",sin:1,nota,id:"d7:"+doc.id+":sin",doc:doc.id}};cam=true})});
   if(cam)store.saveRegistro();return cam}
 /* ----- Totales del mes ----- */
+/* El banco pone en el día hábil siguiente lo que pasa en la tarde, un fin de semana o un feriado. Lo que tiene una fecha por venir ya está anotado, pero no suma en ningún mes hasta ese día: mientras, se ve aparte y en gris
+   (htmlPorVenir, sección 34), y «Te queda» lo descuenta si el banco ya lo descontó (yaEnSaldo, sección 12) (2.97) */
+const porVenir=f=>f>iso(today);
+/* el último día que se puede elegir en un formulario: hoy o, si es posterior, la fecha que ya tenía */
+const topeFecha=f=>porVenir(f||"")?f:iso(today);
 const varsMes=k=>(state.vars[k]||[]);
 /* movimientos que afectan un mes: compras del mes (o su 1ª cuota) + cuotas de compras anteriores */
-const nCuotas=v=>Math.max(1,parseInt(v.cuotas)||1);
-function movsMes(k){const out=[];
-  varsMes(k).forEach(v=>{const n=nCuotas(v);out.push({v,m:vParte(v)/n,cuota:n>1?1:0,n,fecha:v.fecha})});
-  const d0=keyToDate(k);
+const nCuotas=v=>Math.max(1,parseInt(v.cuotas)||1),movDeVar=v=>{const n=nCuotas(v);return {v,m:vParte(v)/n,cuota:n>1?1:0,n,fecha:v.fecha}};
+function movsMes(k){const out=varsMes(k).filter(v=>!porVenir(v.fecha)).map(movDeVar),d0=keyToDate(k);
   for(const [kk,l] of Object.entries(state.vars)){if(kk>=k)continue;const dk=keyToDate(kk);const dif=(d0.getFullYear()-dk.getFullYear())*12+d0.getMonth()-dk.getMonth();
     l.forEach(v=>{const n=nCuotas(v);if(n>1&&dif<n){const dd=parseD(v.fecha);const f=new Date(dd.getFullYear(),dd.getMonth()+dif,Math.min(dd.getDate(),eom(d0).getDate()));out.push({v,m:vParte(v)/n,cuota:dif+1,n,fecha:iso(f),arrastre:true})}})}
   return out}
@@ -4191,8 +4196,9 @@ function saldoCuenta(c){const l=c&&c.saldos||[],s=l[l.length-1];if(!s)return nul
 function guardarSaldos(l,f){const ya=conocidosDe(f),de=m=>({m,f,h:f===iso(today)?horaYa():"24:00",por:"escrito",...(base()==="CLP"?{}:{moneda:base()}),...(ya.length?{ya}:{})});
   return cambiarSaldos(l.map(([id,m])=>[id,de(m)]),s=>s.f<f||s.f>f&&s.por!=="escrito")}
 const horaYa=()=>new Date().toTimeString().slice(0,5);
-/* los movimientos y avisos de un día que Luka ya conoce */
-const conocidosDe=f=>[...new Set([...movsPlata(f.slice(0,7)).filter(m=>m.f===f).map(m=>m.id),...traspasos().filter(t=>t.fecha===f).flatMap(t=>[t.id,...(t.correos||[])]),...gmPend.filter(x=>x.fecha===f).flatMap(gmIds)])];
+/* los movimientos y avisos de un día que Luka ya conoce; si es hoy, también lo anotado con una fecha por venir: el banco ya lo descontó (yaEnSaldo) */
+const conocidosDe=f=>{const k=f.slice(0,7),ese=x=>x===f||f===iso(today)&&x>f;
+  return [...new Set([...[...movsPlata(k),...movsPlata(sumK(k,1))].filter(m=>ese(m.f)).map(m=>m.id),...traspasos().filter(t=>ese(t.fecha)).flatMap(t=>[t.id,...(t.correos||[])]),...gmPend.filter(x=>x.fecha===f).flatMap(gmIds)])]};
 /* Pone un saldo en cada cuenta ([[cuenta, saldo]…]) y deja, de los de antes, los que cumplen queda. Con el primero de todos, cada ingreso fijo queda en la cuenta que más se usa: así, usar más otra no lo cambia de lugar */
 function cambiarSaldos(l,queda){const ctas=copia(cuentas()),fijos=copia(ingresos().fijos);if(!llevaSaldos()){const pr=ctaPrincipal();ingresos().fijos.forEach(x=>{if(!x.cuentaId&&pr)x.cuentaId=pr})}
   state.cuentas=cuentas().map(c=>{const x=l.find(y=>y[0]===c.id);return x?ponerSaldo(c,x[1],queda):c});store.saveRegistro();
@@ -5029,15 +5035,18 @@ function htmlIngresos(k){const d=keyToDate(k),hoyK=hoyKE(),ven=k>hoyK,tope=mkey(
     else{if(p>1||!x.dia)a.push(p>1?cadaTxt(p):f.desde?tx("desde {a}",{a:mesTxtI(f.desde)}):tx("todos los meses"));if(f.fin)a.push(tx("hasta {a}",{a:mesTxtI(u||sumK(f.fin,-1))}))}
     return a.join(" · ")};
   const fila=(x,at,av,s,orig)=>`<li${x.ya?"":' class="pl-ven"'}><button class="row btn" ${at}>${av}<div class="mid"><div class="t">${esc(x.t)}</div><div class="s">${esc(s)}</div></div><div class="amt">${clp(x.m)}${x.ya?orig||"":`<div class="s">${tx("por llegar")}</div>`}</div></button></li>`,otra=(v,m)=>m&&m!==base()?`<div class="s">${montoOrig(v,m)}</div>`:"";
-  const rowF=x=>fila(x,`data-ingedit="${x.ref.id}"`,avI(x.t),subF(x),otra(x.x.valor,x.x.moneda)),rowE=x=>fila(x,`data-ingedit="${x.ref.id}" data-mes="${k}"`,avI(x.t),fmtD(x.f),otra(x.ref.monto,x.ref.moneda));
+  const rowF=x=>fila(x,`data-ingedit="${x.ref.id}"`,avI(x.t),subF(x),otra(x.x.valor,x.x.moneda)),rowE=x=>fila(x,`data-ingedit="${x.ref.id}" data-mes="${x.f.slice(0,7)}"`,avI(x.t),fmtD(x.f),otra(x.ref.monto,x.ref.moneda)),
+    rowD=x=>fila(x,`data-ingcomp="${esc(x.ref.persona)}"`,avatar(x.ref.persona,"var(--primary)"),fmtD(x.f)),rowA=x=>fila(x,"data-ahorros",avI(x.t),fmtD(x.f));
   const rowN=f=>{const nk=proxKIng(f,sumK(k,1));return `<li class="ing-nol"><button class="row btn" data-ingedit="${f.id}">${avI(f.nombre)}<div class="mid"><div class="t">${esc(f.nombre)}</div><div class="s">${esc(nk?tx("No llega este mes · próximo: {a}",{a:mesTxtI(nk)}):tx("No llega este mes"))}</div></div><div class="amt" aria-label="${esc(tx("No suma"))}">—</div></button></li>`};
   const grupo=(t,l,filas,vacio)=>filas||vacio?`<div class="ing-sec"><span>${t}</span><span>${clp(suma(l))}</span></div>${filas?`<ul class="list">${filas}</ul>`:`<p class="sub" style="margin:4px 0">${vacio}</p>`}`:"";
   const fij=de("fij"),oca=de("oca"),dev=de("dev"),aho=de("aho"),nuevos=(a,b)=>b.f.localeCompare(a.f);
+  /* arriba, lo anotado que el banco fecha en el mes que viene (2.97) */
+  const luego=k===hoyK?entradas(sumK(k,1)).filter(x=>x.g!=="fij").sort(nuevos):[],filaLuego=x=>({oca:rowE,dev:rowD,aho:rowA})[x.g]({...x,ya:false});
   return `<div id="ingSheet"><h3 class="tit-f">${tx("Ingresos")}</h3>
     <div class="ing-nav"><div class="monthnav"><button data-ingmes="-1" data-ik="${k}" aria-label="${tx("Mes anterior")}">${fl78(-1)}</button><b>${mesAnio(d)}</b><button data-ingmes="1" data-ik="${k}" aria-label="${tx("Mes siguiente")}" ${k>=tope?"disabled":""}>${fl78(1)}</button></div><b>${ven?`<small class="b61-est">${tx("Estimado")}</small> `:""}${clp(suma(en))}</b></div>
     ${ven?`<p class="sub b61-estp">${tx("Lo que vendrá según tus ingresos fijos. Los ocasionales se agregan cuando llegan.")}</p>`:`<button class="btn-p" data-ingnuevo style="width:100%">${tx("Agregar ingreso")}</button>`}
-    ${grupo(tx("Fijos"),fij,fij.map(rowF).join("")+nol.map(rowN).join(""),tx("Sin ingresos fijos este mes."))}${grupo(tx("Ocasionales"),oca,oca.sort(nuevos).map(rowE).join(""),tx("Sin ingresos ocasionales este mes."))}
-    ${grupo(tx("Te pagaron o te prestaron"),dev,dev.sort(nuevos).map(x=>fila(x,`data-ingcomp="${esc(x.ref.persona)}"`,avatar(x.ref.persona,"var(--primary)"),fmtD(x.f))).join(""))}${grupo(tx("De tus ahorros"),aho,aho.sort(nuevos).map(x=>fila(x,"data-ahorros",avI(x.t),fmtD(x.f))).join(""))}</div>`}
+    ${grupo(tx("Por llegar"),luego,luego.map(filaLuego).join(""))}${grupo(tx("Fijos"),fij,fij.map(rowF).join("")+nol.map(rowN).join(""),tx("Sin ingresos fijos este mes."))}${grupo(tx("Ocasionales"),oca,oca.sort(nuevos).map(rowE).join(""),tx("Sin ingresos ocasionales este mes."))}
+    ${grupo(tx("Te pagaron o te prestaron"),dev,dev.sort(nuevos).map(rowD).join(""))}${grupo(tx("De tus ahorros"),aho,aho.sort(nuevos).map(rowA).join(""))}</div>`}
 function openIngresos(...a){openIngresos_(...a);hojaFn=()=>openIngresos(...a)}
 function openIngresos_(k){const h=htmlIngresos(k);if(sheetAbierta()&&$("#ingSheet")){$(".sheet").innerHTML='<div class="grab"></div>'+h;return}openSheet(h)}
 function openIngForm(id,mes,tipoIni,montoPrev,pre){
@@ -5051,7 +5060,7 @@ function openIngForm(id,mes,tipoIni,montoPrev,pre){
   const p=v.per||1,pSel=PERIODOS.some(x=>x[0]===p)?p:"x",ctas=ctasDisp(),pr=ctaPrincipal();if(!ctas.some(c=>c.id===v.cuentaId))v.cuentaId=pr;
   let campos="";
   if(tipo==="fijo")campos=`${campoMesI("desde",tx("Primer pago")+ib("ippago"),v.desde,{sin:tx("Siempre"),cls:"i5pp full"})}${campoDiaOpc(tx("Día en que llega")+ib("ipdia"),"dia",v.dia,"","iDia")}<label for="iPer" class="i5per full"><span>${tx("Se repite")}</span><select name="per" id="iPer">${opcRep(pSel,true)}</select></label><label id="iPerN" class="i5pern"><span>${tx("Cada cuántos meses")}</span>${stepper("perN",pSel==="x"?p:5,2,24)}</label><p class="hint i5prox full" id="i5Prox" aria-live="polite"></p>`;
-  else campos=`<label class="full">${tx("Fecha")}<input name="fecha" type="date" required value="${esc(v.fecha)}" max="${iso(today)}"></label>`;
+  else campos=`<label class="full">${tx("Fecha")}<input name="fecha" type="date" required value="${esc(v.fecha)}" max="${topeFecha(v.fecha)}"></label>`;
   const finCampo=tipo==="fijo"?`${campoMesI("i5fin",tx("Último pago"),v.finSel,{sin:tx("Sin fecha"),cls:"i5fin"})}<p class="fp-prox i5fin i5cnt" id="i5Cnt" aria-live="polite"></p>`:"";
   openSheet(`${cabForm({gi:!id&&!(pre&&pre._gmail)?"ingreso":"",titulo:id?(tipo==="fijo"?tx("Editar ingreso fijo"):tx("Editar ingreso")):tx("Nuevo ingreso"),tituloFijo:tx("Nuevo ingreso fijo"),fijo:tipo==="fijo"&&!id,sub:id?"":tipo==="fijo"?subRepIng(p):tx("Se recibe una vez.")})}
   <form class="f" id="iForm" data-tipo="${tipo}">
@@ -5131,12 +5140,12 @@ function ctaPrincipal(){const l=ctasDisp(),b=l.filter(c=>!esBil(c)),v=[0,1,2].fl
 function ctaDePago(p){const o=sinAcento(p.origen||"");if(!o)return "";const l=ctasDisp(),x=l.find(c=>c.dig&&o.includes(c.dig))||l.find(c=>o.includes(sinAcento(c.nombre)));if(x)return x.id;
   const b=l.filter(c=>bancoDe(c)&&o.includes(sinAcento(bancoDe(c).nombre).replace(/^banco (de )?/,"")));return b.length===1?b[0].id:""}
 /* Lo que entra en el mes k: ingresos fijos, ocasionales, lo que otros te pagan o te prestan y lo que sacas de tus ahorros. Un ingreso fijo cuenta desde el día en que llega (ya): el del aviso del banco, si se marcó
-   como ese ingreso (f.llegadas), o su día (f.dia). dia va solo si se sabe */
+   como ese ingreso (f.llegadas; llego), o su día (f.dia). dia va solo si se sabe. Lo demás, desde su fecha: con una por venir se ve «por llegar» */
 function entradas(k){const d=keyToDate(k),hoy=iso(today),act=k===hoyKE(),pr=ctaPrincipal(),ult=eom(d).getDate(),nom=id=>(cuentas().find(c=>c.id===id)||{}).nombre;
-  return [...ingFijosMes(d).map(({f,x,m})=>{const l=(f.llegadas||{})[k],dia=l?Number(l.f.slice(8)):Math.min(Number(f.dia)||0,ult),fe=l?l.f:k+"-"+pad(dia||1);return {g:"fij",id:f.id+"|"+k,ref:f,x,t:f.nombre,f:fe,h:l&&l.h||"",dia,m:l?toBaseEn(l.m,l.mon,l.f):m,c:f.cuentaId||pr,ya:!act||!!l||fe<=hoy}}),
-    ...ingExtraMes(k).map(v=>({g:"oca",id:v.id,ref:v,t:v.nombre,f:v.fecha,m:vBase(v),c:v.cuentaId||pr,ya:true})),
-    ...compPagos().filter(x=>x.dir==="recibi"&&(x.fecha||"").startsWith(k)).map(x=>({g:"dev",id:x.id,ref:x,t:esPrest({pago:x})?tx("{a} te prestó",{a:x.persona}):tx("{a} te pagó",{a:x.persona}),f:x.fecha,m:x.monto,c:x.cuentaId||"",ya:true})),
-    ...traspasos().filter(t=>(t.fecha||"").startsWith(k)&&esInv(cuentas().find(c=>c.id===t.desde))).map(t=>({g:"aho",id:t.id,ref:t,t:tx("Sacaste de {a}",{a:nom(t.desde)}),f:t.fecha,m:toBaseEn(t.monto,t.moneda||"CLP",t.fecha),c:t.hacia,ya:true}))]}
+  return [...ingFijosMes(d).map(({f,x,m})=>{const l=(f.llegadas||{})[k],dia=l?Number(l.f.slice(8)):Math.min(Number(f.dia)||0,ult),fe=l?l.f:k+"-"+pad(dia||1);return {g:"fij",id:f.id+"|"+k,ref:f,x,t:f.nombre,f:fe,h:l&&l.h||"",dia,m:l?toBaseEn(l.m,l.mon,l.f):m,c:f.cuentaId||pr,llego:!!l,ya:!act||fe<=hoy}}),
+    ...ingExtraMes(k).map(v=>({g:"oca",id:v.id,ref:v,t:v.nombre,f:v.fecha,m:vBase(v),c:v.cuentaId||pr,ya:!act||v.fecha<=hoy})),
+    ...compPagos().filter(x=>x.dir==="recibi"&&(x.fecha||"").startsWith(k)).map(x=>({g:"dev",id:x.id,ref:x,t:esPrest({pago:x})?tx("{a} te prestó",{a:x.persona}):tx("{a} te pagó",{a:x.persona}),f:x.fecha,m:x.monto,c:x.cuentaId||"",ya:!act||x.fecha<=hoy})),
+    ...traspasos().filter(t=>(t.fecha||"").startsWith(k)&&esInv(cuentas().find(c=>c.id===t.desde))).map(t=>({g:"aho",id:t.id,ref:t,t:tx("Sacaste de {a}",{a:nom(t.desde)}),f:t.fecha,m:toBaseEn(t.monto,t.moneda||"CLP",t.fecha),c:t.hacia,ya:!act||t.fecha<=hoy}))]}
 const giros=()=>state.giros||(state.giros=[]);
 const GR_SAL=[["deb","Compras con débito"],["fij","Gastos fijos"],["tr","Transferencias"],["tc","Pagos de tarjeta"],["giro","Giros"],["otros","Plata prestada y pagos a otros"]];
 const nomGr=g=>tx(GR_SAL.find(x=>x[0]===g)[1]);
@@ -5146,19 +5155,20 @@ function fijosDeCuenta(k){const d=keyToDate(k),act=k===hoyKE(),out=[];
     const cu=g0.cuentaId&&cuentas().find(x=>x.id===g0.cuentaId);if(!(cu?esCta(cu):g0.medio==="Débito"||g0.medio==="Transferencia"))continue;const m=cobroFijo(g,d);if(m<1)continue;
     const c=act?cob62(g):{ok:true},r=g.cobros&&g.cobros[k],dia=c.dia||Math.min(Number(g.dia)||1,eom(d).getDate());out.push({g:"fij",id:g0.id+"|"+k,t:g0.nombre,s:tx("Gasto fijo"),f:r&&r.f.startsWith(k)?r.f:k+"-"+pad(dia),m,c:g0.cuentaId||"",ya:c.ok})}
   return out}
-/* Lo que salió en el mes k, por grupo; c es la cuenta («» si no se sabe) y h la hora, si la dio el banco. Los traspasos entre cuentas propias no cuentan (propio), y lo que se pasó a ahorro va en su grupo (aho) */
-function salidas(k){const it=[],de=t=>(t.fecha||"").startsWith(k),mt=t=>toBaseEn(t.monto,t.moneda||"CLP",t.fecha),nom=id=>(cuentas().find(c=>c.id===id)||{}).nombre;
+/* Lo que salió en el mes k, por grupo; c es la cuenta («» si no se sabe) y h la hora, si la dio el banco. Los traspasos entre cuentas propias no cuentan (propio), y lo que se pasó a ahorro va en su grupo (aho). luego: lo ya anotado
+   con una fecha por venir, que no cuenta hasta ese día */
+function salidas(k){const it=[],luego=[],pon=x=>(porVenir(x.f)?luego:it).push(x),de=t=>(t.fecha||"").startsWith(k),mt=t=>toBaseEn(t.monto,t.moneda||"CLP",t.fecha),nom=id=>(cuentas().find(c=>c.id===id)||{}).nombre;
   varsMes(k).filter(v=>!pagaOtro(v)).forEach(v=>{const c=v.cuentaId&&cuentas().find(x=>x.id===v.cuentaId),deb=c?esCta(c):v.medio==="Débito",tr=v.medio==="Transferencia";
-    if(tr||deb&&v.medio!=="Crédito")it.push({g:tr?"tr":"deb",id:v.id,t:v.descripcion||ct(v.categoria),s:ct(v.categoria),f:v.fecha,h:v.hora||"",m:vBase(v),c:v.cuentaId||""})});
-  it.push(...fijosDeCuenta(k).filter(x=>x.ya));
-  (state.pagosTc||[]).filter(p=>!p.conTc&&de(p)).forEach(p=>it.push({g:"tc",id:p.id,t:tx("Pago de {a}",{a:nom(p.cuentaId)||p.tarjeta||tx("tarjeta")}),s:p.origen?tx("desde {a}",{a:origen77(p.origen).cta}):"",f:p.fecha,h:p.hora||"",m:p.monto,c:ctaDePago(p)}));
-  giros().filter(de).forEach(x=>it.push({g:"giro",id:x.id,t:x.desc||tx("Giro"),s:tx("Efectivo"),f:x.fecha,m:mt(x),c:x.cuentaId||""}));
-  compPagos().filter(x=>x.dir==="pague"&&de(x)).forEach(x=>it.push({g:"otros",id:x.id,t:esPrest({pago:x})?tx("Le prestaste a {a}",{a:x.persona}):tx("Le pagaste a {a}",{a:x.persona}),s:x.nota||"",f:x.fecha,m:x.monto,c:x.cuentaId||""}));
-  const tr=traspasos().filter(de);tr.filter(t=>t.ahorro).forEach(t=>it.push({g:"aho",id:t.id,f:t.fecha,m:mt(t),c:t.desde}));
-  return {it:it.sort((a,b)=>b.f.localeCompare(a.f)),tot:it.reduce((a,x)=>a+x.m,0),propio:tr.filter(t=>!t.ahorro).reduce((a,t)=>a+mt(t),0)}}
-/* todo lo que mueve la plata de las cuentas en el mes k, con su signo. Con una sola cuenta, todo es de ella */
-function movsPlata(k){const l=ctasDisp(),en=id=>l.length===1?l[0].id:l.some(c=>c.id===id)?id:"",out=[];
-  salidas(k).it.forEach(x=>{if(x.g!=="aho")out.push({...x,c:en(x.c),m:-x.m})});entradas(k).forEach(x=>{if(x.ya&&x.g!=="aho")out.push({...x,c:en(x.c)})});
+    if(tr||deb&&v.medio!=="Crédito")pon({g:tr?"tr":"deb",id:v.id,t:v.descripcion||ct(v.categoria),s:ct(v.categoria),f:v.fecha,h:v.hora||"",m:vBase(v),c:v.cuentaId||""})});
+  it.push(...fijosDeCuenta(k).filter(x=>x.ya&&!porVenir(x.f)));
+  (state.pagosTc||[]).filter(p=>!p.conTc&&de(p)).forEach(p=>pon({g:"tc",id:p.id,t:tx("Pago de {a}",{a:nom(p.cuentaId)||p.tarjeta||tx("tarjeta")}),s:p.origen?tx("desde {a}",{a:origen77(p.origen).cta}):"",f:p.fecha,h:p.hora||"",m:p.monto,c:ctaDePago(p)}));
+  giros().filter(de).forEach(x=>pon({g:"giro",id:x.id,t:x.desc||tx("Giro"),s:tx("Efectivo"),f:x.fecha,m:mt(x),c:x.cuentaId||""}));
+  compPagos().filter(x=>x.dir==="pague"&&de(x)).forEach(x=>pon({g:"otros",id:x.id,t:esPrest({pago:x})?tx("Le prestaste a {a}",{a:x.persona}):tx("Le pagaste a {a}",{a:x.persona}),s:x.nota||"",f:x.fecha,m:x.monto,c:x.cuentaId||""}));
+  const tr=traspasos().filter(de);tr.filter(t=>t.ahorro).forEach(t=>pon({g:"aho",id:t.id,f:t.fecha,m:mt(t),c:t.desde}));
+  return {it:it.sort((a,b)=>b.f.localeCompare(a.f)),luego,tot:it.reduce((a,x)=>a+x.m,0),propio:tr.filter(t=>!t.ahorro&&!porVenir(t.fecha)).reduce((a,t)=>a+mt(t),0)}}
+/* todo lo anotado que mueve la plata de las cuentas en el mes k, con su signo, también lo que tiene una fecha por venir (no lo que se estima: fijos por cobrar o por llegar). Con una sola cuenta, todo es de ella */
+function movsPlata(k){const l=ctasDisp(),en=id=>l.length===1?l[0].id:l.some(c=>c.id===id)?id:"",out=[],s=salidas(k);
+  [...s.it,...s.luego].forEach(x=>{if(x.g!=="aho")out.push({...x,c:en(x.c),m:-x.m})});entradas(k).forEach(x=>{if(x.g==="aho"||x.g==="fij"&&!x.llego&&!(x.ya&&k<=hoyKE()))return;out.push({...x,c:en(x.c)})});
   traspasos().forEach(t=>{if(!(t.fecha||"").startsWith(k))return;const m=toBaseEn(t.monto,t.moneda||"CLP",t.fecha),o={g:"tras",id:t.id,correos:t.correos,f:t.fecha},de=cuentas().find(c=>c.id===t.desde),a=cuentas().find(c=>c.id===t.hacia);
     if(l.includes(de)||t.ahorro&&!de)out.push({...o,c:en(t.desde),m:-m});if(l.includes(a)||esInv(de)&&!a)out.push({...o,c:en(t.hacia),m})});
   return out}
@@ -5168,26 +5178,39 @@ function movsPlata(k){const l=ctasDisp(),en=id=>l.length===1?l[0].id:l.some(c=>c
    Una cartola trae el día completo, pero las compras de los últimos 3 días pueden llegar en la siguiente: esas cuentan si no están en ella.
    En unas capturas, el saldo ya incluye lo que muestra la lista (vio). Un movimiento de esos últimos 3 días, o posterior al más nuevo de la lista (hasta), que no está en ella pasó después, si ese día se alcanzó a ver entero (ter: el último que se ve) */
 /* ¿sale este movimiento entre los del banco? Si es una parte de una transferencia, ahí está la transferencia completa */
-function estaEn(movs,m){const r=decisiones().map(v=>v.ref).find(r=>r&&r.k==="partes"&&r.l.some(y=>y.id===m.id)),total=r?Math.sign(m.m)*r.l.reduce((a,y)=>a+y.m,0):m.m;return movs.some(v=>iguales27(v.m,-total)&&Math.abs(dD27(v.f,m.f))<=4)}
+const enPartes=m=>decisiones().map(v=>v.ref).find(r=>r&&r.k==="partes"&&r.l.some(y=>y.id===m.id)),montoBanco=(m,r)=>r?Math.sign(m.m)*r.l.reduce((a,y)=>a+y.m,0):m.m;
+function estaEn(movs,m){const total=montoBanco(m,enPartes(m));return movs.some(v=>iguales27(v.m,-total)&&Math.abs(dD27(v.f,m.f))<=4)}
+/* Lo que un saldo ya trae aunque el banco lo feche después (2.97): el banco lo descuenta en el momento y en la lista sale con la fecha del día hábil siguiente. movs: los movimientos de esa cuenta, del más antiguo al más nuevo → los id de esos.
+   Son los que Luka ya tenía anotados así (ya) y uno por cada fila de la lista (vio) con una fecha posterior al saldo: el que tiene esa misma fecha o, si la suya es la del correo, uno de hasta 3 días hábiles antes */
+function yaEnSaldo(s,movs){const ids=new Set(),filas=(s.vio||[]).filter(v=>v.f>s.f),ya=m=>m.f>s.f&&(s.ya||[]).includes(m.id);
+  [...movs.filter(ya),...(filas.length?movs.filter(m=>!ya(m)):[])].forEach(m=>{if(ids.has(m.id))return;const r=enPartes(m),total=montoBanco(m,r),
+      i=filas.findIndex(v=>iguales27(v.m,-total)&&(v.f===m.f||m.f<=s.f&&!(m.f===s.f&&m.h>s.h)&&diasHab72(m.f,v.f)<=3));
+    if(i>=0)filas.splice(i,1);else if(!ya(m))return;(r?r.l.map(y=>y.id):[m.id]).forEach(id=>ids.add(id))});
+  return ids}
 function despuesDe(s,m){if(m.f>s.f)return true;const hace3=masD27(s.f,-2);
   if(s.por==="cartola"){const d=docs27()[s.doc];return !!d&&m.f>=hace3&&!estaEn(d.movs,m)}
   if(s.por==="captura"){if(m.f===s.f&&m.h&&m.h>s.h)return true;if(estaEn(s.vio,m))return false;if(m.f>s.ter&&(m.f>=hace3||m.f>s.hasta))return true}
   if(m.f<s.f)return false;if(m.h&&s.h)return m.h>s.h;const ya=s.ya||[];return ![m.id,...(m.correos||[])].some(i=>ya.includes(i))&&!ya.some(i=>refsDe((gmVistos()[i]||{}).ref).some(y=>y.id===m.id))}
-/* Lo que había en cada cuenta al terminar el día f (l) y, aparte, lo que no dice de qué cuenta es (sin), desde el último saldo. Una cuenta sin saldo parte de cero desde el primero que se escribió. null si a esa fecha no había ninguno */
+/* Lo que había en cada cuenta al terminar el día f (l) y, aparte, lo que no dice de qué cuenta es (sin), desde el último saldo. Una cuenta sin saldo parte de cero desde el primero que se escribió. null si a esa fecha no había ninguno.
+   luego: la parte ya descontada (o ya recibida) de lo que tiene fecha posterior a f; ya, cuáles son */
 function saldosAl(f){const L=ctasDisp(),orden=(a,b)=>(a.f+(a.h||"")).localeCompare(b.f+(b.h||"")),todos=L.flatMap(c=>c.saldos||[]).filter(s=>s.f<=f).sort(orden);if(!todos.length)return null;
   const ult=todos[todos.length-1],pri=(L.flatMap(c=>c.saldos||[]).filter(s=>s.por!=="cartola").sort(orden)[0]||todos[0]).f,sin={t:0,n:0};
-  const l=L.map(c=>{const s=(c.saldos||[]).filter(s=>s.f<=f).pop()||null;return {c,s,t:s?toBaseEn(s.m,s.moneda||"CLP",s.f):0,n:0}}),desde=[masD27(ult.f,-3),...l.map(x=>x.s?masD27(x.s.f,-3):pri)].sort()[0];
-  for(let k=desde.slice(0,7);k<=f.slice(0,7);k=sumK(k,1))movsPlata(k).forEach(m=>{if(m.f>f)return;const x=l.find(y=>y.c.id===m.c)||sin;if(x===sin?despuesDe(ult,m):x.s?despuesDe(x.s,m):m.f>pri){x.t+=m.m;x.n++}});
-  return {l,sin,t:[...l,sin].reduce((a,x)=>a+x.t,0)}}
+  const l=L.map(c=>{const s=(c.saldos||[]).filter(s=>s.f<=f).pop()||null;return {c,s,t:s?toBaseEn(s.m,s.moneda||"CLP",s.f):0,n:0,luego:0,ya:new Set()}}),desde=[masD27(ult.f,-3),...l.map(x=>x.s?masD27(x.s.f,-3):pri)].sort()[0],movs=[];
+  for(let k=desde.slice(0,7);k<=masD27(f,10).slice(0,7);k=sumK(k,1))movs.push(...movsPlata(k));movs.sort(orden);
+  l.forEach(x=>{x.movs=movs.filter(m=>m.c===x.c.id);if(x.s)x.ya=yaEnSaldo(x.s,x.movs)});
+  movs.forEach(m=>{const x=l.find(y=>y.c.id===m.c)||sin,ya=x!==sin&&x.ya.has(m.id);if(m.f>f){if(ya)x.luego+=m.m;return}if(x===sin?despuesDe(ult,m):x.s?!ya&&despuesDe(x.s,m):m.f>pri){x.t+=m.m;x.n++}});
+  return {l,sin,t:[...l,sin].reduce((a,x)=>a+x.t,0),luego:l.reduce((a,x)=>a+x.luego,0)}}
 const llevaSaldos=()=>ctasDisp().some(c=>(c.saldos||[]).some(s=>s.por!=="cartola"));
 /* Tu plata este mes: ing, sal y aho, lo que entró, salió y se pasó a ahorro. q, «Te queda»: lo que hay en las cuentas (hay) o, si no se ha escrito ningún saldo, solo lo del mes.
-   El resto explica q: quedo, lo que había al terminar el mes anterior; tenia, lo de una cuenta que Luka empezó a llevar este mes; otras, los traspasos con cuentas que no están en Luka y las cargas con tarjeta; sin, lo
-   que no calza con lo anotado (las correcciones). cierre, «A fin de mes»: con lo que falta por llegar y por pagar y lo que se suele gastar. podria: lo que sobraría de este mes, hasta la meta */
+   El resto explica q: quedo, lo que había al terminar el mes anterior; tenia, lo de una cuenta que Luka empezó a llevar este mes; otras, los traspasos con cuentas que no están en Luka y las cargas con tarjeta; luego, lo que la
+   cuenta ya descontó y tiene una fecha por venir; sin, lo que no calza con lo anotado (las correcciones). cierre, «A fin de mes»: con lo que falta por llegar y por pagar y lo que se suele gastar. podria: lo que sobraría de este mes, hasta la meta */
 function plata(){const k=hoyKE(),sum=l=>l.reduce((a,x)=>a+x.m,0),en=entradas(k),s=salidas(k),aho=sum(s.it.filter(x=>x.g==="aho")),sal=s.tot-aho,ing=sum(en.filter(x=>x.ya)),mes=ing-sal-aho;
-  const ctas=llevaSaldos()?saldosAl(iso(today)):null,antes=ctas&&saldosAl(masD27(k+"-01",-1)),movs=ctas?movsPlata(k):[],otras=ctas?sum(movs)-mes:0,q=ctas?ctas.t:mes,quedo=antes?antes.t:0,resto=ctas?q-quedo-mes-otras:0;
-  const nuevas=ctas&&antes?ctas.l.filter(x=>x.s&&x.c.saldos[0].f>=k+"-01").reduce((a,x)=>a+x.t-sum(movs.filter(m=>m.c===x.c.id)),0):resto,tenia=Math.max(0,nuevas);
-  const suele=restoHabitual(k=>salidas(k).it.filter(x=>["deb","tr","giro"].includes(x.g)))||0,mas=sum(en.filter(x=>!x.ya))-sum(fijosDeCuenta(k).filter(x=>!x.ya))-pagosTarjetas()[0]-suele,meta=metaAhorro(),falta=Math.max(0,meta-aho),sobra=Math.max(0,mes+mas);
-  return {hay:!!ctas,ctas,ing,sal,aho,q,conAntes:!!antes,quedo,tenia,otras,sin:resto-tenia,cierre:q+mas,meta,podria:sobra>=falta?falta:aprox(sobra)}}
+  const ctas=llevaSaldos()?saldosAl(iso(today)):null,antes=ctas&&saldosAl(masD27(k+"-01",-1)),delMes=movsPlata(k),movs=ctas?delMes.filter(m=>!porVenir(m.f)):[],otras=ctas?sum(movs)-mes:0,q=ctas?ctas.t:mes,luego=ctas?ctas.luego:0,quedo=antes?antes.t-antes.luego:0,resto=ctas?q-luego-quedo-mes-otras:0;
+  const nuevas=ctas&&antes?ctas.l.filter(x=>x.s&&x.c.saldos[0].f>=k+"-01").reduce((a,x)=>a+x.t-x.luego-sum(movs.filter(m=>m.c===x.c.id)),0):resto,tenia=Math.max(0,nuevas);
+  /* lo anotado con una fecha por venir de este mes: lo que la cuenta ya descontó y lo que no */
+  const [dentro,fuera]=[true,false].map(si=>sum(delMes.filter(m=>porVenir(m.f)&&!!ctas&&ctas.l.some(x=>x.ya.has(m.id))===si)));
+  const suele=restoHabitual(k=>salidas(k).it.filter(x=>["deb","tr","giro"].includes(x.g)))||0,mas=sum(en.filter(x=>!x.ya&&x.g==="fij"&&!x.llego))+fuera-sum(fijosDeCuenta(k).filter(x=>!x.ya))-pagosTarjetas()[0]-suele,meta=metaAhorro(),falta=Math.max(0,meta-aho),sobra=Math.max(0,mes+dentro+mas);
+  return {hay:!!ctas,ctas,ing,sal,aho,q,conAntes:!!antes,quedo,tenia,otras,luego,sin:resto-tenia,cierre:q+mas,meta,podria:sobra>=falta?falta:aprox(sobra)}}
 /* ----- La hoja «Te queda» ----- */
 function htmlPlata(){const p=plata(),mes=mesM(today.getMonth()),mas=n=>(n<0?"−":"+")+clp(Math.abs(n)),anios=s=>s.f.slice(0,4)===iso(today).slice(0,4)?fCortaE(s.f):fmtD(s.f);
   /* las filas miden 30 px; las que se tocan crecen hacia afuera del par (Ingresos hacia arriba, Salió hacia abajo) y quedan con 48 px, a 8 px una de la otra */
@@ -5196,9 +5219,9 @@ function htmlPlata(){const p=plata(),mes=mesM(today.getMonth()),mas=n=>(n<0?"−
   const cta=(ic,n,t,s,bt)=>`<li><div class="pl-cf">${ic}<span>${esc(n)}</span><b class="n">${conSigno(t)}</b></div><div class="pl-cd"><p>${s}</p>${bt}</div></li>`,cuantos=n=>n?txn(n,"1 movimiento desde entonces","{n} movimientos desde entonces"):tx("Sin movimientos desde entonces");
   return `<div id="plataSheet"><h3 class="tit-f">${tx("Te queda")}</h3><p class="tit-sub">${p.hay?tx("Lo que tienes disponible, sin tus ahorros."):tx("Lo que va del mes: lo que recibiste menos lo que salió de tus cuentas y lo que ahorraste.")}</p><div class="saldo-big"><b${p.q<0?' class="saldo-neg"':""}>${conSigno(p.q)}</b></div>
     ${p.hay?"":cajaPartir()}
-    <h4 class="sec-chica">${tx("En {a}",{a:mes})}</h4><div class="pl-fs">${p.conAntes?fila(tx("Quedó de {a}",{a:mesM(addM(today,-1).getMonth())}),conSigno(p.quedo)):""}${p.tenia>=1?fila(tx("Ya tenías"),clp(p.tenia)):""}${fila(tx("Ingresos"),mas(p.ing),"data-ingver")}${fila(tx("Salió de tus cuentas"),mas(-p.sal),"data-e6sal")}${p.aho>=1?fila(tx("Ahorro"),mas(-p.aho)):""}${Math.abs(p.otras)>=1?fila(tx("Traspasos con otras cuentas"),mas(p.otras)):""}${Math.abs(p.sin)>=1?fila(tx("Sin anotar"),mas(p.sin)):""}</div>
+    <h4 class="sec-chica">${tx("En {a}",{a:mes})}</h4><div class="pl-fs">${p.conAntes?fila(tx("Quedó de {a}",{a:mesM(addM(today,-1).getMonth())}),conSigno(p.quedo)):""}${p.tenia>=1?fila(tx("Ya tenías"),clp(p.tenia)):""}${fila(tx("Ingresos"),mas(p.ing),"data-ingver")}${fila(tx("Salió de tus cuentas"),mas(-p.sal),"data-e6sal")}${p.aho>=1?fila(tx("Ahorro"),mas(-p.aho)):""}${Math.abs(p.otras)>=1?fila(tx("Traspasos con otras cuentas"),mas(p.otras)):""}${Math.abs(p.luego)>=1?fila(tx("Con fecha posterior"),mas(p.luego)):""}${Math.abs(p.sin)>=1?fila(tx("Sin anotar"),mas(p.sin)):""}</div>
     ${p.hay?`<h4 class="sec-chica">${tx("En cada cuenta")}</h4><ul class="pl-cu">${p.ctas.l.map(x=>cta(icP(x.c),x.c.nombre,x.t,`${dice(x)}<br>${cuantos(x.n)}`,`<button type="button" class="sb-pill" data-saldo="${esc(x.c.id)}" aria-label="${esc(tx("Actualizar el saldo de {a}",{a:x.c.nombre}))}">${x.s?tx("Actualizar"):tx("Escribir")}</button>`)).join("")}${p.ctas.sin.n?cta(`<div class="av av-tj av-md b61-av">${svg61('<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')}</div>`,tx("Sin cuenta"),p.ctas.sin.t,txn(p.ctas.sin.n,"1 movimiento que no dice su cuenta","{n} movimientos que no dicen su cuenta"),""):""}</ul>
-    <p class="e6-nota">${tx("No incluye el efectivo ni lo que está por confirmar. Las compras con tarjeta se descuentan cuando pagas la tarjeta.")}</p>`:""}</div>`}
+    ${Math.abs(p.luego)>=1?`<p class="e6-nota">${tx("«Con fecha posterior» ya está en tu saldo, pero el banco lo fecha en los próximos días: suma en tu mes desde ese día.")}</p>`:""}<p class="e6-nota">${tx("No incluye el efectivo ni lo que está por confirmar. Las compras con tarjeta se descuentan cuando pagas la tarjeta.")}</p>`:""}</div>`}
 function openPlata(){openSheet(htmlPlata());hojaFn=openPlata}
 /* la primera vez: cuánto hay hoy en cada cuenta */
 function openPartir(){const l=ctasDisp();openSheet(`<h3 class="tit-f">${tx("¿Cuánto tienes hoy?")}</h3><p class="tit-sub">${l.length>1?tx("Míralo en la app de cada banco. Si una no la usas, déjala vacía."):tx("Míralo en la app de tu banco y escríbelo tal cual.")}</p>
@@ -5312,7 +5335,7 @@ function openComp_(p){const pend=pendienteCon(p),s=pend.s,q=y=>pend.l.find(i=>cl
 function openCompPago(p,dir,v){const s=Math.round(Math.abs(saldosComp().find(x=>x.p===p)?.s||0)),recibi=dir==="recibi";let listo=false;
   openSheet(`<h3 style="margin:0 0 6px;font-size:calc(20px * var(--ts,1))">${recibi?tx("{a} te pagó",{a:esc(p)}):tx("Le pagaste a {a}",{a:esc(p)})}</h3><p class="sub" style="margin:0 0 14px">${tx("Por defecto es el total pendiente; puedes cambiarlo si fue un pago parcial.")}</p>
   <form class="f" id="cpForm">${campoKP(tx("Monto"),"monto",v?v.m:s,"base").replace("<label>",'<label class="full">')}
-    <label class="full">${tx("Fecha")}<input name="fecha" type="date" value="${v?v.f:iso(today)}" max="${iso(today)}"></label>
+    <label class="full">${tx("Fecha")}<input name="fecha" type="date" value="${v?v.f:iso(today)}" max="${topeFecha(v&&v.f)}"></label>
     <div class="full actions"><button class="btn-p grow" type="submit"></button><button class="btn-s" type="button" data-close>${tx("Cancelar")}</button></div></form>`);
   const fm=$("#cpForm"),bt=fm.querySelector("[type=submit]"),todo=()=>!recibi||Math.abs(numIn(fm.monto.value)-s)<=1,dice=()=>{bt.textContent=todo()?tx("Guardar"):tx("Elegir qué pagó")};prepararControles(fm);fm.addEventListener("input",dice);dice();
   fm.addEventListener("submit",e=>{e.preventDefault();cerrarKP();const m=numIn(fm.monto.value),f=fm.fecha.value||iso(today);if(!(m>0)){toast(tx("Ingresa un monto mayor que cero"));return}
@@ -5327,7 +5350,7 @@ function openPP(o){o=o||{};let dir=o.dir||"pague";
       ${con.length?`<div class="chips pp-chips">${con.map(n=>`<button type="button" class="chip" data-ppper="${esc(n)}" aria-pressed="${n===per}">${esc(n)}</button>`).join("")}</div>`:""}
       <label class="pp-otra-l">${con.length?tx("Otra persona"):tx("Nombre")}<input name="otra" autocomplete="off" placeholder="${esc(tx("Ej.: Juan"))}" value="${esCon?"":esc(per)}"></label></fieldset>
       ${campoKP(tx("Monto"),"monto",o.monto||"","base").replace("<label>",'<label class="full">')}
-      <label class="full">${tx("Fecha")}<input name="fecha" type="date" value="${o.fecha||iso(today)}" max="${iso(today)}"></label>
+      <label class="full">${tx("Fecha")}<input name="fecha" type="date" value="${o.fecha||iso(today)}" max="${topeFecha(o.fecha)}"></label>
       <label class="full"><span>${tx("Nota")} <span class="op">${tx("(opcional)")}</span></span><input name="nota" autocomplete="off" placeholder="${esc(dir==="pague"?tx("Ej.: para el arriendo"):tx("Ej.: me faltó para la bencina"))}" value="${esc(o.nota||"")}"></label>
       <div class="full actions"><button class="btn-p grow" type="submit">${tx("Guardar")}</button><button class="btn-s" type="button" data-close>${tx("Cancelar")}</button></div></form></div>`};
   openSheet(pint());hojaFn=null;
@@ -5824,9 +5847,9 @@ function sgCorreo26(x){if(x.tipo==="pagotc")return x.linea?{t:tx("Pago de una de
   if(x.parTraspaso)return {t:tx("Traspaso entre tus cuentas"),k:"propia"};const rt=reglaDeTr(x),r=rt&&rt.r.a!=="nombre"?rt.r:null;
   if(x.tipo==="compra"){const fj=gmFijoDeCompra(x);if(fj)return fj.pausado?{t:tx("¿Es el cobro de {a}? Está pausado",{a:fj.g.nombre}),k:"fijop",g:fj.g}:fj.nombre?{t:tx("Cobro de {a}, ya está en tus fijos",{a:fj.g.nombre}),k:"fijo",g:fj.g,auto:true}:{t:tx("¿Es el cobro de {a}?",{a:fj.g.nombre}),k:"fijoq",g:fj.g}}
   if(x.tipo==="compra"){const d=parseD(x.fecha),mb=toBaseEn(x.monto,x.moneda,x.fecha);
-    /* 2.55, punto 12: los gastos que vinieron de un correo no cuentan (cada correo es un cobro distinto) */
+    /* 2.55, punto 12: los gastos que vinieron de un correo no cuentan (cada correo es un cobro distinto). El de un documento puede tener la fecha en que lo procesó el banco, hasta 3 días hábiles después */
     const deCorreo=gmVarsDeCorreo();
-    const dup=Object.values(state.vars).flat().some(v=>!deCorreo.has(v.id)&&Math.abs(vBase(v)-mb)<1&&Math.abs(parseD(v.fecha)-d)<=864e5*1.5);
+    const dup=Object.values(state.vars).flat().some(v=>!deCorreo.has(v.id)&&Math.abs(vBase(v)-mb)<1&&(Math.abs(parseD(v.fecha)-d)<=864e5*1.5||v.doc27&&v.fecha>x.fecha&&diasHab72(x.fecha,v.fecha)<=3));
     return dup?{t:tx("Posible duplicado: ya anotaste un gasto igual"),k:"dup"}:null}
   const yo=x.propio||(state.config||{}).gmNombre;if(x.persona&&yo&&mismoNombre(x.persona,yo))return {t:tx("Traspaso entre tus cuentas"),k:"propia"}
   if(r&&r.a==="ingfijo"){const f=ingresos().fijos.find(y=>y.id===r.f);if(f)return {t:tx("Recordado: {a}",{a:f.nombre}),k:"regla",r}}
@@ -6002,7 +6025,7 @@ async function gmailRevisar(forzar,completa){act74++;let r0;try{
   /* después de revisar los avisos del correo */
   try{eeccRevisar(!!forzar,!!completa)}catch(e){}try{let cam=false;gmPend.forEach(x=>{if(x.tipo!=="compra")return;const c=gmCuenta(x);if(c&&c.sinCorreo){delete c.sinCorreo;cam=true}});if(cam)store.saveRegistro()}catch(e){}
   try{const l=ult72.map(id=>gmPend.find(y=>y.id===id)).filter(Boolean);ult72=[];if(l.length&&document.visibilityState==="visible"){
-      const c=gmSugNom72(l[0]);toastDeshacer(l.length>1?txn(l.length,"1 pago de tarjeta, solo","{n} pagos de tarjeta, solos"):tx("Pago de la {a}, solo",{a:c}),()=>{l.forEach(x=>{revertirSolo(x);cfgD().gmNoAuto=[...noAuto(),x.id]});gmGuardarPend();store.saveRegistro();render()})}}catch(e){console.error(e)}
+      const c=gmSugNom72(l[0]);toastDeshacer(l.length>1?txn(l.length,"1 pago de tarjeta, solo","{n} pagos de tarjeta, solos"):tx("Pago de la {a}, solo",{a:c}),()=>{l.forEach(x=>{revertirSolo(x);noDecidirSolo(x.id)});gmGuardarPend();store.saveRegistro();render()})}}catch(e){console.error(e)}
     try{let cam=false;sc.forEach((c,id)=>{if(c.sinCorreo)return;const otro=gmPend.some(x=>x.tipo==="compra"&&x.via!=="Mercado Pago"&&(gmCuenta(x)||{}).id===id);if(!otro){c.sinCorreo=1;cam=true}});if(cam){store.saveRegistro();render()}}catch(e){console.error(e)}r0=r;try{if(eeccP74)await eeccP74}catch(_){}}finally{act74--;if(!act74)await aplicarPend74()}return r0}
 function gmDiagTxt(){const d=meta.gmailDiag;if(!d)return "";return tx("Última revisión ({a}): {b}, {c}{d}{e}.",{a:fechaGuardado(d.t),b:d.desde?txn(d.n,"1 correo desde el {a}","{n} correos desde el {a}",{a:fCortaD(iso(new Date(d.desde)))}):txn(d.n,"1 correo de los últimos {a} días","{n} correos de los últimos {a} días",{a:d.dias||30}),c:txn(d.rec,"1 reconocido","{n} reconocidos"),d:d.vistos?", "+txn(d.vistos,"1 ya confirmado o descartado","{n} ya confirmados o descartados"):"",e:d.ocultos?", "+txn(d.ocultos,"1 oculto porque «Tu plata» está apagada","{n} ocultos porque «Tu plata» está apagada"):""})}
 /* 2.52, punto 19: «revisado hace 5 minutos» */
@@ -6318,7 +6341,7 @@ function filasPago(x,p){const c=nomCorto(p),av=i=>i.k==="prest"?avPP("var(--good
   /* primero, los que calzan con lo que llegó: el total o la mitad */
   const d=parseD(x.fecha),ini=iso(new Date(d.getFullYear(),d.getMonth()-2,d.getDate())),m=montoGm(x),calza=v=>[1,2].some(n=>Math.abs(vBase(v)/n-m)<=1);
   return [{t:tx("Pendiente con {a}",{a:c}),l:pendienteCon(p,x.pago).l.filter(i=>Math.abs(i.q)>=1).sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(i=>({c:i.k+":"+claveComp(i.id,i.mes),k:i.k,id:i.id,mes:i.mes,f:i.fecha,t:nomPend(i),s:s(i),m:i.q,av:av(i)}))},
-    {t:tx("Otros gastos que pagaste"),max:3,l:varsEntre27(ini,iso(today)).filter(v=>v.fecha>=ini&&nPers(v)<2&&!(v.comparten||[]).length&&vBase(v)>0).sort((a,b)=>calza(b)-calza(a)||b.fecha.localeCompare(a.fecha)).map(v=>({c:"var:"+v.id,k:"var",id:v.id,f:v.fecha,nuevo:1,t:v.descripcion||ct(v.categoria),s:fCortaE(v.fecha)+" · "+tx("no está compartido"),m:vBase(v),av:avV(v)}))}]}
+    {t:tx("Otros gastos que pagaste"),max:3,l:varsEntre27(ini,masD27(iso(today),10)).filter(v=>v.fecha>=ini&&nPers(v)<2&&!(v.comparten||[]).length&&vBase(v)>0).sort((a,b)=>calza(b)-calza(a)||b.fecha.localeCompare(a.fecha)).map(v=>({c:"var:"+v.id,k:"var",id:v.id,f:v.fecha,nuevo:1,t:v.descripcion||ct(v.categoria),s:fCortaE(v.fecha)+" · "+tx("no está compartido"),m:vBase(v),av:avV(v)}))}]}
 /* Lo que ya está anotado y puede ser esta transferencia: lo de esa persona en 2 meses para cada lado y otros pagos de esa semana. No van lo pagado con tarjeta de crédito, lo que pagó otra persona ni lo que ya explica otro correo */
 function yaAnotado(x){const d=parseD(x.fecha),mes=n=>iso(new Date(d.getFullYear(),d.getMonth()+n,d.getDate())),ini=mes(-2),fin=mes(2),p=x.persona&&!esYo(x)?quienEsComp(x.persona)||x.persona:"",nom=normN(p)[0],nombra=t=>!!nom&&normN(t).includes(nom);
   const usado={},I=gmIds(x),V=gmVistos(),ver=(r,m)=>refsDe(r).forEach(y=>{const c=claveRef(y);usado[c]=(usado[c]||0)+(y.m??m)}),vivos=new Set(gmPend.flatMap(gmIds));
@@ -6568,7 +6591,7 @@ function gmEditar(id){const x=gmPend.find(y=>y.id===id);const v=x&&gmEstadoDe(x)
   else if(r.k==="tc"){const p=(state.pagosTc||[]).find(z=>z.id===r.id);if(p&&p.cuentaId)openTarjeta(p.cuentaId);else if(p)moverPagoTc(p.id)}
   else if(r.k==="reemb"){if((state.vars[r.mes]||[]).some(v=>v.id===r.id))openVarForm(r.id,r.mes);else toast(tx("La compra se eliminó: se devolvió completa"))}}
 function quitarRefGm(r){if(r&&r.k){
-  if(r.k==="var"&&r.ligado){for(const k of Object.keys(state.vars)){const v=state.vars[k].find(z=>z.id===r.id);if(v&&r.nota&&String(v.notas||"").includes(r.nota)){v.notas=String(v.notas).split("\n").filter(t=>t!==r.nota).join("\n");store.saveMes(k)}}}else{
+  if(r.ligado){soltarCorreo(r);for(const k of Object.keys(state.vars)){const v=state.vars[k].find(z=>z.id===r.id);if(v&&r.nota&&String(v.notas||"").includes(r.nota)){v.notas=String(v.notas).split("\n").filter(t=>t!==r.nota).join("\n");store.saveMes(k)}}}else{
   if(r.k==="var")for(const k of Object.keys(state.vars)){const n=state.vars[k].length;state.vars[k]=state.vars[k].filter(v=>v.id!==r.id);if(state.vars[k].length!==n){if(!state.vars[k].length)delete state.vars[k];store.saveMes(k)}}
   if(r.k==="ing"){const e=ingresos().extra;for(const k of Object.keys(e)){e[k]=e[k].filter(v=>v.id!==r.id);if(!e[k].length)delete e[k]}}
   if(r.k==="tc")state.pagosTc=(state.pagosTc||[]).filter(p=>p.id!==r.id);
@@ -6583,11 +6606,11 @@ function quitarRefGm(r){if(r&&r.k){
   if(r.k==="tc72"&&r.antes){const pt=(state.pagosTc||[]).find(p=>p.id===r.id);if(pt){pt.origen=r.antes.origen;pt.correos=r.antes.correos}}
   if(r.otros)r.otros.forEach(i=>delete gmVistos()[i])}
 function gmDeshacer(id){const x=gmPend.find(y=>y.id===id);if(!x)return;const v=gmEstadoDe(x),r=v&&v.ref;
-  const fin=()=>{fijarCtx78({nom:nomGm78(x)});quitarRefGm(r);gmIds(x).forEach(i=>delete gmVistos()[i]);gmGuardarPend();store.saveRegistro();closeSheet();render();toast(tx("Volvió a Por confirmar"))};
+  const fin=()=>{fijarCtx78({nom:nomGm78(x)});quitarRefGm(r);gmIds(x).forEach(i=>delete gmVistos()[i]);noDecidirSolo(id);gmGuardarPend();store.saveRegistro();closeSheet();render();toast(tx("Volvió a Por confirmar"))};
   const txt=r&&{var:tx("el gasto variable"),ing:tx("el ingreso"),tc:tx("el pago de tarjeta"),tr:tx("el traspaso"),cp:tx("el pago registrado"),ya:r.gasto?tx("el gasto variable"):""}[r.k];
-  if(r&&r.k==="reemb"){dialogo({titulo:tx("¿Volver a Por confirmar?"),texto:tx("La compra volverá a quedar como estaba antes de restar la devolución."),botones:[{t:tx("Volver a Por confirmar"),c:"btn-p",fn:()=>{fin();store.saveMes(r.mes)}},{t:tx("Cancelar"),c:"btn-s"}]});return}
+  if(r&&r.k==="reemb"&&!r.ligado){dialogo({titulo:tx("¿Volver a Por confirmar?"),texto:tx("La compra volverá a quedar como estaba antes de restar la devolución."),botones:[{t:tx("Volver a Por confirmar"),c:"btn-p",fn:()=>{fin();store.saveMes(r.mes)}},{t:tx("Cancelar"),c:"btn-s"}]});return}
   const partes=r&&r.k==="partes"&&r.l.length;
-  if(txt||partes)dialogo({titulo:tx("¿Volver a Por confirmar?"),texto:partes?tx("Se eliminarán las {n} partes en que la dividiste.",{n:partes}):r.ligado?tx("El gasto se mantiene: solo se separa de este correo."):tx("Se eliminará {a} que creaste desde este correo.",{a:txt})+(r.comp?" "+tx("Lo que quedó compartido por este pago dejará de estarlo."):""),botones:[{t:tx("Volver a Por confirmar"),c:"btn-p",fn:fin},{t:tx("Cancelar"),c:"btn-s"}]});else fin()}
+  if(txt||partes)dialogo({titulo:tx("¿Volver a Por confirmar?"),texto:r.ligado?r.k==="var"?tx("El gasto se mantiene: solo se separa de este correo."):tx("Lo que anotaste se mantiene: solo se separa de este correo."):partes?tx("Se eliminarán las {n} partes en que la dividiste.",{n:partes}):tx("Se eliminará {a} que creaste desde este correo.",{a:txt})+(r.comp?" "+tx("Lo que quedó compartido por este pago dejará de estarlo."):""),botones:[{t:tx("Volver a Por confirmar"),c:"btn-p",fn:fin},{t:tx("Cancelar"),c:"btn-s"}]});else fin()}
 /* ----- Al actualizar, mientras Luka revisa el correo ----- */
 /* Por confirmar al actualizar (2.74, punto 11). Mientras Luka revisa el correo y lee los documentos, la sección queda como estaba (con «Actualizando…»); al terminar se aplica una sola
    vez: las tarjetas que salen se desvanecen, las que entran aparecen con un fundido y, si no se está tocando el carrusel, vuelve a la
@@ -6627,7 +6650,7 @@ function separarReglasTr(){const C=cfgD(),R={...reglasTr()};C.reglasSentido=1;Ob
     if(!e){const l=gmPend.map(x=>[x,gmEstadoDe(x)]).filter(([x,v])=>v&&v.e==="d"&&!v.solo&&x.persona&&normN(x.persona).join(" ")===k&&["entrada","salida"].includes(x.tipo)).sort((a,b)=>b[1].t-a[1].t)[0];if(!l){R[k]={...r,dos:1};return}e=l[0].tipo==="entrada"}
     if(e){delete R[k];R[k+"|e"]=r}});
   if(Object.keys(R).length){C.gmailReglas=R;store.saveRegistro()}}
-const noAuto=()=>cfgD().gmNoAuto||[];
+const noAuto=()=>cfgD().gmNoAuto||[],noDecidirSolo=id=>{cfgD().gmNoAuto=[...noAuto().filter(i=>i!==id),id].slice(-300)};
 /* La clave es el nombre completo del comercio, ya limpio: sin la plataforma que cobra, la ciudad, el número del local ni el tipo de sociedad. Con la primera palabra (hasta la 2.94) una regla juntaba comercios distintos: todo lo que se
    paga con la misma máquina, o «Cruz Verde» con «Cruz del Sur». Es "" si el texto no dice ningún comercio («Pago con Fintoc», «MERPAGO*»). Se guarda lo ya calculado: cada aviso se compara con todos los gastos. */
 const PALABRAS_PAGO=new Set([...POS_RELLENO,..."pago compra compras medio plataforma transferencia transf traspaso tef abono cargo tarjeta debito credito automatico con de del por a y tenpo mach merpago mercadopago mpago mp tuu haulmer sumup getnet klap zettle transbank webpay payu flow wpay paypal dlocal".split(" ")]),clavesCom=new Map();
@@ -6687,9 +6710,11 @@ function decisionSola72(x){if(noAuto().includes(x.id))return null;
     if(r.a==="ingreso"&&x.tipo==="entrada"&&fOn("fIngresos"))return {k:"ing",desc:r.desc,por,regla:{t:"tr",key}};
     if(r.a==="traspaso")return {k:"tr",ahorro:!!r.ahorro,por,regla:{t:"tr",key}}}
   return null}
-function decidirSolo(x){let r;const d=decisionSola72(x);if(d||!x||x.tipo!=="salida"||!cfgD().pagoTr72||noAuto().includes(x.id)){r=d;}else{
+/* tarde: los correos de algo que ya se había agregado (correosTardios). Van antes que las reglas: si no, una regla lo agregaría otra vez */
+function decidirSolo(x,tarde=correosTardios()){const u=x&&tarde.get(x.id);if(u)return u;let r;const d=decisionSola72(x);if(d||!x||x.tipo!=="salida"||!cfgD().pagoTr72||noAuto().includes(x.id)){r=d;}else{
   const sg=gmSugerencia(x);if(!sg||sg.k!=="pagotr72"){r=d;}else{r={k:"tc72",c:sg.c,p:sg.p,por:tx("Calza con el pago de la {a}",{a:sg.c.nombre})};}}if(r&&r.k==="tc"&&r.por)return {...r,por:por76(r.por)};return r}
 function aplicarSolo(x,d){if(!d)return false;const t=parseD(x.fecha).getTime()+12*36e5,base={solo:1,por:d.por,regla:d.regla||null,t:Math.min(Date.now(),Math.max(t,Date.now()-DIA_MS*29)),rev:0};
+  if(d.k==="unir"){unirCorreo(x,d,base);return true}
   /* el pago de una tarjeta por transferencia */
   if(d.k==="tc72"){anotarPagoTr72(x,d.c,d.p.p,{...base,regla:null});ult72.push(x.id);return true}
   /* una carga o un traspaso entre tus cuentas */
@@ -6716,9 +6741,9 @@ function ponerIngreso(o){const e=ingresos().extra,k=o.fecha.slice(0,7);e[k]=[...
 /* Las reglas de las personas valen también para lo que solo viene en una cartola o en las capturas (2.96): se decide una vez, al leerla. Lo que además llegó por correo se decide con su aviso */
 function reglasEnDoc(d){if(esDeTarjeta(d))return;const r=comparar27(d);if(!r)return;r.it.forEach(o=>{if(o.g!=="f"||o.hecho||o.gm||!["tr","ing"].includes(o.s))return;const x=movDe(idMov(d,o)),q=x&&x.persona&&!esYo(x)&&reglaDeTr(x);if(!q)return;
     if(q.r.a==="no")d.dec={...(d.dec||{}),[o.id]:{e:"no",l:x.tipo==="entrada"?"No es un ingreso":"No es un gasto",g:"f",t:0}};
-    if(q.r.a==="ingreso")ponerIngreso({id:uid("e"),nombre:q.r.desc,monto:x.monto,moneda:"CLP",fecha:x.fecha,notas:notasMov73(d,o.mv),cuentaId:r.c.id,auto27:1});
+    if(q.r.a==="ingreso")ponerIngreso({id:uid("e"),nombre:q.r.desc,monto:x.monto,moneda:"CLP",fecha:x.fecha,notas:notasMov73(d,o.mv),cuentaId:r.c.id,auto27:1,orig:o.mv.d});
     if(q.r.a==="gasto"){const v={...varDeMov27(d,o.mv,q.r.cat,q.r.sub),medio:"Transferencia",auto27:1},k=v.fecha.slice(0,7);if(q.r.desc)v.descripcion=q.r.desc;state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k)}})}
-function motorSolo(){let n=0;gmPend.forEach(x=>{if(gmIds(x).some(i=>gmVistos()[i]))return;if(aplicarSolo(x,decidirSolo(x)))n++});if(n){gmGuardarPend();store.saveRegistro()}let m=0;try{m=aprender63()}catch(e){console.error(e)}if(m&&!n)setTimeout(()=>{try{render()}catch(e){}},0);return n}
+function motorSolo(){let n=0;const tarde=correosTardios();gmPend.forEach(x=>{if(gmIds(x).some(i=>gmVistos()[i]))return;if(aplicarSolo(x,decidirSolo(x,tarde)))n++});if(n){gmGuardarPend();store.saveRegistro()}let m=0;try{m=aprender63()}catch(e){console.error(e)}if(m&&!n)setTimeout(()=>{try{render()}catch(e){}},0);return n}
 function revertirSolo(x){gmIds(x).forEach(quitarCobroCorreo);const v=gmVistos()[x.id];if(!v)return;quitarRefGm(v.ref);gmIds(x).forEach(i=>delete gmVistos()[i])}
 /* ----- La línea «N decididos solos» y las hojas ----- */
 const solos=()=>{const lim=Date.now()-30*DIA_MS;return gmPend.filter(x=>{const v=gmVistos()[x.id];return v&&v.solo&&v.t>=lim}).sort((a,b)=>gmVistos()[b.id].t-gmVistos()[a.id].t)};
@@ -6753,7 +6778,7 @@ function openSolos_(marcar){const l=solos();if(marcar!==false){nuevosSolos=new S
     ${l.length?`<ul class="list r4-list">${l.map(filaSolo).join("")}</ul>`:`<div class="empty"><b>${tx("Nada por ahora")}</b>${tx("Cuando Luka decida un movimiento sin preguntarte, aparecerá aquí.")}</div>`}
     ${nR?`<button type="button" class="linkbtn r4-vreg" data-r4reglas>${tx("Ver tus reglas ({a})",{a:nR})} ›</button>`:""}
     <div class="actions" style="margin-top:12px"><button class="btn-s grow" data-close>${tx("Cerrar")}</button></div></div>`)}
-function deshacerSolo(id){const x=gmPend.find(y=>y.id===id);if(!x)return;fijarCtx78({nom:nomGm78(x)});revertirSolo(x);cfgD().gmNoAuto=[...noAuto().filter(i=>i!==id),id].slice(-300);gmGuardarPend();store.saveRegistro();openSolos(false);render();
+function deshacerSolo(id){const x=gmPend.find(y=>y.id===id);if(!x)return;fijarCtx78({nom:nomGm78(x)});revertirSolo(x);noDecidirSolo(id);gmGuardarPend();store.saveRegistro();openSolos(false);render();
   toastDeshacer(tx("Volvió a Por confirmar"),()=>{cfgD().gmNoAuto=noAuto().filter(i=>i!==id);aplicarSolo(x,decidirSolo(x));const v=gmVistos()[x.id];if(v)v.rev=1;gmGuardarPend();store.saveRegistro();if($("#r4Rev"))openSolos(false);render()})}
 const personaRegla=q=>{const k=personaDeClave(q),g=gmPend.find(x=>x.persona&&normN(x.persona).join(" ")===k);return g?g.persona:k.split(" ").map(capi).join(" ")};
 const queHaceTr=(k,r)=>{const e=k!==personaDeClave(k);return r.a==="gasto"?tx("Transferencias: agregar a {a}",{a:catTxt(r)}):r.a==="ingreso"?tx("Transferencias: ingreso «{a}»",{a:r.desc}):r.a==="nombre"?(e?tx("Lo que te transfiere: solo el nombre"):tx("Lo que le transfieres: solo el nombre"))
@@ -7062,7 +7087,7 @@ function eeccDe(c){if(!eeccOn())return null;const s=(state.eecc||{})[c.id];if(!s
   const dif=Math.abs(parseD(s.hasta)-e.cierre)/864e5;if(dif>6)return null;return {...s,cierre:e.cierre}}
 const eeccFalta=c=>eeccOn()?eeccPend().find(p=>p.cuentaId===c.id)||null:null;
 /* Cada documento leído queda en state.docs27[idCorreo] = {t:"tc"|"cta", cuentaId, banco, remit, dig, nom, desde, hasta, vence, total, leido,
-   movs:[{f,d,m,k,usd,cu,tot}], saldo (con el que termina una cartola), dec:{clave:{e,l,g,t}}}: m > 0 es un cargo o una compra; m < 0, un abono, un pago o una devolución.
+   movs:[{f,d,m,k,usd,cu,tot}], saldo (con el que termina una cartola), dec:{clave:{e,l,g,t}}}, con v o ing, el gasto o el ingreso que se creó desde ese movimiento: m > 0 es un cargo o una compra; m < 0, un abono, un pago o una devolución.
    - La primera vez solo se lee el último documento de cada cuenta; después, cada uno que llegue.
    - La comparación se calcula al mostrar (no se guarda): lo que Luka ya conoce (gastos, cuotas, fijos, pagos de tarjeta, traspasos, giros,
      ingresos y avisos ya decididos) «cuadra»; lo que falta queda «sin registrar»; lo que no calza, «para revisar».
@@ -7196,7 +7221,7 @@ function candidatos27(doc,c){const C=[],ini=masD27(doc.desde,-12),fin=masD27(doc
     if(t.desde===c.id)C.push({t:"tr",f:t.fecha,m,x:t});else if(t.hacia===c.id)C.push({t:"tr",f:t.fecha,m:-m,x:t});
     else if(esDeTarjeta(doc))return;else if(!t.desde)C.push({t:"tr",f:t.fecha,m,x:t,debil:1});else if(!t.hacia)C.push({t:"tr",f:t.fecha,m:-m,x:t,debil:1})});
   if(!esDeTarjeta(doc)){giros().forEach(x=>{if(x.fecha>=ini&&x.fecha<=fin&&(!x.cuentaId||x.cuentaId===c.id))C.push({t:"giro",f:x.fecha,m:toBaseEn(x.monto,x.moneda||"CLP",x.fecha),x})});
-    compPagos().forEach(x=>{if(x.fecha>=ini&&x.fecha<=fin)C.push({t:"comp",f:x.fecha,m:x.dir==="pague"?x.monto:-x.monto,x,debil:1})});
+    compPagos().forEach(x=>{if(x.fecha>=ini&&x.fecha<=fin)C.push({t:"comp",f:x.fecha,m:x.dir==="pague"?x.monto:-x.monto,x,nom:x.persona,debil:1})});
     if(fOn("fIngresos")){let d=parseD(ini);d=new Date(d.getFullYear(),d.getMonth(),1);while(iso(d)<=fin){const k=mkey(d);
         ingFijosMes(d).forEach(x=>C.push({t:"ingf",id:x.f.id,mes:k,m:-x.m,nom:x.f.nombre}));ingExtraMes(k).forEach(v=>{if(v.fecha>=ini&&v.fecha<=fin)C.push({t:"ing",f:v.fecha,m:-vBase(v),nom:v.nombre,x:v})});d=new Date(d.getFullYear(),d.getMonth()+1,1)}}}
   /* avisos del correo ya decididos que no son un gasto (pago de tarjeta, traspaso, «no es un gasto»…) */
@@ -7217,9 +7242,10 @@ function catSug27(desc){const d=nomMov27(desc),k=nomPal(d)[0];const r=reglaDeCom
 const iguales27=(a,b)=>Math.abs(a-b)<=Math.max(1.5,Math.abs(b)*.002);
 /* Fecha real del movimiento (2.72, punto 2e). (1) la fecha y hora del correo, (2) la fecha de operación del documento, (3) la fecha de proceso de la cartola. Lo que falta registrar
    se empareja con un aviso por confirmar del mismo monto y tipo, con el correo hasta 3 días hábiles antes; al anotarlo queda con esa fecha,
-   la hora del correo y, en las notas, la fecha en que el banco lo procesó. El aviso queda decidido con lo anotado. */
-function correoDe72(doc,mv,usados){if(mv.m==null)return null;const sale=mv.m>0,tc=esDeTarjeta(doc),M=Math.abs(mv.m);let best=null,bd=1e9;
-  gmPend.forEach(x=>{if(usados.has(x.id)||gmIds(x).some(i=>gmVistos()[i])||!x.fecha)return;
+   la hora del correo y, en las notas, la fecha en que el banco lo procesó. El aviso queda decidido con lo anotado. Con mismo, solo si se llaman parecido */
+const nomMovDoc=mv=>esTransfMov(mv)?personaMov(mv):nomMov27(mv.d),seLlama=(x,mv)=>{const n=nomMovDoc(mv);return !!n&&[x.comercio,x.comOrig,x.persona].some(m=>m&&nombreParecido(m,n))};
+function correoDe72(doc,mv,usados,mismo){if(mv.m==null)return null;const sale=mv.m>0,tc=esDeTarjeta(doc),M=Math.abs(mv.m);let best=null,bd=1e9;
+  gmPend.forEach(x=>{if(usados.has(x.id)||gmIds(x).some(i=>gmVistos()[i])||!x.fecha||mismo&&!seLlama(x,mv))return;
     const tipos=tc?(sale?["compra"]:["reembolso"]):(sale?["compra","salida","carga"]:["entrada","reembolso"]);if(!tipos.includes(x.tipo))return;
     if(mv.usd){if(x.moneda!=="USD"||Math.abs(x.monto-M)>=.015)return}else{if(x.moneda&&x.moneda!=="CLP")return;/* la app del banco muestra una sola cuota; el correo, el total */if(!iguales27(x.monto,M)&&!(mv.cu&&Math.abs(x.monto-operacion(mv))<=1)&&!(doc.t==="cap"&&x.cuotas>1&&iguales27(x.monto/x.cuotas,M)))return}
     if(x.fecha>masD27(mv.f,1)||diasHab72(x.fecha,mv.f)>3)return;
@@ -7227,9 +7253,55 @@ function correoDe72(doc,mv,usados){if(mv.m==null)return null;const sale=mv.m>0,t
     if(c&&c.id!==doc.cuentaId)return;if(tc&&x.tipo==="compra"&&x.medio&&x.medio!=="Crédito")return;if(!tc&&x.tipo==="compra"&&x.medio==="Crédito")return;
     const d=Math.abs(dD27(mv.f,x.fecha))+(c?0:.5);if(d<bd){bd=d;best=x}});
   /* 2.8, punto 10b: una compra de Mercado Libre sin monto: por el comercio y la fecha (hasta 3 días hábiles antes de la del documento) */
-  if(!best&&sale&&!mv.usd&&/mercado ?lib/.test(sinAcento(mv.d||"")))gmPend.forEach(x=>{if(!sinMonto28(x)||usados.has(x.id)||gmIds(x).some(i=>gmVistos()[i]))return;
+  if(!best&&!mismo&&sale&&!mv.usd&&/mercado ?lib/.test(sinAcento(mv.d||"")))gmPend.forEach(x=>{if(!sinMonto28(x)||usados.has(x.id)||gmIds(x).some(i=>gmVistos()[i]))return;
     if(x.fecha>masD27(mv.f,1)||diasHab72(x.fecha,mv.f)>3)return;const d=Math.abs(dD27(mv.f,x.fecha));if(d<bd){bd=d;best=x}});
   return best}
+/* ----- El correo que llega después (2.97) ----- */
+/* Algo que se agregó desde unas capturas, una cartola o un estado de cuenta, y cuyo correo llega después, es lo mismo: Luka une el correo a lo que ya estaba, que queda con su fecha y su hora, en vez de dejarlo por confirmar, donde se podría
+   agregar otra vez. → Map: id del aviso → {k:"unir", ref: lo que ya estaba, l: cómo se llama la decisión, t, doc y fila: el tipo de documento, cuál y su movimiento}. Solo si no hay duda:
+   - calzan el monto, la cuenta, el tipo y la fecha (correoDe72) y se llaman parecido; si el documento no dice de quién es, tiene que ser el único posible;
+   - lo que pasó es de antes de agregarlo (con una hora de margen): si no, es otro igual;
+   - no lo explica otro correo, y el aviso no puede ser de algo que falta decidir en un documento */
+function correosTardios(){const out=new Map(),no=noAuto(),libre=x=>!gmEstadoDe(x)&&!!x.fecha&&!no.includes(x.id);if(!gmPend.some(libre))return out;
+  const docs=Object.values(docs27()).filter(d=>!d.ref&&d.cuentaId).map(doc=>({doc,r:comparar27(doc)})).filter(z=>z.r),ocupados=docs.flatMap(z=>z.r.it.map(o=>o.gm&&o.gm.id).filter(Boolean));
+  const tiene=conCorreo(),L=[],listos=new Set();
+  docs.forEach(({doc,r})=>r.it.forEach(o=>{const a=agregadoDe(doc,o);if(!a||tiene(a.ref))return;const c=[],vistos=new Set(ocupados),nom=nomMovDoc(o.mv);
+    for(let x;(x=correoDe72(doc,o.mv,vistos,!!nom));){vistos.add(x.id);if(libre(x)&&x.fecha<=o.mv.f&&new Date(x.fecha+"T"+(x.hora||"00:00")).getTime()<=a.t+36e5)c.push(x)}
+    const clave=refsDe(a.ref).map(claveRef).join();c.forEach(x=>L.push({x,doc,o,a,nom,clave,d:dD27(o.mv.f,x.fecha)}))}));
+  /* primero, los de fecha más cercana. Sin nombre, ni el aviso ni lo agregado pueden tener otra pareja posible */
+  L.sort((p,q)=>p.d-q.d).forEach(z=>{if(out.has(z.x.id)||listos.has(z.clave)||!z.nom&&L.some(w=>(w.x===z.x)!==(w.clave===z.clave)))return;
+    listos.add(z.clave);out.set(z.x.id,{k:"unir",ref:z.a.ref,l:z.a.l,t:z.doc.t,doc:z.doc.id,fila:z.o.id})});
+  /* el comprobante del pago de una tarjeta que ya se había anotado desde un documento */
+  const dePago=p=>/^pt27_/.test(p.id)?docs.map(z=>z.doc).find(d=>p.id.includes(d.id))||{t:"cap"}:docs.map(z=>z.doc).find(d=>Object.values(d.dec||{}).some(q=>q.pt===p.id||refsDe(q.ref).some(y=>y.k==="tc"&&y.id===p.id)));
+  gmPend.forEach(x=>{if(x.tipo!=="pagotc"||x.linea||!libre(x))return;const c=gmCuenta(x),l=!c?[]:(state.pagosTc||[]).filter(p=>p.cuentaId===c.id&&iguales27(p.monto,x.monto)&&x.fecha<=masD27(p.fecha,1)&&diasHab72(x.fecha,p.fecha)<=3&&!tiene({k:"tc",id:p.id})&&!listos.has("tc:"+p.id)&&dePago(p));
+    if(l.length===1){listos.add("tc:"+l[0].id);out.set(x.id,{k:"unir",ref:{k:"tc",id:l[0].id},l:"Pago de tarjeta",t:dePago(l[0]).t})}});
+  return out}
+/* → si a algo anotado (una ref) ya lo explica un correo */
+function conCorreo(){const S=new Set(Object.values(gmVistos()).flatMap(v=>refsDe(v&&v.ref)).map(claveRef));return r=>refsDe(r).some(y=>S.has(claveRef(y))||((deRef(y)||{}).correos||[]).length>0)}
+/* Lo que se agregó desde un documento y calza con ese movimiento suyo → {ref, l: cómo se llama esa decisión, t: cuándo se agregó}. null si es algo que estaba de antes, un gasto fijo, una decisión que no creó nada o si no se sabe que salió
+   de ese movimiento (dec.v, dec.ing o el texto del banco) */
+function agregadoDe(doc,o){const q=(doc.dec||{})[o.id]||{},x=o.cn,v=o.v,agr=q.e==="agr";if(!o.mv||o.g!=="c"&&!o.hecho||q.gm)return null;
+  const de=(ref,l)=>({ref,l,t:q.t||v&&v.creado||parseD(doc.leido||doc.hasta).getTime()+DIA_MS});
+  if(q.ref)return refsDe(q.ref).some(deRef)?de(q.ref,q.l):null;
+  if(q.pt)return de({k:"tc",id:q.pt},"Pago de tarjeta");if(!x)return null;
+  if(x.t==="dev")return q.e==="devok"?de({k:"reemb",id:v.id,mes:v.fecha.slice(0,7)},"Restada de la compra"):null;
+  if(v)return q.v===v.id||(agr||v.doc27)&&!q.v&&(v.orig===o.mv.d||esDeEseComercio(v,o.mv))?de({k:"var",id:v.id},"Gasto variable"):null;
+  if(x.p)return agr||/^pt27_/.test(x.p.id)?de({k:"tc",id:x.p.id},"Pago de tarjeta"):null;
+  const k={tr:"tr",giro:"giro",ing:"ing",comp:"cp"}[x.t];if(!k||!(q.ing?q.ing===x.x.id:agr||x.x.auto27&&x.x.orig===o.mv.d||/^(tr|gi)27_/.test(x.x.id)))return null;
+  return de({k,id:x.x.id},k==="tr"?x.x.ahorro?"Ahorro":"Traspaso entre tus cuentas":k==="giro"?"Giro":k==="ing"?"Ingreso ocasional":q.l||"Cuentas con otros")}
+/* Le pone a algo anotado otra fecha y otra hora, y lo pasa a su mes → lo que tenía, para volver atrás. Si se dice cuál tenía (tenia), solo cambia si sigue con esa */
+function moverFecha(y,f,h,tenia){const o=deRef(y),g=y.k==="ingf"?((o||{}).llegadas||{})[y.mes]:o,[cf,ch]=y.k==="ingf"?["f","h"]:["fecha","hora"];if(!g||!g[cf]||y.k==="reemb"||tenia&&g[cf]!==tenia)return null;
+  const antes={k:y.k,id:y.id,...(y.mes?{mes:y.mes}:{}),f:g[cf],h:g[ch]||""},de=antes.f.slice(0,7),a=f.slice(0,7),caja=y.k==="var"?state.vars:y.k==="ing"?ingresos().extra:null;
+  g[cf]=f;if(y.k==="tc")g.hora=h||"";else if(h&&["var","ingf"].includes(y.k))g[ch]=h;else delete g[ch];
+  if(caja&&de!==a){caja[de]=caja[de].filter(z=>z!==g);if(!caja[de].length)delete caja[de];caja[a]=[...(caja[a]||[]),g]}
+  if(y.k==="var")[de,a].forEach(k=>store.saveMes(k));return antes}
+/* El aviso queda decidido con lo que ya estaba (ligado: si se deshace, se queda, con la fecha que tenía). Lo que la persona marcó como «Ya lo anoté» es de otro día o son varias cosas: conserva su fecha */
+function unirCorreo(x,d,base){const ids=gmIds(x),q=d.fila&&((docs27()[d.doc]||{}).dec||{})[d.fila],antes=d.ref.k==="ya"?[]:refsDe(d.ref).map(y=>moverFecha(y,x.fecha,x.hora||"")).filter(Boolean);
+  const por=antes.length?{cap:tx("Ya estaba, desde las capturas. Ahora tiene la fecha del correo."),cta:tx("Ya estaba, desde la cartola. Ahora tiene la fecha del correo."),tc:tx("Ya estaba, desde el estado de cuenta. Ahora tiene la fecha del correo.")}:{cap:tx("Ya estaba, desde las capturas."),cta:tx("Ya estaba, desde la cartola."),tc:tx("Ya estaba, desde el estado de cuenta.")};
+  refsDe(d.ref).forEach(y=>{const g=["tr","tc"].includes(y.k)&&deRef(y);if(g)g.correos=[...(g.correos||[]),...ids]});if(q&&q.ref)q.gm=x.id;
+  gmMarcar(x.id,d.ref.k==="tc"?"t":d.ref.k==="ya"?"d":"a",{...base,por:por[d.t],l:d.l,ref:{...d.ref,ligado:1,antes,ids,...(q&&q.ref?{fila:[d.doc,d.fila]}:{})}})}
+function soltarCorreo(r){(r.antes||[]).forEach(y=>moverFecha(y,y.f,y.h));
+  refsDe(r).forEach(y=>{const g=["tr","tc"].includes(y.k)&&deRef(y);if(g&&r.ids)g.correos=(g.correos||[]).filter(i=>!r.ids.includes(i))});const q=r.fila&&((docs27()[r.fila[0]]||{}).dec||{})[r.fila[1]];if(q)delete q.gm}
 /* ----- Una compra en cuotas que ya estaba anotada en un pago ----- */
 /* El aviso del banco no dice las cuotas: la compra queda en un pago y el estado de cuenta la cobra en cuotas (2.96). mv.tot, el monto de la operación, falta en los documentos que traen solo la cuota */
 const operacion=mv=>mv.tot>mv.m*1.5?mv.tot:mv.m*mv.cu[1];
@@ -7269,7 +7341,22 @@ function comparar27(doc,ses){let r0;let r;const c=cuentas().find(x=>x.id===doc.c
   const usar=(x,mv)=>{usados.add(x);return x},decidida=(it,dc,nota)=>out.push({...it,g:dc.t>=T?dc.g:"c",hecho:gmLbl(dc.l),nota:nota||gmLbl(dc.l),...(dc.gm?{deGm:dc.gm}:{})});
   /* lo decidido con algo propio (un pago, un préstamo, lo que ya estaba anotado, las partes) cuadra mientras exista algo de eso, que ya no calza con otro movimiento */
   const propias=new Set();Object.entries(D).forEach(([id,q])=>{const l=refsDe(q.ref).filter(deRef).map(claveRef);if(!l.length)return;propias.add(id);C.forEach(x=>{if(l.includes(claveCand(x)))usados.add(x)})});
-  const buscar=(mv,ok)=>{let best=null,bs=1e9;C.forEach(x=>{if(usados.has(x)||!ok(x))return;const dd=x.f?dD27(mv.f,x.f):0;const s=Math.abs(dd)*10+(x.debil?50:0)+(nombreParecido(nomMov27(mv.d),x.nom||"")?0:5);if(s<bs){bs=s;best=x}});return best};
+  /* qué tan lejos está x de un movimiento: los días (hábiles, si el banco lo puso después) y si se llama distinto */
+  const noms=new Map(),nombres=x=>{if(!noms.has(x))noms.set(x,x.v?nombresVar(x.v):x.nom?[x.nom]:[]);return noms.get(x)};
+  const puntos=(x,mv)=>{const dd=x.f?dD27(mv.f,x.f):0,n=nomMov27(mv.d);return (dd>0?Math.min(dd,diasHab72(x.f,mv.f)):-dd)*10+(x.debil?50:0)+(nombres(x).some(m=>nombreParecido(n,m))?0:25)};
+  const buscar=(mv,ok)=>{let best=null,bs=1e9;C.forEach(x=>{if(usados.has(x)||!ok(x))return;const s=puntos(x,mv);if(s<bs){bs=s;best=x}});return best};
+  /* el monto primero: es lo que descarta a casi todos */
+  const calza=(x,mv)=>{if(x.t==="ingf"||x.t==="dev"||!(x.t==="fijo"?x.ms.some(y=>iguales27(y,mv.m)):iguales27(x.m,mv.m)||x.neto>0&&iguales27(x.neto,mv.m)))return false;const dd=dD27(mv.f,x.f),cerca=Math.abs(dd)<=4;
+    /* en la app del banco, una compra en cuotas sale con el valor de una cuota y sin decirlo */
+    if(x.t==="cuota")return cap&&(cerca||dd>0&&dd<=31*x.n&&nombreParecido(nomMov27(mv.d),x.v.descripcion||""));
+    if(x.t==="fijo")return Math.abs(dd)<=6;if(x.t==="pagotc")return cerca||diasHab72(x.f,mv.f)<=3;
+    /* con un feriado y un fin de semana al medio, el banco pone una transferencia hasta 5 días después */
+    if(["tr","giro","comp","ing","aviso"].includes(x.t))return cerca||dd>0&&esTransfMov(mv)&&diasHab72(x.f,mv.f)<=3;
+    return dd>=-4&&dd<=6};
+  /* Con el mismo monto puede haber varios: se emparejan primero lo que se agregó desde ese movimiento (dec.v) y los más parecidos, y no los que salen antes en la lista (2.97). En cuotas, en dólares y los pagos de la tarjeta van aparte */
+  const parejas=new Map(),tomadas=new Set();
+  doc.movs.flatMap((mv,i)=>{const id="m"+i;return mv.du||mv.usd||propias.has(id)||tc&&mv.k==="pago"||mv.k==="cuota"&&mv.cu?[]:C.filter(x=>!usados.has(x)&&calza(x,mv)).map(x=>({i,x,s:x.v&&(D[id]||{}).v===x.v.id?-1:puntos(x,mv)}))})
+    .sort((a,b)=>a.s-b.s).forEach(p=>{if(parejas.has(p.i)||tomadas.has(p.x))return;parejas.set(p.i,p.x);tomadas.add(p.x)});
   doc.movs.forEach((mv,i)=>{const id="m"+i,it={id,i,mv},dc=D[id];
     /* lo que no se leyó bien en una captura espera la respuesta de la persona */
     if(mv.du){if(dc)decidida(it,dc);else out.push({...it,g:"r",s:"duda"});return}
@@ -7286,14 +7373,7 @@ function comparar27(doc,ses){let r0;let r;const c=cuentas().find(x=>x.id===doc.c
     let x=mv.m<0?buscar(mv,x=>esDevolucion(x,mv)):null;
     if(!x&&mv.usd)x=buscar(mv,x=>((x.t==="var"||x.t==="fijo")&&x.usd!=null&&Math.abs(x.usd-mv.m)<.015&&dD27(mv.f,x.f)>=-4&&dD27(mv.f,x.f)<=8))
       ||buscar(mv,x=>x.t==="var"&&x.usd==null&&nombreParecido(nomMov27(mv.d),x.nom)&&Math.abs(dD27(mv.f,x.f))<=4);
-    else if(!x)x=buscar(mv,x=>{if(x.t==="ingf"||x.t==="dev")return false;const dd=dD27(mv.f,x.f);
-      /* en la app del banco, una compra en cuotas sale con el valor de una cuota y sin decirlo */
-      if(x.t==="cuota")return cap&&iguales27(x.m,mv.m)&&(Math.abs(dd)<=4||dd>0&&dd<=31*x.n&&nombreParecido(nomMov27(mv.d),x.v.descripcion||""));
-      if(x.t==="fijo")return Math.abs(dd)<=6&&x.ms.some(y=>iguales27(y,mv.m));
-      if(x.t==="pagotc")return iguales27(x.m,mv.m)&&(Math.abs(dd)<=4||diasHab72(x.f,mv.f)<=3);
-      /* con un feriado y un fin de semana al medio, el banco pone una transferencia hasta 5 días después */
-      if(x.t==="tr"||x.t==="giro"||x.t==="comp"||x.t==="ing"||x.t==="aviso")return iguales27(x.m,mv.m)&&(Math.abs(dd)<=4||dd>0&&esTransfMov(mv)&&diasHab72(x.f,mv.f)<=3);
-      return (iguales27(x.m,mv.m)||x.neto>0&&iguales27(x.neto,mv.m))&&dd>=-4&&dd<=6});
+    else if(!x){const p=parejas.get(i);x=p&&!usados.has(p)?p:buscar(mv,x=>!tomadas.has(x)&&calza(x,mv))}
     if(!x&&mv.m<0&&!tc)x=buscar(mv,x=>x.t==="ingf"&&x.mes===mv.f.slice(0,7)&&Math.abs(x.m-mv.m)<=Math.abs(x.m)*.01);
     if(x){usar(x);const v=x.v,notas={fijo:x.g&&x.g.correo?tx("Gasto fijo"):tx("Gasto fijo confirmado"),pagotc:x.p&&x.p.tienda?tx("Pago de la {a}",{a:nomPago28(x.p)}):tx("Pago de la tarjeta"),tr:tx("Traspaso entre tus cuentas"),giro:tx("Giro"),comp:tx("Cuentas con otros"),ingf:tx("Ingreso fijo"),ing:x.x&&x.x.auto27?tx("Anotado solo"):tx("Ingreso"),aviso:gmLbl(x.l),dev:x.t==="dev"?tx("Devolución de {a}",{a:v.descripcion||ct(v.categoria)}):""};
       const nota=x.t==="cuota"?tx("En {a} cuotas",{a:x.n}):x.t==="var"?(mv.usd?tx("Compra en dólares"):nPers(v)>1?(cap?tx("Compartido: el banco muestra el total"):tx("Compartido: el estado trae el total")):v.doc27&&v.auto27?tx("Anotado solo"):ct(v.categoria)):notas[x.t]||"";
@@ -7315,7 +7395,7 @@ function comparar27(doc,ses){let r0;let r;const c=cuentas().find(x=>x.id===doc.c
         if(ok)pares.push({it,x,s:dd*10+dm*100})})});
     pares.sort((a,b)=>a.s-b.s).forEach(q=>{if(q.it.par||usados.has(q.x))return;usados.add(q.x);q.it.par=q.x});
   resto.forEach(it=>{const mv=it.mv,y=it.par;
-    if(y){out.push({...it,g:"r",s:y.t==="fijo"?"fijomonto":"monto",luka:y.t==="fijo"?y.ms[0]:y.m,v:y.v,gf:y.g});return}
+    if(y){out.push({...it,g:"r",s:y.t==="fijo"?"fijomonto":"monto",luka:y.t==="fijo"?y.ms[0]:y.m,v:y.v,gf:y.g,cn:y});return}
     const D0=sinAcento(mv.d||"");
     if(mv.k==="banco"||(!tc&&mv.m>0&&/comision|impuesto|mantencion|recup com|intereses?\b/.test(D0))){out.push({...it,g:"f",s:"banco",cat:nomBanco28()});return}
     if(mv.k==="dev"){const o=varsEntre27(masD27(mv.f,-90),mv.f).filter(v=>idDe(v)===c.id&&v.fecha<=mv.f&&vBase(v)>=montoDev(mv,v)-1&&esDeEseComercio(v,mv)).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
@@ -7339,8 +7419,9 @@ function comparar27(doc,ses){let r0;let r;const c=cuentas().find(x=>x.id===doc.c
   out.forEach(o=>{const dc=D[o.id];if(o.g==="c"&&dc&&dc.t>=T&&!o.hecho){o.g=dc.g;o.hecho=gmLbl(dc.l)}});
   const fe=o=>o.mv?o.mv.f:o.v.fecha;out.sort((a,b)=>fe(a).localeCompare(fe(b))||(a.i??999)-(b.i??999));
   r={c,it:out};}if(!r){r0=r;}else{const usados=new Set();
-  r.it.forEach(o=>{if(!o.mv||o.g!=="f"||o.hecho)return;const x=correoDe72(doc,o.mv,usados);if(!x)return;usados.add(x.id);o.gm=x;
-    o.mv={...o.mv,gm:x.id,h:x.hora||"",...(doc.t==="cap"&&x.cuotas>1&&!iguales27(x.monto,o.mv.m)?{enCuotas:x.cuotas,total:x.monto}:{}),...(x.fecha!==o.mv.f?{f:x.fecha,fp:o.mv.f}:{})}});
+  /* primero, los que se llaman parecido: puede haber otro del mismo monto */
+  [1,0].forEach(mismo=>r.it.forEach(o=>{if(!o.mv||o.g!=="f"||o.hecho||o.gm)return;const x=correoDe72(doc,o.mv,usados,mismo);if(!x)return;usados.add(x.id);o.gm=x;
+    o.mv={...o.mv,gm:x.id,h:x.hora||"",...(doc.t==="cap"&&x.cuotas>1&&!iguales27(x.monto,o.mv.m)?{enCuotas:x.cuotas,total:x.monto}:{}),...(x.fecha!==o.mv.f?{f:x.fecha,fp:o.mv.f}:{})}}));
   r0=r;}if(!r0||doc.t!=="tc")return r0;
   const ants=Object.values(docs27()).filter(d=>d!==doc&&d.t==="tc"&&d.cuentaId===doc.cuentaId&&d.hasta<doc.hasta);if(!ants.length)return r0;const usados=new Set();
   r0.it.forEach(o=>{if(o.mv||o.g!=="r"||o.s!=="otra"||o.hecho)return;const v=o.v,m=cobrado(v);
@@ -7371,9 +7452,9 @@ function tipoMov73(doc,o){const mv=o.mv,tc=esDeTarjeta(doc);if(!mv)return tx("Co
   if(o.s==="pagotc"||pago72(doc,o)||/pago tc|pago (de )?tarjeta/.test(D))return tx("Pago de tarjeta");if(o.s==="fijonuevo")return tx("Pago automático");if(o.s==="ahorro")return tx("Cuota de participación");
   if(esTr73(doc,o))return tx("Transferencia");return tx("Compra con débito")}
 /* ----- Crear gastos desde un movimiento ----- */
-/* la fecha con que sale en el documento: fb, en la app del banco, si es posterior al día en que se leyó; fp, si la del movimiento se corrigió con la del correo */
-const fechaDoc=mv=>mv.fb||mv.fp||mv.f;
-const notasMov73=(doc,mv)=>doc.t==="cap"?tx("De la app del banco ({a})",{a:fC27(fechaDoc(mv))}):doc.t==="tc"?tx("Del estado de cuenta ({a})",{a:fC27(mv.fp||mv.f)}):tx("De la cartola ({a})",{a:fC27(mv.fp||mv.f)});
+/* la fecha con que sale en el documento: fp, si la del movimiento es la del correo o la de la app del banco */
+const fechaDoc=mv=>mv.fp||mv.f;
+const notasMov73=(doc,mv)=>doc.t==="cap"?tx("De la app del banco ({a})",{a:fC27(fechaDoc(mv))}):doc.t==="tc"?tx("Del estado de cuenta ({a})",{a:fC27(fechaDoc(mv))}):tx("De la cartola ({a})",{a:fC27(fechaDoc(mv))});
 /* lo que costó: en la app del banco, una compra en cuotas sale con el valor de una sola */
 const totalMov=mv=>Math.abs(mv.total||mv.m*(mv.enCuotas||1));
 function varDeMov27(doc,mv,cat,sub){const c=cuentas().find(x=>x.id===doc.cuentaId);const tc=esDeTarjeta(doc);
@@ -7388,7 +7469,7 @@ function marcar27(doc,id,e,l,g){doc.dec={...(doc.dec||{}),[id]:{e,l,g:g||"f",t:D
   if(ctx78&&ctx78.doc===doc&&Date.now()-ctx78.t<300&&ctx78.id!==id)ctx78.varios=1;
   else if(!(ctx78&&ctx78.form&&Date.now()-ctx78.t<1500))fijarCtx78({doc,id,l});}
 function agregarVars27(doc,l,msgFn){const vs=l.map(o=>varDeMov27(doc,o.mv,o.cat||"Otro",o.sub));vs.forEach(v=>{const k=v.fecha.slice(0,7);state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k)});
-  l.forEach((o,i)=>marcar27(doc,o.id,"agr",tx("Agregada · {a}",{a:catTxt({cat:vs[i].categoria,sub:vs[i].sub})}),"f"));store.saveRegistro();abrirDoc27(doc.id,1);render();
+  l.forEach((o,i)=>{marcar27(doc,o.id,"agr",tx("Agregada · {a}",{a:catTxt({cat:vs[i].categoria,sub:vs[i].sub})}),"f");doc.dec[o.id].v=vs[i].id});store.saveRegistro();abrirDoc27(doc.id,1);render();
   toast27(msgFn(vs),()=>{deshacerVars27(vs);l.forEach(o=>{if(doc.dec)delete doc.dec[o.id]});store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()})}
 function deshacerVars27(vs){vs.forEach(v=>{const k=v.fecha.slice(0,7);state.vars[k]=(state.vars[k]||[]).filter(z=>z.id!==v.id);if(!state.vars[k].length)delete state.vars[k];store.saveMes(k)});
   /* al deshacer, el aviso vuelve a Por confirmar */
@@ -7427,7 +7508,7 @@ function toast27(msg,fn){toastDeshacer(msg,fn)}
 const nomDoc27=d=>{const c=cuentas().find(x=>x.id===d.cuentaId);return c?c.nombre:d.nom||d.banco};
 const digDoc27=d=>{const c=cuentas().find(x=>x.id===d.cuentaId);return (c&&c.dig)||d.dig||""};
 const tipoDoc27=d=>d.t==="cap"?tx("Capturas"):d.t==="tc"?tx("Estado de cuenta"):tx("Cartola");
-const mesDoc27=d=>{const x=parseD(d.hasta);return x?mes3(x.getMonth()):""};
+const mesDoc27=d=>{const x=parseD(alDia(d));return x?mes3(x.getMonth()):""};
 const mDoc75=d=>{const c=cuentas().find(x=>x.id===d.cuentaId);return marcaNom75(c)};
 function tarjDoc27(d){const ttl=`${I27.doc}<span>${esc(tipoDoc27(d))} · <b>${esc(mesDoc27(d))}</b></span>`,nom=`<span class="t">${esc(nomDoc27(d))}</span>`,rev=`<span class="r73-rev">${tx("Revisar")} ›</span>`;
   if(!d.cuentaId)return `<div class="cf d7-doc r73-doc"><button class="cf-cuerpo" data-d7rev="${esc(d.id)}"><span class="q">${ttl}</span>${nom}<span class="d7-l d7-cta">${esc(tx("{a} · cuenta que no está en Luka",{a:d.banco}))}</span><span class="pend-sug">${txn(d.movs.length,"1 movimiento","{n} movimientos")}</span>${rev}</button></div>`;
@@ -7577,8 +7658,8 @@ function htmlFicha72(doc,o){let h0_;{const mv=o.mv,c=cuentas().find(x=>x.id===do
     if(!(tc&&mv.k==="pago"))kv.push([mv.m<0&&tr?tx("De"):tr?tx("Para"):det?tx("Detalle"):tx("Comercio"),nom]);
     if(o.g!=="c"&&!o.hecho&&o.cat)kv.push([tx("Categoría sugerida"),catTxt(o)]);else if(o.v)kv.push([tx("Categoría"),ct(o.v.categoria)]);
     kv.push([tc?tx("Tarjeta"):tx("Cuenta"),cta]);
-    kv.push([tx("Fecha"),o.gm?fechaMov62(mv.f,mv.h):fechaMov62(mv.f)]);
-    if(fechaDoc(mv)!==mv.f)kv.push([doc.t==="cap"?tx("En la app del banco"):tc?tx("En el estado de cuenta"):tx("En la cartola"),fechaMov62(fechaDoc(mv)),tc?"estado73":mv.m>0&&!tr&&!det?"cartola73":"mov73"]);
+    kv.push([tx("Fecha"),o.gm?fechaMov62(mv.f,mv.h):fechaMov62(mv.f),porVenir(mv.f)?"fbanco":""]);
+    if(fechaDoc(mv)!==mv.f)kv.push([doc.t==="cap"?tx("En la app del banco"):tc?tx("En el estado de cuenta"):tx("En la cartola"),fechaMov62(fechaDoc(mv)),doc.t==="cap"?"fbanco":tc?"estado73":mv.m>0&&!tr&&!det?"cartola73":"mov73"]);
     if(mv.cu)kv.push([tx("Cuota"),tx("Cuota {a} de {b}",{a:mv.cu[0],b:mv.cu[1]})]);
     if(!tr&&!(tc&&mv.k==="pago")&&perdio73(mv.d,mv.n))kv.push([tx("Texto del banco"),mv.d,"",1])}
   const co=coincide72(doc,o);if(co&&!(o.ant))kv.push([o.g==="c"?tx("Calza con"):tx("Posible coincidencia"),co]);
@@ -7632,11 +7713,12 @@ function sig78(doc,oid){const L=lista78(doc),i=L.findIndex(x=>x.id===oid);if(i<0
   const y=[...L.slice(i+1),...L.slice(0,i)].find(pend78);if(!y)return false;verFicha78(doc,y,"sw-l");return true}
 /* ----- Lo que se crea desde un formulario: al volver, queda marcado ----- */
 const cuenta27=()=>[Object.values(state.vars).flat().length,state.gastos.length,Object.values(ingresos().extra).flat().length].join(",");
-function esperar27(doc,id,l,g){ui.esp27={doc:doc.id,id,l,g,n:cuenta27(),t:Date.now()}}
+const gastosEIngresos=()=>[...historialVars().map(v=>["v",v.id]),...Object.values(ingresos().extra).flat().map(v=>["ing",v.id])];
+function esperar27(doc,id,l,g){ui.esp27={doc:doc.id,id,l,g,n:cuenta27(),t:Date.now(),habia:new Set(gastosEIngresos().map(x=>x[1]))}}
 /* Al terminar el formulario abierto desde la revisión (2.74, puntos 6 y 12). Se marca lo agregado (si se guardó algo) y se refresca la hoja que quedó abajo; si no quedó ninguna, se vuelve a abrir la revisión. */
 function fin27e74(){const e=ui.esp27;if(!e||$("#vForm,#scrim #elige"))return;ui.esp27=null;const d=docs27()[e.doc];if(!d)return;
   /* las hojas que marcan ellas mismas lo decidido (un pago, un préstamo, las partes) ya lo dejaron en dec */
-  const ya=((d.dec||{})[e.id]||{}).t>=e.t,cam=ya||cuenta27()!==e.n;if(cam&&!ya){marcar27(d,e.id,"agr",e.l,e.g);store.saveRegistro()}
+  const ya=((d.dec||{})[e.id]||{}).t>=e.t,cam=ya||cuenta27()!==e.n;if(cam&&!ya){marcar27(d,e.id,"agr",e.l,e.g);const nuevo=gastosEIngresos().find(x=>!e.habia.has(x[1]));if(nuevo)d.dec[e.id][nuevo[0]]=nuevo[1];store.saveRegistro()}
   if(!sheetAbierta()){if(cam)setTimeout(()=>{if(!sheetAbierta())abrirDoc27(d.id,2)},320);return}
   if(!cam)return;const rv=$("#d7rev"),fi=$("#d72fic");
   if(rv&&rv.dataset.doc===d.id)abrirDoc27(d.id,1);else if(fi&&fi.dataset.doc===d.id){if(sig78(d,fi.dataset.o))return;const sh=$(".sheet"),y=sh?sh.scrollTop:0,o=(comparar27(d,true)||{it:[]}).it.find(q=>q.id===fi.dataset.o);if(o&&sh){fi.outerHTML=htmlFicha72(d,o);sh.scrollTop=y}}}
@@ -8084,7 +8166,7 @@ const INFO={
   categorias:[tx("Categorías"),tx("Puedes agregar, renombrar o cambiar el color de las categorías. Si renombras una, el cambio se aplica a todos tus gastos anteriores y a su presupuesto. Si eliminas una, eliges a qué categoría mover sus gastos.")],
   tarjetas:[tx("Tarjetas de crédito"),tx("Suma lo registrado con cada tarjeta entre su último cierre de facturación y el próximo: gastos variables, cuotas que caen en el período y gastos fijos cargados a esa tarjeta. Los fijos que todavía no se cobran se ven en la lista de la tarjeta, pero no suman. Solo considera lo que anotaste en la app.<br><br>«Por pagar» es lo que Luka estima de tu último estado de cuenta, que debes pagar antes del vencimiento.<br><br>Las fechas de facturación y vencimiento son aproximadas: Luka usa el mismo día cada mes, pero tu banco puede moverlas algunos días por fines de semana, feriados o cambios en tu ciclo. Revisa las fechas exactas en tu estado de cuenta o en la app de tu banco.")],
   fijos:[tx("Gastos fijos"),tx("Los gastos fijos se cobran solos cada cierto tiempo: arriendo, luz, internet, suscripciones, seguros o dividendos. Pueden ser mensuales, anuales u otra frecuencia.<br><br>El monto grande es lo que se cobra en el mes elegido. En «Todos», el promedio al mes reparte en 12 meses lo que cuestan en un año los fijos activos: un seguro anual de $120.000 suma $10.000 a cada mes.<br><br>Desliza los meses de arriba o toca uno: los anteriores muestran lo que se cobró y con qué monto (incluidos los gastos que ya no existen), y los próximos 12, una estimación. «Todos» muestra la lista completa.")],
-  variables:[tx("Gastos variables"),tx("Los gastos variables son los del día a día y cambian de un mes a otro: supermercado, salidas, transporte, farmacia. Anótalos cuando ocurren o confírmalos en Por confirmar si llegan por correo.<br><br>El promedio al día divide el total del mes por los días que van del mes (o por todos sus días, si ya terminó).<br><br>Desliza los meses de arriba o toca uno para verlo; con el buscador encuentras cualquier gasto.")],
+  variables:[tx("Gastos variables"),tx("Los gastos variables son los del día a día y cambian de un mes a otro: supermercado, salidas, transporte, farmacia. Anótalos cuando ocurren o confírmalos en Por confirmar si llegan por correo.<br><br>Lo que el banco cobra con fecha de los próximos días se ve arriba, en gris, y suma desde ese día.<br><br>El promedio al día divide el total del mes por los días que van del mes (o por todos sus días, si ya terminó).<br><br>Desliza los meses de arriba o toca uno para verlo; con el buscador encuentras cualquier gasto.")],
   apariencia:[tx("Apariencia y accesibilidad"),tx("<b>Tamaño del texto:</b> agranda las letras en toda la app. Se guarda en este teléfono. Si tu teléfono ya tiene letra grande, Luka la respeta.<br><br><b>Tema:</b> claro u oscuro. «Automático» sigue la configuración de tu teléfono.<br><br><b>Colores:</b> cambian el fondo, los botones, los gráficos y el recuadro del Resumen. Los de cada categoría se eligen en Cuentas y categorías.<br><br><b>Estilo:</b> «Pixel» dibuja los íconos, los gráficos y las esquinas con cuadritos, como un juego antiguo. Sirve con cualquier color.<br><br><b>Colores accesibles:</b> pensado para personas con daltonismo. Cambia el verde y el rojo por azul y naranja, y usa colores de categorías más fáciles de distinguir. Tus colores de categorías no se pierden: vuelven al apagarlo, y el Excel siempre usa los tuyos.<br><br><b>Idioma:</b> sigue el de tu teléfono, si Luka lo tiene; si no, Luka usa inglés. Puedes elegir otro.<br><br><b>Deshacer al eliminar:</b> te da unos segundos para recuperar algo que borraste; si eliges «No», Luka te pedirá confirmar antes de borrar.")],
   grupos:[tx("Grupos"),tx("Un grupo reúne gastos de distintas categorías, como un viaje o un evento, para ver cuánto costó en total. Un gasto puede estar en más de un grupo. Para agregar gastos, abre el grupo y toca «Agregar gastos», o elige el grupo al anotar o editar un gasto.")],
   funciones:[tx("Funciones"),tx("Activa solo las funciones que usas. Si desactivas una, sus datos no se borran: solo se ocultan, y vuelven a aparecer al activarla de nuevo.<br><br><b>Tu plata:</b> muestra en el Resumen cuánto hay en tus cuentas, cuánto debes en tus tarjetas y cuánto llevas ahorrado.<br><br><b>Cuentas con otros:</b> al anotar un gasto puedes indicar con quién lo compartes y quién pagó; Luka cuenta solo tu parte y te muestra cuánto te debe cada persona.<br><br><b>Resumen anual:</b> agrega «Mes | Año» en Estadísticas para ver el total del año, mes a mes y por categoría, y compararlo con el mismo período del año anterior.")],
@@ -8108,6 +8190,7 @@ const INFO={
   ippago:()=>{const fm=$("#iForm"),t=fm&&fm._ip63;return [tx("Primer pago"),(t?`<b class="r63-b">${esc(t)}</b><br><br>`:"")+tx("El mes en que recibes el primer pago. Desde ahí, Luka calcula los siguientes según «Se repite».")]},
   cartola73:[tx("En la cartola"),tx("Es el día en que el banco procesó la compra. Suele ser uno o dos días hábiles después, y si compraste a fin de mes puede caer en el mes siguiente. Luka la anota con la fecha y hora del correo, que es cuando compraste de verdad.")],
   estado73:()=>[tx("En el estado de cuenta"),INFO.cartola73[1]],
+  fbanco:[tx("La fecha del banco"),tx("El banco pone en el día hábil siguiente lo que pasa en la tarde, un fin de semana o un feriado.<br><br>Si llegó su correo, Luka usa la fecha y la hora del correo, que es cuando ocurrió de verdad. Si no, usa la del banco: cuenta en el mes de esa fecha y, hasta ese día, se ve en gris y no suma.")],
   mov73:[tx("En la cartola"),tx("Es el día en que el banco procesó el movimiento. Suele ser uno o dos días hábiles después, y si fue a fin de mes puede caer en el mes siguiente. Luka lo anota con la fecha y hora del correo, que es cuando ocurrió de verdad.")],
   doc76:()=>{const w=$("#d7rev"),doc=w&&docs27()[w.dataset.doc];if(!doc)return [tx("Sobre esta revisión"),""];
   return [doc.t==="cap"?tx("Sobre estas capturas"):doc.t==="tc"?tx("Sobre este estado de cuenta"):tx("Sobre esta cartola"),notasDoc76(doc).map(t=>esc(t)).join("<br><br>")]},
@@ -8870,7 +8953,7 @@ function openForm_(id,pre){
     store.saveRegistro();closeSheet();render();toast(id?tx("Cambios guardados"):tx("Gasto fijo agregado"));});
 }
 let lastVar={categoria:"Supermercado",medio:"Débito",cuenta:"",moneda:null};
-/* pl._banco: el texto del banco de un movimiento de un documento; pl._mov: el id de una transferencia de una cartola (idMov); pl._plataforma: la plataforma de pago que no dice a qué comercio se pagó; pl._regla: ya se marcó recordar a la
+/* pl._doc: el documento del que sale (queda en doc27, como al agregarlo sin el formulario); pl._banco: el texto del banco de un movimiento de un documento; pl._mov: el id de una transferencia de una cartola (idMov); pl._plataforma: la plataforma de pago que no dice a qué comercio se pagó; pl._regla: ya se marcó recordar a la
    persona de una transferencia */
 function openVarForm(id,mes,pl){const ya=vieneDelDesglose();openVarForm_(id,mes,pl);const f=document.getElementById("vForm");if(!f)return;const v=id?findVar(id,mes):null,escrito=pl&&pl._escrito;
   if(!f._sb){f._sb=1;f._abierto={id,mes,pl};montarSub(f,"var",(escrito||v||{}).sub,ya,v);subAlGuardar(f,"var",id)}
@@ -8880,7 +8963,7 @@ function openVarForm(id,mes,pl){const ya=vieneDelDesglose();openVarForm_(id,mes,
   f.addEventListener("submit",()=>{const hh=fe.dataset.hora&&fe.value===fe.dataset.f0?fe.dataset.hora:"",antes=new Set(historialVars().map(z=>z.id));
     setTimeout(()=>{const x=id?historialVars().find(z=>z.id===id):historialVars().find(z=>!antes.has(z.id));if(!x)return;let c=false;
       if(hh&&x.hora!==hh){x.hora=hh;c=true}else if(!hh&&x.hora){delete x.hora;c=true}
-      if(v)["via","orig","doc27","auto27","dev"].forEach(k=>{if(v[k]!==undefined&&x[k]===undefined){x[k]=v[k];c=true}});
+      if(v)["via","orig","doc27","auto27","dev"].forEach(k=>{if(v[k]!==undefined&&x[k]===undefined){x[k]=v[k];c=true}});else if(pl&&pl._doc&&!x.doc27){x.doc27=pl._doc;c=true}
       if(c)store.saveMes(x.fecha.slice(0,7))},0)},{capture:true})}}
   /* desde un aviso o un documento: qué recordar para los próximos */
   if(!id&&pl&&!f._rec){f._rec=1;const x=pl._gmail?gmPend.find(y=>gmIds(y).includes(pl._gmail)):pl._mov&&movDe(pl._mov),com=pl._banco?nomMov27(pl._banco)||pl._banco:"";
@@ -8931,7 +9014,7 @@ function openVarForm_(id,mes,plantilla){
     ${campoMedio(v.cuenta,v.medio,v.cuentaId,plantilla&&plantilla._sinMedio,plantilla&&plantilla._soloCtas)}
     ${nuevaCuentaBox()}
     <label class="lbl-cat"><span>${tx("Categoría")} <span class="cuo-cont" id="sugCat"></span></span><select name="categoria">${VCATS.map(c=>`<option value="${esc(c)}" data-c="${VCAT_COLOR[c]||VCAT_COLOR.Otro||"#999"}" ${c===v.categoria?"selected":""}>${esc(ct(c))}</option>`).join("")}</select></label>
-    <label>${tx("Fecha")}<input name="fecha" type="date" required value="${esc(v.fecha)}" max="${iso(today)}"></label>
+    <label>${tx("Fecha")}<input name="fecha" type="date" required value="${esc(v.fecha)}" max="${topeFecha(v.fecha)}"></label>
     ${masOpc(`${campoMoneda(v.moneda||baseMon())}
       ${puedeRep?`<div data-mfk="rep" hidden></div>`:""}
       <label class="lbl-cuotas"><span>${tx("Cuotas")} <span class="cuo-cont" id="cuotaInfo">${tx("(Contado)")}</span></span>${stepper("cuotas",nCuotas(v),1,48)}</label>
@@ -9245,10 +9328,11 @@ function avatar(name,color){const n=[...VCATS,...CATS].find(c=>ct(c)===name);if(
 function avG(g){return avSub28(g.categoria,"fij",g.sub)}
 function avV(v){return avSub28(v.categoria,"var",v.sub)}
 const aj=(l,c)=>`<span class="aj"><span class="l">${l}</span><span class="c">${c}</span></span>`;
-/* Compartida en un pago: arriba, tu parte, y abajo, el total. En cuotas, y en las listas de una cuenta o tarjeta (o.banco), al revés: lo que cobra el banco y «tu parte $X». En el mes cuenta siempre solo tu parte */
-function rowMov(x,o){const v=x.v,banco=!!(o&&o.banco)||!!x.cuota&&!pagaOtro(v),m=banco?cobroMov(x):x.m;
+/* Compartida en un pago: arriba, tu parte, y abajo, el total. En cuotas, y en las listas de una cuenta o tarjeta (o.banco), al revés: lo que cobra el banco y «tu parte $X». En el mes cuenta siempre solo tu parte.
+   Con una fecha por venir va en gris; en las listas de una cuenta dice «por cobrar» (en Variables lo dice el título de su grupo) */
+function rowMov(x,o){const v=x.v,banco=!!(o&&o.banco)||!!x.cuota&&!pagaOtro(v),m=banco?cobroMov(x):x.m,ven=porVenir(v.fecha);
   const sub=[x.cuota?tx("Cuota {a}/{b}",{a:x.cuota,b:x.n}):"",ct(v.categoria),v.cuenta||dt(v.medio)].filter(Boolean).join(" · ");
-  const h=`<li><button class="row btn" data-openvar="${v.id}" data-mes="${v.fecha.slice(0,7)}">${avV(v)}<div class="mid"><div class="t">${esc(v.descripcion||ct(v.categoria))}</div><div class="s">${esc(sub)}${marcaFoto(v)}</div></div><div class="amt">${clp(m)}${banco&&nPers(v)>1?`<div class="s">${tx("tu parte {a}",{a:clp(x.m)})}</div>`:x.cuota?`<div class="s">${tx("de {a}",{a:clp(vParte(v))})}</div>`:nPers(v)>1?`<div class="s">${tx("de {a}",{a:clp(vBase(v))})}</div>`:v.moneda&&v.moneda!==base()?`<div class="s">${montoOrig(v.monto,v.moneda)}</div>`:""}</div></button></li>`;if(!(m<0))return h;
+  const h=`<li${ven?' class="pl-ven"':""}><button class="row btn" data-openvar="${v.id}" data-mes="${v.fecha.slice(0,7)}">${avV(v)}<div class="mid"><div class="t">${esc(v.descripcion||ct(v.categoria))}</div><div class="s">${esc(sub)}${marcaFoto(v)}</div></div><div class="amt">${clp(m)}${ven&&o&&o.banco?`<div class="s">${tx("por cobrar")}</div>`:banco&&nPers(v)>1?`<div class="s">${tx("tu parte {a}",{a:clp(x.m)})}</div>`:x.cuota?`<div class="s">${tx("de {a}",{a:clp(vParte(v))})}</div>`:nPers(v)>1?`<div class="s">${tx("de {a}",{a:clp(vBase(v))})}</div>`:v.moneda&&v.moneda!==base()?`<div class="s">${montoOrig(v.monto,v.moneda)}</div>`:""}</div></button></li>`;if(!(m<0))return h;
   return h.replace(/<div class="s">/,`<div class="s"><span class="r72-ent">${esc(tx("Devolución"))}</span> · `).replace(/<div class="amt">[^<]*/,`<div class="amt saldo-pos">+${clp(-m)}`)}
 function rowVar(v){let h;{const c=vBase(v);
   h=`<li><button class="row btn" data-openvar="${v.id}" data-mes="${v.fecha.slice(0,7)}">${avV(v)}<div class="mid"><div class="t">${esc(v.descripcion||ct(v.categoria))}</div><div class="s">${esc([nCuotas(v)>1?tx("{a} cuotas",{a:nCuotas(v)}):"",ct(v.categoria),v.cuenta||dt(v.medio)].filter(Boolean).join(" · "))}${marcaFoto(v)}</div></div><div class="amt">${clp(c)}${v.moneda&&v.moneda!==base()?`<div class="s">${montoOrig(v.monto,v.moneda)}</div>`:""}</div></button></li>`;}const c=vBase(v);if(!(c<0))return h;
@@ -9552,13 +9636,19 @@ function openMesProx_(i){
 }
 
 /* ===== 34. Variables y Fijos ===== Las pestañas de gastos. */
+/* Arriba de la lista del mes en curso, lo que tiene una fecha por venir, por día: en gris y sin sumar, como un gasto fijo por cobrar. Van también los traspasos y la plata prestada, que nunca suman */
+function htmlPorVenir(){const D={},pon=(f,m,h)=>{const d=D[f]||(D[f]={n:0,m:0,h:""});if(m!=null){d.n++;d.m+=m}d.h+=h.replace(/^<li(?: class="([^"]*)")?>/,(t,cl)=>`<li class="${cl&&cl!=="pl-ven"?cl+" ":""}pl-ven">`)};
+  historialVars().filter(v=>porVenir(v.fecha)).sort((a,b)=>(b.creado||0)-(a.creado||0)).forEach(v=>{const x=movDeVar(v);pon(v.fecha,x.m,rowMov(x))});
+  traspasos().filter(t=>porVenir(t.fecha||"")).forEach(t=>pon(t.fecha,null,rowTr74(t)));
+  if(fOn("fCompartidos"))compPagos().filter(x=>x.k==="prest"&&x.dir==="pague"&&porVenir(x.fecha||"")).forEach(x=>pon(x.fecha,null,rowPrest(x)));
+  return Object.keys(D).sort().reverse().map(f=>`<div class="grupo"><h3><span>${D[f].n?tx("Por cobrar el {a}",{a:fCortaE(f)}):fCortaE(f)}</span><span class="n">${D[f].n?clp(D[f].m):""}</span></h3><ul class="list">${D[f].h}</ul></div>`).join("")}
 function viewMov(){let h0;let h;const dayLbl=f=>{const t=iso(today),y=iso(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));if(f===t)return tx("Hoy");if(f===y)return tx("Ayer");const x=parseD(f);return diaSemana(x)+" "+x.getDate()};
   const k=ui.vmes,d=keyToDate(k),isCur=k===mkey(today);
   const rd=ruedaMeses(Array.from({length:13},(_,i)=>mkey(addM(today,i-12))),filtrosActivos()?"":k,"vmesk");
   if(filtrosActivos()){h=`<div class="vista">${rd}${viewBusqueda()}</div>`;}else{
   const mv=movsMes(k),items=mv.filter(x=>!x.arrastre).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.v.creado||0)-(a.v.creado||0)),arr=mv.filter(x=>x.arrastre);
   const total=totalVar(k),cats=varPorCategoria(k);
-  const trs=trMes74(k),byDay={};[...items,...trs.map(t=>({tr:t,fecha:t.fecha,m:0}))].sort((a,b)=>b.fecha.localeCompare(a.fecha)).forEach(x=>{(byDay[x.fecha]=byDay[x.fecha]||[]).push(x)});
+  const trs=trMes74(k).filter(t=>!porVenir(t.fecha)),byDay={},ven=isCur?htmlPorVenir():"";[...items,...trs.map(t=>({tr:t,fecha:t.fecha,m:0}))].sort((a,b)=>b.fecha.localeCompare(a.fecha)).forEach(x=>{(byDay[x.fecha]=byDay[x.fecha]||[]).push(x)});
   const avgDia=isCur?total/today.getDate():total/eom(d).getDate(),n=items.length;
   const det=n?txn(n,"{n} gasto · promedio {c} al día","{n} gastos · promedio {c} al día",{c:clp(avgDia)}):(arr.length?txn(arr.length,"{n} cuota","{n} cuotas"):tx("Sin gastos todavía"));
   h=`<div class="vista">
@@ -9567,9 +9657,9 @@ function viewMov(){let h0;let h;const dayLbl=f=>{const t=iso(today),y=iso(new Da
   ${ui.vbOpen?`<div class="herr" data-herr74="v">${barraBusqueda()}</div>`:""}
   ${ui.vcal?`<div class="cal">${htmlCalendario(d)}</div>${seccionesAqui("mov",isCur)}`:`${carrilSecVar(cats,k)}
   ${seccionesAqui("mov",isCur)}
-  ${arr.length?`<div class="grupo"><h3><span>${tx("Cuotas de compras anteriores")}</span><span class="n">${clp(arr.reduce((a,x)=>a+x.m,0))}</span></h3><ul class="list">${arr.map(rowMov).join("")}</ul></div>`:""}
-  ${avisoSinCat(isCur?"":k)}${n||trs.length?Object.keys(byDay).map(f=>{const g=byDay[f].filter(x=>!x.tr);return `<div class="grupo"><h3><span>${dayLbl(f)}</span><span class="n">${g.length?clp(g.reduce((a,x)=>a+x.m,0)):""}</span></h3><ul class="list">${byDay[f].map(x=>x.tr?rowTr74(x.tr):rowMov(x)).join("")}</ul></div>`}).join(""):arr.length?"":`<div class="empty"><b>${isCur?tx("Aquí verás tus gastos del mes"):tx("Sin movimientos en {a}",{a:mesM(d.getMonth())})}</b>${isCur?tx("Toca + para anotar el primero: supermercado, salidas, transporte."):tx("No registraste gastos variables este mes.")}</div>`}`}
-  </div>`;}if(filtrosActivos()||ui.vcal||!fOn("fCompartidos")){h0=h;}else{const l=prestMes(ui.vmes);if(!l.length){h0=h;}else{
+  ${ven}${arr.length?`<div class="grupo"><h3><span>${tx("Cuotas de compras anteriores")}</span><span class="n">${clp(arr.reduce((a,x)=>a+x.m,0))}</span></h3><ul class="list">${arr.map(rowMov).join("")}</ul></div>`:""}
+  ${avisoSinCat(isCur?"":k)}${n||trs.length?Object.keys(byDay).map(f=>{const g=byDay[f].filter(x=>!x.tr);return `<div class="grupo"><h3><span>${dayLbl(f)}</span><span class="n">${g.length?clp(g.reduce((a,x)=>a+x.m,0)):""}</span></h3><ul class="list">${byDay[f].map(x=>x.tr?rowTr74(x.tr):rowMov(x)).join("")}</ul></div>`}).join(""):arr.length||ven?"":`<div class="empty"><b>${isCur?tx("Aquí verás tus gastos del mes"):tx("Sin movimientos en {a}",{a:mesM(d.getMonth())})}</b>${isCur?tx("Toca + para anotar el primero: supermercado, salidas, transporte."):tx("No registraste gastos variables este mes.")}</div>`}`}
+  </div>`;}if(filtrosActivos()||ui.vcal||!fOn("fCompartidos")){h0=h;}else{const l=prestMes(ui.vmes).filter(x=>!porVenir(x.fecha));if(!l.length){h0=h;}else{
   const w=document.createElement("div");w.innerHTML=h;const vi=w.firstElementChild;if(!vi){h0=h;}else{
   const dias=[...new Set(movsMes(ui.vmes).filter(x=>!x.arrastre).map(x=>x.fecha))].sort((a,b)=>b.localeCompare(a));
   const grs=[...vi.querySelectorAll(":scope > .grupo")];
@@ -10127,7 +10217,7 @@ async function excelLuka(op={}){
   /* «Te queda» es el de la app (plata): lo pagado con tarjeta se descuenta al pagar la tarjeta. Por eso no es igual a ingresos menos gastos, y todo lo que no son los ingresos va como valor en los dos formatos.
      Cada fila lleva su signo: el total las suma o las resta */
   if(hayIng){const q=plata(),ti=tx("Te queda")+" · "+mesAnio(today);mt.push([],[],[c(ti,13)],[c(tx("Como en el Resumen de Luka al exportar: lo que pagas con tarjeta de crédito se descuenta cuando pagas la tarjeta."),2)],[c(tx("Este mes"),3),c(tx("Monto"),11)]);
-    const f=mt.length+1,l=[[tx("Quedó de {a}",{a:mesM(addM(today,-1).getMonth())}),q.quedo,XG.vivo,1],[tx("Ya tenías"),q.tenia,XG.vivo,1],[hI,q.ing,XG.naranja,1],[tx("Salió de tus cuentas"),q.sal,XG.azul,-1],[tx("Ahorro"),q.aho,XG.celeste,-1],[tx("Traspasos con otras cuentas"),q.otras,XG.celeste,1],[tx("Sin anotar"),q.sin,XG.azul,1]].filter((x,i)=>i===2||i===3||Math.abs(x[1])>=.005);
+    const f=mt.length+1,l=[[tx("Quedó de {a}",{a:mesM(addM(today,-1).getMonth())}),q.quedo,XG.vivo,1],[tx("Ya tenías"),q.tenia,XG.vivo,1],[hI,q.ing,XG.naranja,1],[tx("Salió de tus cuentas"),q.sal,XG.azul,-1],[tx("Ahorro"),q.aho,XG.celeste,-1],[tx("Traspasos con otras cuentas"),q.otras,XG.celeste,1],[tx("Con fecha posterior"),q.luego,XG.celeste,1],[tx("Sin anotar"),q.sin,XG.azul,1]].filter((x,i)=>i===2||i===3||Math.abs(x[1])>=.005);
     const signos=l.map((x,i)=>(x[3]<0?"-":i?"+":"")+`B${f+i}`).join("");l.push([tx("Te queda"),q.q,XG.vivo,signos]);l.forEach(([t,v,,fo])=>mt.push([c(t,12),typeof fo==="string"?c(v,6,fo):c(v,6)]));
     graf.push({t:ti,alt:tx("Columnas con lo que entró, lo que salió de tus cuentas, el ahorro y lo que te queda"),cat:datos("A",f,l.map(x=>x[0])),col:[{n:datos("B",f-1,[tx("Monto")]),d:datos("B",f,l.map(x=>x[1])),k:l.map(x=>x[2])}]})}
   /* las 8 más grandes y el resto junto; con 9, todas */
@@ -10625,6 +10715,7 @@ function render(){
   if(ui.loaded&&!cfgD().reglasPorNombre)try{migrarReglasCom()}catch(e){console.error(e)}
   if(ui.loaded&&!cfgD().devSep)try{migrarDevoluciones()}catch(e){console.error(e)}
   if(ui.loaded&&!cfgD().reglasSentido)try{separarReglasTr()}catch(e){console.error(e)}
+  if(ui.loaded&&conFechaVieja().length)try{migrarFechasBanco()}catch(e){console.error(e)}
   /* también al cargar un Excel o al bajar de Dropbox */
   try{if(cuentas().some(c=>c.tipo==="credito"&&!c.marca&&marcaEnNombre75(c.nombre)))migrarMarca75()}catch(e){}
   /* durante la revisión, un render deja la sección como estaba */
@@ -11353,7 +11444,7 @@ return {leerTodo}})();
 /* ===== 45. Capturas y videos: agregarlos ===== De lo leído (sección 44) a la revisión: elegir o recibir los archivos, esperar, sumarlos a lo de antes y lo que hay que preguntar. */
 /* Lo leído queda en docs27["cap_"+cuenta], {t:"cap", cuentaId, banco, desde, hasta, leido, movs, dec, tramos, cupo}, y se revisa como un estado de cuenta. Si es de una cuenta y no de una tarjeta, lleva además cta:1 y su saldo, y se revisa
    como una cartola (esDeTarjeta):
-   - movs: {f, d, m, k, ci}; fb: la fecha del banco, si es posterior a hoy (lo de la tarde queda en el día hábil siguiente, y f es hoy). Lo nuevo se agrega siempre al final, porque las decisiones (dec) van por posición. mano: lo que corrigió la persona («m» el monto, «f» la fecha). enCuotas: en cuántas fue.
+   - movs: {f, d, m, k, ci}. f es siempre la fecha que muestra el banco, aunque sea de los próximos días (porVenir, sección 7), nunca el día en que se agregan las capturas. Lo nuevo se agrega siempre al final, porque las decisiones (dec) van por posición. mano: lo que corrigió la persona («m» el monto, «f» la fecha). enCuotas: en cuántas fue.
    - du: lo que no se leyó bien y espera a la persona, {q: «m» el monto, «f» la fecha, «mf» los dos o «r» puede estar repetida; c: los montos posibles; tras y tope: entre qué fechas está; rc: su recorte; corta: la corta un borde; v: lo que la persona lleva escrito}.
    - tramos: [[desde, hasta], …], las fechas que se vieron sin cortes («» es desde el principio): entre un tramo y el siguiente puede faltar algo. cupo: {usado, ok}, lo que mostraba el banco y la diferencia ya aceptada.
    - saldo: {m, f, luka, n, cuadra, falta}, lo que mostraba el banco ese día contra lo que llevaba Luka (tomarSaldo).
@@ -11361,35 +11452,35 @@ return {leerTodo}})();
 /* qué lista sabe leer de una cuenta: «lider», la de las tarjetas Lider Bci; «chile», la de las cuentas del Banco de Chile (y del Edwards, que es del mismo banco); «», ninguna */
 function bancoCapturas(c){const b=sinAcento((bancoDe(c)||{}).nombre||""),n=sinAcento(c.nombre||"");return c.tipo==="credito"?/lider/.test(b+" "+n)?"lider":"":clDe(c)==="cta"&&/banco (de )?chile|edwards/.test(b||n)?"chile":""}
 const cuentasCapturas=b=>cuentas().filter(c=>b?bancoCapturas(c)===b:bancoCapturas(c));
+/* hasta qué día llega un documento: unas capturas, no más allá del día en que se leyeron, aunque traigan algo con una fecha por venir */
+const alDia=d=>d.t==="cap"&&d.leido&&d.leido<d.hasta?d.leido:d.hasta;
 const docCapturas=c=>docs27()["cap_"+c.id]||null,nomTarjeta=c=>c.nombre+(c.dig?" ···· "+c.dig:"");
 /* ----- Lo leído, sumado a lo de antes ----- */
 /* el comercio y su ciudad: la lista los trae juntos («FERRETERIA EL TORNILLO,OSORNO») */
 function comercioYCiudad(t){const m=String(t||"").match(/^(.*\S)\s*,\s*(\D+)$/),ci=m&&ciudades28().get(sinAcento(m[2].trim()));return ci?{d:m[1],ci}:{d:String(t||"").trim()}}
 /* los pagos dicen solo «Pago»; un abono trae el nombre del comercio y también va con signo menos */
 const claseCaptura=(d,m)=>{const t=sinAcento(d||"");return m<0?/^pago\b/.test(t)?"pago":"dev":COBRO_TC.test(t)?"banco":"compra"};
-/* con qué fecha se ordena y se compara: la que muestra el banco */
-const fBanco=mv=>mv.fb||mv.f;
 /* el día siguiente en que puede haber movimientos: en una cuenta, el hábil */
 function diaSig(f,cta){let d=masD27(f,1);while(cta&&[0,6].includes(parseD(d).getDay()))d=masD27(d,1);return d}
 /* la fila n de una lectura (del más nuevo al más antiguo) como movimiento, con lo que falta saber en `du`; cta: es de una cuenta, no de una tarjeta */
-function movDeCaptura(L,n,cta){const x=L[n],hoy=iso(today),mv={f:x.f,...(cta?{d:x.d}:comercioYCiudad(x.d)),m:x.m},montos=[...new Set([x.m3,x.m,x.m2])].filter(v=>v!=null);let q=x.estado==="ok"||(x.m!==null&&x.m3===x.m&&!x.dudosa&&!x.corta)?"":"m";
+function movDeCaptura(L,n,cta){const x=L[n],mv={f:x.f,...(cta?{d:x.d}:comercioYCiudad(x.d)),m:x.m},montos=[...new Set([x.m3,x.m,x.m2])].filter(v=>v!=null);let q=x.estado==="ok"||(x.m!==null&&x.m3===x.m&&!x.dudosa&&!x.corta)?"":"m";
   if(q)mv.m=montos.length?montos[0]:null;
-  if(!x.f){/* sin su fecha a la vista (la captura empieza en la mitad de un día): es posterior a la fecha que sigue más abajo y no pasa de la de más arriba. Si entre las dos cabe un solo día, es ese */
-    const tras=(L.slice(n+1).find(y=>y.f)||{}).f||"",tope=(L.slice(0,n).reverse().find(y=>y.f)||{}).f||(cta?masD27(hoy,8):hoy),dia=tras?diaSig(tras,cta):tope;mv.f=dia<tope?dia:tope;if(!tras||dia!==tope){q+="f";mv.du={tras,tope}}}
-  if(mv.f>hoy)Object.assign(mv,{fb:mv.f,f:hoy});
+  if(!x.f){/* sin su fecha a la vista (la captura empieza en la mitad de un día): es posterior a la fecha que sigue más abajo y no pasa de la de más arriba. Si entre las dos cabe un solo día, es ese; si no, se pregunta. Sin ninguna de
+      las dos, el campo parte vacío (sinPista) y f queda en hoy solo para ordenar */
+    const tras=(L.slice(n+1).find(y=>y.f)||{}).f||"",tope=(L.slice(0,n).reverse().find(y=>y.f)||{}).f||"",dia=tras?diaSig(tras,cta):tope;mv.f=(tope&&dia>tope?tope:dia)||iso(today);if(!tras||dia!==tope){q+="f";mv.du={tras,tope}}}
   if(!q&&x.cruzada)q="r";if(!cta)mv.k=claseCaptura(mv.d,mv.m||0);
   if(q)mv.du={...mv.du,q,c:montos,...(x.borde?{corta:1}:{})};else delete mv.du;return mv}
 /* ¿la fila a, dudosa o corregida a mano, puede ser b, que se leyó entera? */
-function puedeSerFila(a,b){const u=a.du,q=u?u.q:a.mano||"",f=!q.includes("f")?fBanco(a)===fBanco(b):u?fBanco(b)>u.tras&&fBanco(b)<=u.tope:Math.abs(dD27(a.f,b.f))<=10,m=!q.includes("m")?a.m===b.m:!u||!u.c.length||u.c.includes(b.m);
+function puedeSerFila(a,b){const u=a.du,q=u?u.q:a.mano||"",f=!q.includes("f")?a.f===b.f:u?b.f>u.tras&&(!u.tope||b.f<=u.tope):Math.abs(dD27(a.f,b.f))<=10,m=!q.includes("m")?a.m===b.m:!u||!u.c.length||u.c.includes(b.m);
   return f&&m&&(!!(u&&u.corta)||nombreParecido(a.d,b.d))}
-const mismaDuda=(a,b)=>!!a.du&&(fBanco(a)===fBanco(b)||a.du.q.includes("f")||b.du.q.includes("f"))&&(a.du.c.some(v=>b.du.c.includes(v))||(!a.du.c.length&&!b.du.c.length&&a.f===b.f));
+const mismaDuda=(a,b)=>!!a.du&&(a.f===b.f||a.du.q.includes("f")||b.du.q.includes("f"))&&(a.du.c.some(v=>b.du.c.includes(v))||(!a.du.c.length&&!b.du.c.length&&a.f===b.f));
 /* Suma una lectura a lo ya leído de la tarjeta o de la cuenta → {doc, nuevos, antes, sinSaldo: cómo quitar el saldo, si lo tomó}. Lo que ya estaba no se repite: dos compras iguales el mismo día siguen siendo dos, porque cada fila calza con una sola.
    Una fila que antes quedó dudosa se completa sola si ahora viene entera */
 async function sumarCapturas(c,r){const id="cap_"+c.id,cta=c.tipo!=="credito",antes=copia(docs27()[id]),doc=docs27()[id]||{id,t:"cap",...(cta?{cta:1}:{}),cuentaId:c.id,banco:(bancoDe(c)||{}).nombre||c.nombre,movs:[],dec:{},tramos:[]};
   const F=r.movs.map((x,n)=>({x,mv:movDeCaptura(r.movs,n,cta)})),bien=F.filter(o=>!o.mv.du),libres=new Set(doc.movs.keys()),vistas=[],agregados=[];
   const toma=ok=>{for(const i of libres)if(ok(doc.movs[i],i)){libres.delete(i);return i}return -1},pasa=fn=>bien.filter(o=>!o.ya).forEach(o=>{o.ya=fn(o.mv)});
-  pasa(mv=>{const i=toma(a=>!a.du&&fBanco(a)===fBanco(mv)&&a.m===mv.m);if(i<0)return false;vistas.push(fBanco(mv));/* las compras recientes salen sin su ciudad, que aparece después */if(mv.ci&&!doc.movs[i].ci)Object.assign(doc.movs[i],{d:mv.d,ci:mv.ci});return true});
-  pasa(mv=>{const i=toma(a=>(a.du||a.mano)&&puedeSerFila(a,mv));if(i<0)return false;const a=doc.movs[i];vistas.push(fBanco(mv));if(!(a.du&&doc.dec["m"+i])){soltarRecorte(a);doc.movs[i]={...mv,...(a.enCuotas?{enCuotas:a.enCuotas}:{})}}return true});
+  pasa(mv=>{const i=toma(a=>!a.du&&a.f===mv.f&&a.m===mv.m);if(i<0)return false;vistas.push(mv.f);/* las compras recientes salen sin su ciudad, que aparece después */if(mv.ci&&!doc.movs[i].ci)Object.assign(doc.movs[i],{d:mv.d,ci:mv.ci});return true});
+  pasa(mv=>{const i=toma(a=>(a.du||a.mano)&&puedeSerFila(a,mv));if(i<0)return false;const a=doc.movs[i];vistas.push(mv.f);if(!(a.du&&doc.dec["m"+i])){soltarRecorte(a);doc.movs[i]={...mv,...(a.enCuotas?{enCuotas:a.enCuotas}:{})}}return true});
   pasa(mv=>{agregados.push(mv);return true});
   for(const {x,mv} of F)if(mv.du&&toma(a=>a.du?mismaDuda(a,mv):puedeSerFila(mv,a))<0){agregados.push(mv);if(x.rec){const rc=uid("rc_");try{await guardarFoto(rc,x.rec);mv.du.rc=rc}catch(e){console.error(e)}}}
   doc.movs.push(...agregados);doc.leido=iso(today);fechasCapturas(doc);
@@ -11404,15 +11495,24 @@ function fechasCapturas(doc){const vista=doc.movs.filter(mv=>!(mv.du&&mv.du.q.in
 /* Un tramo nuevo se junta con uno de antes si se cruzan o si repite alguna de sus filas (vistas). Dos tramos que terminan y empiezan el mismo día sin repetir nada no se juntan: ese día puede faltar algo */
 function unirTramos(antes,nuevos,vistas){let T=antes.map(t=>[...t]);nuevos.forEach(n=>{let t=[...n];const une=o=>t[0]<o[1]&&o[0]<t[1]||vistas.some(f=>[t,o].every(([a,b])=>f>=a&&f<=b));for(let k;(k=T.findIndex(une))>=0;){const o=T.splice(k,1)[0];t=[t[0]<o[0]?t[0]:o[0],t[1]>o[1]?t[1]:o[1]]}T.push(t)});
   return T.sort((a,b)=>a[0].localeCompare(b[0]))}
+/* Lo leído con la 2.96: si el banco le ponía una fecha por venir, quedaba con la del día en que se agregaron las capturas (f) y la del banco iba aparte (fb). Se corrige en las capturas, en lo que se agregó desde ellas (si no tiene correo
+   ni le cambiaron la fecha) y en lo que ya incluía el saldo de ese día */
+const conFechaVieja=()=>Object.values(docs27()).filter(d=>d.t==="cap"&&d.movs.some(mv=>mv.fb));
+function migrarFechasBanco(){const tiene=conCorreo();conFechaVieja().forEach(doc=>{const r=comparar27(doc),c=cuentas().find(x=>x.id===doc.cuentaId),saldos=(c&&c.saldos||[]).filter(s=>s.por==="captura"&&s.vio);
+    doc.movs.forEach((mv,i)=>{if(!mv.fb)return;const o=r&&r.it.find(o=>o.i===i),a=o&&agregadoDe(doc,o);if(a&&!tiene(a.ref))refsDe(a.ref).forEach(y=>moverFecha(y,mv.fb,"",mv.f));
+      saldos.forEach(s=>{const v=s.vio.find(v=>v.f===mv.f&&v.m===mv.m);if(v)v.f=mv.fb})});
+    doc.movs.forEach(mv=>{if(mv.fb){mv.f=mv.fb;delete mv.fb}});fechasCapturas(doc)});store.saveRegistro()}
 /* entre qué fechas puede faltar algo, de lo más nuevo a lo más antiguo: los espacios entre un tramo y el siguiente, y entre el cierre del último estado de cuenta y el primero */
 function huecosCapturas(doc){const c=cuentas().find(x=>x.id===doc.cuentaId),e=ultEc79(c),T=doc.tramos||[],out=[];
   T.forEach((t,i)=>{if(i)out.unshift([T[i-1][1],t[0]]);else if(!doc.cta&&e&&t[0]&&t[0]>masD27(e.hasta,1)&&t[1]>e.hasta)out.unshift([e.hasta,t[0]])});return out}
 /* «No falta nada»: los dos lados quedan como un solo tramo */
 function cerrarHueco(doc,[,b]){const T=doc.tramos,i=T.findIndex(t=>t[0]===b);if(i<0)return;if(i)T.splice(i-1,2,[T[i-1][0],T[i][1]]);else T[0][0]=""}
-/* Llegó el estado de cuenta o la cartola (d): manda él. De las capturas quedan las compras posteriores al cierre y las de los últimos 3 días que él no trae, que pueden salir en el próximo */
+/* Llegó el estado de cuenta o la cartola (d): manda él. De las capturas quedan las compras posteriores al cierre y las de los últimos 3 días que él no trae, que pueden salir en el próximo. Lo que falta por decidir pasa a él con la
+   fecha que mostraba la app del banco, si es otra */
 function recortarCapturas(d){const doc=docs27()["cap_"+d.cuentaId];if(!doc)return;const r=comparar27(doc),usados=new Set(),queda=[],dec={};
-  doc.movs.forEach((mv,i)=>{const o=r&&r.it.find(o=>o.i===i);const f=fBanco(mv);let sigue=f>d.hasta;
-    if(!sigue&&!mv.du&&!(o&&o.g==="c")&&f>masD27(d.hasta,-3)){const k=d.movs.findIndex((x,j)=>!usados.has(j)&&iguales27(x.m,mv.m)&&Math.abs(dD27(x.f,f))<=4);if(k>=0)usados.add(k);else sigue=true}
+  doc.movs.forEach((mv,i)=>{const o=r&&r.it.find(o=>o.i===i);let sigue=mv.f>d.hasta;
+    if(!sigue&&!mv.du&&!(o&&o.g==="c")){const lejos=x=>Math.abs(dD27(x.f,mv.f)),x=d.movs.filter((x,j)=>!usados.has(j)&&iguales27(x.m,mv.m)&&lejos(x)<=4).sort((a,b)=>lejos(a)-lejos(b))[0];
+      if(!x)sigue=mv.f>masD27(d.hasta,-3);else{usados.add(d.movs.indexOf(x));if(x.f!==mv.f&&nombreParecido(nomMov27(x.d),nomMov27(mv.d)))Object.assign(x,{fp:x.f,f:mv.f})}}
     if(!sigue){soltarRecorte(mv);return}if(doc.dec["m"+i])dec["m"+queda.length]=doc.dec["m"+i];queda.push(mv)});
   doc.movs=queda;if(!queda.length){delete docs27()[doc.id];return}
   doc.dec=dec;doc.tramos=doc.tramos.filter(t=>t[1]>d.hasta).map(t=>t[0]<=d.hasta?["",t[1]]:t);fechasCapturas(doc)}
@@ -11423,7 +11523,8 @@ function soltarRecorte(mv){const rc=mv.du&&mv.du.rc;if(rc)setTimeout(()=>{if(!re
 /* ----- El saldo de la cuenta ----- */
 /* Lo que muestra la app del banco (m) queda en doc.saldo, en pesos, junto con lo que llevaba Luka: luka (null si no llevaba el de esa cuenta), n, cuántos movimientos faltaban, y falta, lo que ni con ellos se explica. ter: el último día que se alcanza a ver.
    Si la persona todavía no lleva saldos, no se usa hasta que ella lo pida (uso:0), porque «Te queda» pasaría a ser otra cosa. Devuelve cómo quitarlo, si se usó */
-function tomarSaldo(c,doc,m,ter){const hoy=iso(today),x=llevaSaldos()?saldosAl(hoy).l.find(y=>y.c.id===c.id):null,s=x&&x.s,peso=toBaseEn(1,"CLP",hoy)||1,luka=s?x.t/peso:null,r=s?comparar27(doc):null,L=r?r.it.filter(o=>o.g!=="c"&&!o.hecho&&o.mv&&!o.mv.du&&despuesDe(s,{f:o.mv.f,h:o.mv.h||"",m:-o.mv.m*peso,id:""})):[],de=o=>o.luka!=null?o.luka/peso-o.mv.m:o.g==="f"?-o.mv.m:0;
+function tomarSaldo(c,doc,m,ter){const hoy=iso(today),x=llevaSaldos()?saldosAl(hoy).l.find(y=>y.c.id===c.id):null,s=x&&x.s,peso=toBaseEn(1,"CLP",hoy)||1,luka=s?x.t/peso:null,r=s?comparar27(doc):null,F=r?r.it.filter(o=>o.g!=="c"&&!o.hecho&&o.mv&&!o.mv.du).map(o=>({o,f:o.mv.f,h:o.mv.h||"",m:-o.mv.m*peso,id:o.id})):[],
+    ya=s?yaEnSaldo(s,[...x.movs,...F]):null,L=F.filter(q=>!ya.has(q.id)&&despuesDe(s,q)).map(q=>q.o),de=o=>o.luka!=null?o.luka/peso-o.mv.m:o.g==="f"?-o.mv.m:0;
   doc.saldo={m,f:hoy,ter,luka,n:L.filter(o=>o.g==="f").length,falta:s?Math.round(m-luka-L.reduce((a,o)=>a+de(o),0)):0,uso:llevaSaldos()?1:0};return doc.saldo.uso?usarSaldo(c,doc):null}
 /* desde aquí, «Te queda» parte de ese saldo. vio: lo que ya incluye */
 function usarSaldo(c,doc){const {m,f,ter}=doc.saldo,vista=doc.movs.filter(mv=>!mv.du),hasta=vista.map(mv=>mv.f).sort().pop()||f,ya=conocidosDe(f);doc.saldo.uso=1;
@@ -11523,7 +11624,7 @@ async function tomarCompartidos(){const l=[];try{const c=await caches.open("luka
 async function abrirCompartidos(){const l=await tomarCompartidos();if(!l.length){toast(tx("No llegó ninguna imagen. Compártela de nuevo."));return}
   while($("#lock"))await new Promise(r=>setTimeout(r,300));const L=cuentasCapturas();leerCapturas(L.length===1?L[0].id:"",l)}
 /* ----- En la hoja de la tarjeta o de la cuenta ----- */
-function cajaCapturas(c){const doc=docCapturas(c),n=doc?n27(comparar27(doc)):null,p=n?n.f+n.r:0,ver=p?txn(p,"Revisar el que falta","Revisar los {n} que faltan"):doc&&huecosCapturas(doc).length?tx("Puede faltar algo: revisar"):"",[ico,t,s]=doc?[ICO_CAP.cal,tx("Al día hasta el {a}",{a:fC27(doc.hasta)}),tx("Para agregar lo nuevo, basta con capturas desde ese día.")]
+function cajaCapturas(c){const doc=docCapturas(c),n=doc?n27(comparar27(doc)):null,p=n?n.f+n.r:0,ver=p?txn(p,"Revisar el que falta","Revisar los {n} que faltan"):doc&&huecosCapturas(doc).length?tx("Puede faltar algo: revisar"):"",[ico,t,s]=doc?[ICO_CAP.cal,tx("Al día hasta el {a}",{a:fC27(alDia(doc))}),tx("Para agregar lo nuevo, basta con capturas desde ese día.")]
     :c.sinCorreo?[I27.sin,tx("No avisa sus compras por correo"),eeccOn()?tx("Agrégalas con capturas o un video de la app del banco, o espera el estado de cuenta, cerca del {a}.",{a:cierreTxt27(c)}):tx("Agrégalas con capturas o un video de la app del banco.")]
     :c.tipo!=="credito"?[ICO_CAP.img,tx("¿Falta algo o cambió el saldo?"),tx("Agrega lo que muestra la app del banco, con capturas o un video. Luka también toma tu saldo.")]
     :[ICO_CAP.img,tx("¿Falta alguna compra?"),tx("Agrega las que muestra la app del banco, con capturas o un video.")];
@@ -11535,13 +11636,15 @@ function avisoCapturas(doc){if(doc.t!=="cap")return "";const caja=(t,s,l)=>`<div
   const x=cupoCapturas(doc);if(!x)return "";const u={a:clp(x.usado),b:clp(x.luka)};
   if(x.n)return caja(tx("¿{a} fue en {b} cuotas?",{a:nomDoc72(x.o.mv.d,x.o.mv.n),b:x.n}),txn(x.n-1,"El banco muestra {a} más de lo que lleva Luka: justo la cuota de {b} que falta.","El banco muestra {a} más de lo que lleva Luka: justo {n} cuotas de {b} que faltan.",{a:clp(x.usado-x.luka),b:clp(x.o.mv.m)}),[[tx("Sí, en {a} cuotas",{a:x.n}),`data-cap="cuotas" data-n="${x.n}" data-id="${x.o.id}"`,1],[tx("No"),'data-cap="cupo"']]);
   return caja(tx("El cupo no calza"),x.usado>x.luka?tx("El banco muestra {a} usados y Luka lleva {b}. Puede faltar una compra, o alguna es en cuotas.",u):tx("El banco muestra {a} usados y Luka lleva {b}. Puede faltar un pago o una devolución.",u),[[tx("Entendido"),'data-cap="cupo"']])}
+/* el último día que puede ser el de una fila sin fecha: el de la fila de más arriba; si no se ve, hoy o, en una cuenta, uno de los próximos */
+const topeDuda=(doc,u)=>u.tope||(doc.cta?masD27(iso(today),8):iso(today));
 /* una fila dudosa: su recorte y el dato más probable ya escrito, para corregirlo o dejarlo */
-function htmlDuda(doc,o){const {mv}=o,u=mv.du,v=u.v||{},f=u.q.includes("f"),m=u.q.includes("m"),id=`data-id="${o.id}"`,m0=v.m!=null?v.m:Math.abs(mv.m||0)||"";
+function htmlDuda(doc,o){const {mv}=o,u=mv.du,v=u.v||{},f=u.q.includes("f"),m=u.q.includes("m"),id=`data-id="${o.id}"`,m0=v.m!=null?v.m:Math.abs(mv.m||0)||"",sinPista=!u.tras&&!u.tope;
   const t=u.q==="r"?tx("Puede estar repetida"):u.q==="m"&&u.corta?tx("El borde de la captura corta la fila"):f&&m?tx("Falta la fecha y no se lee bien el monto"):f?tx("Falta la fecha"):tx("No se lee bien el monto");
   const q=u.q==="r"?tx("Dos capturas muestran {a} por {b} el {c}. ¿Son dos movimientos?",{a:nomDoc72(mv.d),b:clp(Math.abs(mv.m)),c:fC27(mv.f)}):[m?u.corta&&f?tx("El borde de la captura corta la fila."):u.corta?tx("Compara el monto con la imagen."):tx("Compáralo con la imagen."):"",f?u.tras?tx("La captura empieza en la mitad de un día. Es de después del {a}.",{a:fC27(u.tras)}):tx("La captura empieza en la mitad de un día."):""].filter(Boolean).join(" ");
   return `<div class="cap-duda"><h5>${I27.ojo}${esc(t)}</h5>${u.rc?`<img class="cap-rec" data-rc="${esc(u.rc)}" alt="${esc(tx("Así se ve en la captura: {a}",{a:[nomDoc72(mv.d),m||!mv.m?"":clp(Math.abs(mv.m))].filter(Boolean).join(", ")}))}">`:`<p class="cap-sinrec">${esc([nomDoc72(mv.d),m||!mv.m?"":clp(Math.abs(mv.m))].filter(Boolean).join(" · "))}</p>`}<p class="d7-q">${esc(q)}</p>
     ${u.q==="r"?botonesCap([[tx("Sí, son dos"),`data-cap="bien" ${id}`],[tx("No, es el mismo"),`data-cap="ignorar" ${id}`]])
-      :`<form class="f cap-campos" ${id} onsubmit="return false">${m?campoKP(tx("Monto"),"m",m0,"monto",'placeholder="0"'):""}${f?`<label>${tx("Fecha")}<input type="date" name="f" value="${esc(v.f||mv.f)}" max="${iso(today)}"></label>`:""}<button type="button" class="btn-p" data-cap="bien" ${id}>${tx("Está bien")}</button></form><button type="button" class="linkbtn" data-cap="ignorar" ${id}>${tx("No es un movimiento")}</button>`}</div>`}
+      :`<form class="f cap-campos" ${id} onsubmit="return false">${m?campoKP(tx("Monto"),"m",m0,"monto",'placeholder="0"'):""}${f?`<label>${tx("Fecha")}<input type="date" name="f" value="${esc(v.f||(sinPista?"":mv.f))}" max="${topeDuda(doc,u)}"></label>`:""}<button type="button" class="btn-p" data-cap="bien" ${id}>${tx("Está bien")}</button></form><button type="button" class="linkbtn" data-cap="ignorar" ${id}>${tx("No es un movimiento")}</button>`}</div>`}
 /* después de dibujar la revisión: los campos, y los recortes (en otro teléfono no están: queda el texto) */
 function prepararDudas(){const w=$("#d7rev"),doc=w&&docs27()[w.dataset.doc];if(!doc||doc.t!=="cap")return;mejorarFechas(w);
   w.querySelectorAll(".cap-campos").forEach(f=>{if(f._listo)return;f._listo=1;prepararControles(f);const mv=doc.movs[+f.dataset.id.slice(1)];f.addEventListener("input",()=>{if(mv.du)mv.du.v=leerDuda(f)})});
@@ -11549,7 +11652,7 @@ function prepararDudas(){const w=$("#d7rev"),doc=w&&docs27()[w.dataset.doc];if(!
 const leerDuda=f=>{const m=f.querySelector("[name=m]"),d=f.querySelector("[name=f]");return {...(m?{m:Number((m.dataset.raw||"").replace(",","."))||0}:{}),...(d?{f:d.value}:{})}};
 /* «Está bien»: queda con lo que dice el campo y pasa a donde corresponda */
 function resolverDuda(doc,i,form){const mv=doc.movs[i],antes=copia(mv),u=mv.du,v=form?leerDuda(form):{};if(!u)return;
-  if("m" in v&&!(v.m>0)){toast(tx("Escribe el monto"));const c=form.querySelector("[name=m]");c.focus();return}if("f" in v&&!(v.f&&v.f<=iso(today))){toast(tx("Elige la fecha"));return}
+  if("m" in v&&!(v.m>0)){toast(tx("Escribe el monto"));const c=form.querySelector("[name=m]");c.focus();return}if("f" in v&&!(v.f&&v.f<=topeDuda(doc,u))){toast(tx("Elige la fecha"));return}
   if("m" in v){mv.m=v.m*(mv.m<0?-1:1);if(!doc.cta)mv.k=claseCaptura(mv.d,mv.m)}if("f" in v)mv.f=v.f;if(u.q!=="r")mv.mano=u.q;soltarRecorte(antes);delete mv.du;fechasCapturas(doc);store.saveRegistro();cerrarKP();abrirDoc27(doc.id,1);render();
   const o=(comparar27(doc)||{it:[]}).it.find(o=>o.i===i);toastDeshacer(o&&o.g==="c"?tx("Cuadra con lo anotado"):o&&o.g==="r"?tx("Sigue en «Para revisar»"):tx("Pasó a «Sin registrar»"),()=>{doc.movs[i]=antes;fechasCapturas(doc);store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()})}
 /* los toques de todo lo anterior: data-cap dice qué; data-c, la tarjeta; data-id, el movimiento */
@@ -12294,7 +12397,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[da
   if(acc==="sincat"){agregarVars27(doc,[{...o,cat:asegurarSinCat()}],vs=>tx("Agregado sin categoría: {a}",{a:clp(vBase(vs[0]))}));return}
   if(acc==="dejar"){hecho("dejar",tx("Quedó en {a}",{a:clp(o.luka)}));return}
   if(acc==="bien"){hecho("bien","Queda como está");return}
-  if(acc==="usar"){if(o.s==="fijomonto"&&o.gf){const g=state.gastos.find(x=>x.id===o.gf.id);if(g){const k=mv.f.slice(0,7);g.cobros={...(g.cobros||{}),[k]:{f:mv.f,m:mv.m,mon:"CLP",id:"d7:"+doc.id+":"+o.id}}}}
+  if(acc==="usar"){if(o.s==="fijomonto"&&o.gf){const g=state.gastos.find(x=>x.id===o.gf.id);if(g){const k=mesCobro(o);g.cobros={...(g.cobros||{}),[k]:{f:mv.f,m:mv.m,mon:"CLP",id:"d7:"+doc.id+":"+o.id}}}}
     const queda=mv.m-(o.v?devuelto(o.v):0);if(o.s!=="fijomonto"&&o.v){const k=o.v.fecha.slice(0,7);state.vars[k]=(state.vars[k]||[]).map(v=>v.id===o.v.id?{...v,monto:queda,moneda:"CLP"}:v);store.saveMes(k)}
     hecho("agr",tx("Ahora {a}",{a:clp(queda)}));return}
   if(acc==="cambiar"){const v=o.v,k=v.fecha.slice(0,7);esperar27(doc,o.id,tx("Medio de pago cambiado"),"r");if(hojaFn)pendHija={f:hojaFn,id:hojaId};openVarForm(v.id,k);return}
@@ -12303,7 +12406,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-d7rev],[da
   if(acc==="unpago"){if(!o.v)return;volverAUnPago(doc,o,o.v);store.saveRegistro();abrirDoc27(doc.id,1);render();toast(tx("Volvió a quedar en un pago"));return}
   if(acc==="repetida"){if(!o.rep)return;deshacer28(tx("Quedó una sola, en {a} cuotas",{a:nCuotas(o.rep)}),()=>{unirRepetida(o.v,o.rep);store.saveRegistro();abrirDoc27(doc.id,1);render()});return}
   if(acc==="cuotas"){const N=mv.cu[1],sg=catSug27(mv.d)||{cat:asegurarSinCat()},v=varDeMov27(doc,{...mv,m:totalEnCuotas(mv)},sg.cat,sg.sub);v.cuotas=N;const k=v.fecha.slice(0,7);
-    state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k);marcar27(doc,o.id,"agr",tx("Anotada en {a} cuotas",{a:N}),"f");store.saveRegistro();abrirDoc27(doc.id,1);render();
+    state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k);marcar27(doc,o.id,"agr",tx("Anotada en {a} cuotas",{a:N}),"f");doc.dec[o.id].v=v.id;store.saveRegistro();abrirDoc27(doc.id,1);render();
     toast27(tx("Anotada en {a} cuotas",{a:N}),()=>{deshacerVars27([v]);delete doc.dec[o.id];store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()});return}
   if(acc==="devok"){const v=o.o,m=montoDev(mv,v),volver=restarDevolucion(v,m,mv.f);
     marcar27(doc,o.id,"devok","Restada de la compra","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
@@ -12328,12 +12431,12 @@ addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-d
   const r=comparar27(doc,true);if(!r)return;const o=r.it.find(x=>x.id===(b.dataset.id||b.dataset.d7ed));if(!o)return;
   if(b.dataset.d7ed!==undefined||b.dataset.d7a==="cat"||b.dataset.d7a==="editar"){const mv=o.mv,c=r.c;if(!mv)return;
     const n=[(o.gm&&o.gm.prod)||"",notasMov73(doc,mv),(o.gm&&o.gm.ci)||ciuMov28(mv)].filter(Boolean).join("\n");
-    const pl={_cambio:true,descripcion:nomDoc72(mv.d,mv.n),monto:Math.abs(mv.m),moneda:mv.usd?"USD":"CLP",fecha:mv.f,...(mv.enCuotas?{monto:totalMov(mv),cuotas:mv.enCuotas}:{}),medio:esDeTarjeta(doc)?"Crédito":b.dataset.d7a==="cat"&&o.s==="tr"?"Transferencia":"Débito",cuenta:c.nombre,cuentaId:c.id,categoria:o.cat||undefined,notas:n,...(mv.gm?{_gmail:mv.gm}:{}),...(mv.gm&&mv.h?{hora:mv.h}:{})};
+    const pl={_cambio:true,_doc:doc.id,descripcion:nomDoc72(mv.d,mv.n),monto:Math.abs(mv.m),moneda:mv.usd?"USD":"CLP",fecha:mv.f,...(mv.enCuotas?{monto:totalMov(mv),cuotas:mv.enCuotas}:{}),medio:esDeTarjeta(doc)?"Crédito":b.dataset.d7a==="cat"&&o.s==="tr"?"Transferencia":"Débito",cuenta:c.nombre,cuentaId:c.id,categoria:o.cat||undefined,notas:n,...(mv.gm?{_gmail:mv.gm}:{}),...(mv.gm&&mv.h?{hora:mv.h}:{})};
     const pf=gmPlataforma(mv.d);if(pf.length>1&&mv.m>0){pl._plataforma=pf;pl.descripcion=""}else if(!o.s&&o.g==="f")pl._banco=mv.d;else if(o.s==="tr"&&!o.gm){pl._mov=idMov(doc,o);const n=nomDeRegla(movDe(pl._mov)||{});if(n)pl.descripcion=n}
     esperar27(doc,o.id,tx("Agregada"),o.g);if(hojaFn)pendHija={f:hojaFn,id:hojaId};openVarForm(null,null,pl);return}
   if(b.dataset.d7a==="dev"){const mv=o.mv;if(!mv)return;const sg=/pasaje|\bqr\b|\bbus\b|metro|recorrido/i.test(sinAcento(mv.d||""))?{cat:catDeBase28("Transporte")||"Transporte"}:catSug27(mv.d)||{cat:"Otro"};
     const v=varDeMov27(doc,mv,sg.cat,sg.sub);v.monto=-Math.abs(mv.m);v.descripcion=tx("Devolución {a}",{a:nomDoc72(mv.d,mv.n)});const k=v.fecha.slice(0,7);state.vars[k]=[...(state.vars[k]||[]),v];store.saveMes(k);
-    marcar27(doc,o.id,"agr","Devolución anotada","f");store.saveRegistro();abrirDoc27(doc.id,1);render();
+    marcar27(doc,o.id,"agr","Devolución anotada","f");doc.dec[o.id].v=v.id;store.saveRegistro();abrirDoc27(doc.id,1);render();
     toastDeshacer(tx("Devolución anotada"),()=>{deshacerVars27([v]);delete doc.dec[o.id];store.saveRegistro();if($("#d7rev"))abrirDoc27(doc.id,1);render()});return}
   if(b.dataset.d7a==="una72"){agregarVars27(doc,[o],vs=>tx("Agregado: {a}",{a:clp(vBase(vs[0]))}));return}
   if(b.dataset.d7a==="pagotc72"){const t=cuentas().find(x=>x.id===b.dataset.tc),mv=o.mv,p=pago72(doc,o);if(!t||!mv)return;
